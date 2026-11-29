@@ -1317,62 +1317,35 @@ body.is-loading { overflow: hidden; }
                 Command Core
             </div>
 
-            <!-- INVENTORY: kept as its own main dropdown -->
-            <div class="inventory-nav-group" id="inventoryNavGroup">
-                <button
-                    type="button"
-                    class="drawer-link inventory-dropdown-toggle"
-                    id="inventoryDropdownToggle"
-                    aria-expanded="false"
-                    aria-controls="inventoryDropdownMenu">
-                    <span>Inventory</span>
-                    <span class="inventory-dropdown-right">
-                        <span class="tag-badge ghost">Manage</span>
-                        <span class="inventory-chevron" aria-hidden="true">⌄</span>
-                    </span>
-                </button>
+            <a href="{% url 'admin_index' %}" class="drawer-link active">
+                <span>Dashboard</span>
+                <span class="tag-badge">Live</span>
+            </a>
 
-                <div class="inventory-dropdown-menu" id="inventoryDropdownMenu" hidden>
-                    <a href="{% url 'view_products' %}" class="drawer-link inventory-sub-link">
-                        <span>Products</span>
-                    </a>
-                    <a href="{% url 'view_categories' %}" class="drawer-link inventory-sub-link">
-                        <span>Categories</span>
-                    </a>
-                </div>
-            </div>
+            <a href="{% url 'view_products' %}" class="drawer-link">
+                <span>Products</span>
+                <span class="tag-badge ghost">{{ total_products|default:0 }}</span>
+            </a>
 
-            <!-- ALL OTHER NAVIGATION ITEMS IN A SEPARATE DROPDOWN -->
-            <div class="inventory-nav-group other-nav-group" id="otherNavGroup">
-                <button
-                    type="button"
-                    class="drawer-link inventory-dropdown-toggle"
-                    id="otherDropdownToggle"
-                    aria-expanded="false"
-                    aria-controls="otherDropdownMenu">
-                    <span>Other Pages</span>
-                    <span class="inventory-dropdown-right">
-                        <span class="tag-badge ghost">More</span>
-                        <span class="inventory-chevron" aria-hidden="true">⌄</span>
-                    </span>
-                </button>
+            <a href="{% url 'view_categories' %}" class="drawer-link">
+                <span>Categories</span>
+                <span class="tag-badge ghost">{{ total_categories|default:0 }}</span>
+            </a>
 
-                <div class="inventory-dropdown-menu" id="otherDropdownMenu" hidden>
-                    <a href="{% url 'admin_index' %}" class="drawer-link inventory-sub-link">
-                        <span>Dashboard</span>
-                        <span class="tag-badge">Live</span>
-                    </a>
-                    <a href="{% url 'view_customers' %}" class="drawer-link inventory-sub-link">
-                        <span>Customers</span>
-                    </a>
-                    <a href="{% url 'view_orders' %}" class="drawer-link inventory-sub-link">
-                        <span>Orders</span>
-                    </a>
-                    <a href="" class="drawer-link inventory-sub-link">
-                        <span>Feedback</span>
-                    </a>
-                </div>
-            </div>
+            <a href="{% url 'view_customers' %}" class="drawer-link">
+                <span>Customers</span>
+                <span class="tag-badge ghost">{{ total_customers|default:0 }}</span>
+            </a>
+
+            <a href="{% url 'view_orders' %}" class="drawer-link">
+                <span>Orders</span>
+                <span class="tag-badge ghost">{{ active_orders|default:0 }}</span>
+            </a>
+
+            <a href="{% url 'admin_feedback' %}" class="drawer-link">
+                <span>Feedback</span>
+                <span class="tag-badge ghost">{{ total_feedback|default:0 }}</span>
+            </a>
 
         </nav>
 
@@ -1533,8 +1506,8 @@ body.is-loading { overflow: hidden; }
             <div class="erp-desk-heading">
                 <div>
                     <span class="erp-eyebrow">FINANCE OPERATIONS</span>
-                    <h2 id="erpDeskTitle">Financial ERP · Six Desks</h2>
-                    <p>One control centre for revenue, tax, settlements, returns, advertising and inventory payback.</p>
+                    <h2 id="erpDeskTitle">Operations &amp; Financial ERP · Nine Desks</h2>
+                    <p>One control centre for revenue, tax, settlements, returns, ROAS, Shiprocket logistics, Titan grievance support, waitlist drops and operating expenses.</p>
                 </div>
                 <span class="erp-live-label">CONNECTED TO ADMIN</span>
             </div>
@@ -1554,12 +1527,12 @@ body.is-loading { overflow: hidden; }
                     <p>GST collected, tax position, HSN and financial-year ledger.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="tax">Open GST & tax report <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card erp-desk-pending">
+                <article class="erp-desk-card">
                     <span class="erp-desk-no">03</span>
                     <div class="erp-desk-icon">⇄</div>
                     <h3>Settlement Desk</h3>
-                    <p>Payment-wise collections, gateway settlements, fees and ageing.</p>
-                    <span class="erp-desk-status">Backend integration pending</span>
+                    <p>B2C Razorpay &amp; COD payouts, B2B manufacturer payables (MSME 45d) &amp; Cloud Invoice Vault.</p>
+                    <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="settlement">Open settlement desk <span>↗</span></button>
                 </article>
                 <article class="erp-desk-card">
                     <span class="erp-desk-no">04</span>
@@ -1575,12 +1548,33 @@ body.is-loading { overflow: hidden; }
                     <p>Sales performance, advertising spend, ROAS and break-even targets.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="sales">Open sales analysis <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card erp-desk-pending">
+                <article class="erp-desk-card">
                     <span class="erp-desk-no">06</span>
-                    <div class="erp-desk-icon">▦</div>
-                    <h3>Stock & Batch Payback</h3>
-                    <p>Inventory valuation, purchase batches, landed cost and batch profitability.</p>
-                    <span class="erp-desk-status">Backend integration pending</span>
+                    <div class="erp-desk-icon">✈</div>
+                    <h3>Shiprocket Desk</h3>
+                    <p>Pending dispatch, AWB codes, courier tracking, freight audit and failed-shipment retry.</p>
+                    <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="shiprocket">Open Shiprocket desk <span>↗</span></button>
+                </article>
+                <article class="erp-desk-card">
+                    <span class="erp-desk-no">07</span>
+                    <div class="erp-desk-icon">✉</div>
+                    <h3>Grievance Desk · Titan</h3>
+                    <p>Auto-sorted Titan Mail inbox with 48h Indian e-commerce SLA flags and instant reply.</p>
+                    <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="grievance">Open grievance inbox <span>↗</span></button>
+                </article>
+                <article class="erp-desk-card">
+                    <span class="erp-desk-no">08</span>
+                    <div class="erp-desk-icon">★</div>
+                    <h3>Waitlist &amp; Reservations</h3>
+                    <p>Upcoming drop signups, interest demand breakdown and one-click CSV export.</p>
+                    <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="waitlist">Open waitlist desk <span>↗</span></button>
+                </article>
+                <article class="erp-desk-card">
+                    <span class="erp-desk-no">09</span>
+                    <div class="erp-desk-icon">₹</div>
+                    <h3>Operating Expenses &amp; Ads</h3>
+                    <p>Database-backed ad spend, freight, packaging and fixed OpEx unlocking live Actual ROAS.</p>
+                    <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="expenses">Open expense ledger <span>↗</span></button>
                 </article>
             </div>
             <p class="erp-data-note">Data integrity: desks that need settlement records, advertising expenses or batch-level stock costing will remain unavailable until those records are connected. No demo figures are displayed.</p>
@@ -1857,22 +1851,7 @@ body.is-loading { overflow: hidden; }
         });
 
 
-        /* SIDEBAR DROPDOWNS: INVENTORY + OTHER PAGES */
-        function setupDrawerDropdown(toggleId, menuId) {
-            const toggle = document.getElementById(toggleId);
-            const menu = document.getElementById(menuId);
 
-            if (!toggle || !menu) return;
-
-            toggle.addEventListener("click", function () {
-                const isExpanded = toggle.getAttribute("aria-expanded") === "true";
-                toggle.setAttribute("aria-expanded", String(!isExpanded));
-                menu.hidden = isExpanded;
-            });
-        }
-
-        setupDrawerDropdown("inventoryDropdownToggle", "inventoryDropdownMenu");
-        setupDrawerDropdown("otherDropdownToggle", "otherDropdownMenu");
 
     </script>
 
@@ -1980,6 +1959,47 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
   </div>
   <div class="fx-b">
     <div class="fx-note" id="fxNote"></div>
+    <div class="fx-p" data-fin-panel="financial" style="margin-bottom:14px;padding:12px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font:600 10px var(--font-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--mu)">GST Mode:</span>
+          <div class="fx-seg" id="fxItcToggle" role="group" aria-label="GST ITC mode" style="margin-left:0">
+            <button type="button" aria-pressed="true" data-itc="regular" style="padding:6px 11px;font-size:11px">With GST ITC (Regular)</button>
+            <button type="button" aria-pressed="false" data-itc="cash" style="padding:6px 11px;font-size:11px">Cash Basis (No ITC)</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);cursor:pointer;margin-left:6px">
+            <input type="checkbox" id="fxHideEmpty" checked style="width:auto;box-shadow:none!important"> Hide empty periods
+          </label>
+        </div>
+        <button type="button" class="fx-btn" id="fxExpToggleBtn" style="padding:7px 12px;font-size:11px">+ Log Freight / OpEx / Ads</button>
+      </div>
+      <div id="fxExpDrawer" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:end">
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Category</label>
+            <select id="fxExpCat" style="width:100%;padding:8px 10px;font-size:12px">
+              <option value="shipping">Shiprocket / Shipping (₹)</option>
+              <option value="packaging">Packaging &amp; Box (₹)</option>
+              <option value="ads">Advertising Spend (₹)</option>
+              <option value="fixed">Fixed OpEx (Hosting/Rent) (₹)</option>
+              <option value="cogs">Extra COGS Adj. (₹)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Amount (₹ incl. GST)</label>
+            <input id="fxExpAmt" type="number" min="0" step="0.01" placeholder="e.g. 210" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Note</label>
+            <input id="fxExpNote" type="text" placeholder="e.g. Order #14 Shiprocket" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <button type="button" class="fx-btn" id="fxExpAddBtn" style="width:100%;padding:8px 10px;font-size:11px">Add to Selected Period</button>
+          </div>
+        </div>
+        <div id="fxExpList" style="margin-top:10px;font-size:12px;color:var(--mu)"></div>
+      </div>
+    </div>
     <div class="fx-k" id="fxK" data-fin-panel="financial sales"></div>
     <div class="fx-r a"><div class="fx-p" data-fin-panel="financial sales"><h4>Net revenue and net profit</h4><div class="fx-cv"><canvas id="fxC1"></canvas></div><div class="fx-tip">Click a bar to open that period. Click a legend item to hide a series.</div></div>
       <div class="fx-p" data-fin-panel="financial"><h4 id="fxT2">Where each rupee goes</h4><div class="fx-cv"><canvas id="fxC2"></canvas></div></div></div>
@@ -2001,6 +2021,33 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
         <div><h3 id="fxTaxTitle">GST Compliance Desk</h3><p>Indian GST reporting workspace · GSTR-1 and GSTR-3B preparation</p></div>
         <div class="fx-tax-period"><label for="fxTaxPeriod">Return period</label><input id="fxTaxPeriod" type="month"></div>
       </div>
+      <div class="fx-p" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h4 style="margin:0">HSN Auto-Fetcher &amp; 36-State GST Master</h4>
+          <span class="fx-tip" style="margin:0">Phase-3 GSTR-1 Compliant · Saves directly to Product DB</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Search HSN / Product</label>
+            <input id="fxHsnSearch" type="text" placeholder="leather, bag, kansa, 4202..." style="width:100%;padding:9px 11px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Official HSN Master</label>
+            <select id="fxHsnSelect" style="width:100%;padding:9px 11px"></select>
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Apply to Product</label>
+            <select id="fxHsnProduct" style="width:100%;padding:9px 11px"><option value="">Loading products…</option></select>
+          </div>
+          <div>
+            <button type="button" class="fx-btn" id="fxHsnApplyBtn" style="width:100%">Save HSN to DB</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px">
+          <span class="fx-tip" id="fxHsnMsg" style="margin:0">Pick an official HSN code and product to update GST rate &amp; HSN in Django.</span>
+          <select id="fxStateRef" style="padding:7px 10px;font-size:11px;max-width:270px" title="All 36 Indian GST State &amp; UT Codes"></select>
+        </div>
+      </div>
       <div class="fx-note" id="fxTaxNote" role="status">Select a period to load GST records.</div>
       <div class="fx-k" id="fxGk"></div>
       <div class="fx-r e">
@@ -2014,8 +2061,234 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
         <div class="fx-sc"><table id="fxTaxRows"></table></div>
         <div class="fx-tax-downloads" id="fxTaxDownloads"></div>
       </div>
+      <div class="fx-p" style="margin-top:14px;margin-bottom:14px">
+        <h4>GSTR-3B Summary (Table 3.1 Outward &amp; Table 4 ITC)</h4>
+        <div class="fx-sc"><table id="fxGstr3b"></table></div>
+      </div>
       <div class="fx-p" id="fxLg"></div>
       <p class="fx-tax-disclaimer">This is a management and return-preparation report, not an official GST filing. Input tax credit eligibility, place of supply, invoice classification, rates and return values must be verified against source invoices and current GST rules before filing.</p>
+    </section>
+    <section class="fx-sales-desk" data-fin-panel="sales" aria-labelledby="fxSalesTitle">
+      <div class="fx-tax-head">
+        <div><h3 id="fxSalesTitle">Sales &amp; Break-even ROAS</h3><p>Paid-order revenue and recorded product costs</p></div>
+        <span class="fx-sales-live" id="fxSalesStatus">Loading sales data…</span>
+      </div>
+      <div class="fx-note" id="fxSalesNote" role="status">Loading sales report…</div>
+      <div class="fx-k" id="fxSalesKpis"></div>
+      <div class="fx-r e">
+        <div class="fx-p"><h4>Monthly sales</h4><div class="fx-sc"><table id="fxSalesMonthly"></table></div></div>
+        <div class="fx-p"><h4>ROAS readiness</h4><div id="fxSalesRoas" class="fx-tip"></div></div>
+      </div>
+    </section>
+    <section class="fx-sales-desk" data-fin-panel="settlement" aria-labelledby="fxSettleTitle" hidden>
+      <div class="fx-tax-head">
+        <div><h3 id="fxSettleTitle">Settlement Desk · B2C &amp; B2B</h3><p>Razorpay payouts, manufacturer VendorBills (MSME 45-day Sec 43B(h)) &amp; Cloud Invoice Vault</p></div>
+        <span class="fx-sales-live" id="fxSettleStatus">Loading…</span>
+      </div>
+      <div class="fx-tax-tabs" id="fxSettleTabs" role="tablist">
+        <button type="button" data-stab="b2c" aria-selected="true">B2C Settlements (Razorpay / COD)</button>
+        <button type="button" data-stab="b2b" aria-selected="false">B2B Manufacturer Payables</button>
+        <button type="button" data-stab="vault" aria-selected="false">Cloud Invoice Vault (Drive / Dropbox)</button>
+      </div>
+      <div class="fx-note" id="fxSettleNote"></div>
+
+      <div data-settle-pane="b2c">
+        <div class="fx-k" id="fxSettleB2cKpis"></div>
+        <div class="fx-p"><h4>B2C Payment &amp; Gateway Settlement Ledger</h4><div class="fx-sc"><table id="fxSettleB2cTable"></table></div></div>
+      </div>
+
+      <div data-settle-pane="b2b" hidden>
+        <div class="fx-k" id="fxSettleB2bKpis"></div>
+        <div class="fx-p"><h4>B2B Manufacturer Invoices (VendorBill)</h4><div class="fx-sc"><table id="fxSettleB2bTable"></table></div></div>
+      </div>
+
+      <div data-settle-pane="vault" hidden>
+        <div class="fx-p" style="margin-bottom:14px">
+          <h4>Cloud Storage Sync (Google Drive / Dropbox)</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin-top:10px">
+            <div>
+              <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Cloud Provider</label>
+              <select id="fxVaultProvider" style="width:100%;padding:9px 11px">
+                <option value="gdrive">Google Drive</option>
+                <option value="dropbox">Dropbox</option>
+                <option value="both">Dual Sync (Drive + Dropbox)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Shared Folder URL (6-Yr GST Retention)</label>
+              <input id="fxVaultUrl" type="url" placeholder="https://drive.google.com/drive/folders/..." style="width:100%;padding:9px 11px">
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="fx-btn" id="fxVaultSaveBtn" style="flex:1">Save Link</button>
+              <a id="fxVaultOpenBtn" href="#" target="_blank" rel="noopener" class="fx-btn" style="text-decoration:none;display:none">Open Folder ↗</a>
+            </div>
+          </div>
+          <p class="fx-tip" id="fxVaultHint">Recommended structure: /UNCOMMEN_FY26-27/B2C_Invoices/ &amp; /B2B_Vendor_Bills/ (GST Section 36 requires 72-month retention).</p>
+        </div>
+        <div class="fx-p"><h4>Stored Invoices &amp; Vendor Attachments</h4><div class="fx-sc"><table id="fxSettleVaultTable"></table></div></div>
+      </div>
+    </section>
+    <section class="fx-sales-desk" data-fin-panel="shiprocket" aria-labelledby="fxShipTitle" hidden>
+      <div class="fx-tax-head">
+        <div><h3 id="fxShipTitle">Shiprocket Fulfillment Desk</h3><p>Live dispatch queue, AWB codes, courier status, freight audit &amp; one-click retry</p></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="fx-sales-live" id="fxShipStatus">Loading…</span>
+          <button type="button" class="fx-btn" id="fxShipRefreshBtn" style="padding:7px 12px;font-size:11px">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="fx-tax-tabs" id="fxShipTabs" role="tablist">
+        <button type="button" data-srfilter="all" aria-selected="true">All Shipments</button>
+        <button type="button" data-srfilter="pending" aria-selected="false">Pending Dispatch (No AWB)</button>
+        <button type="button" data-srfilter="transit" aria-selected="false">In Transit / OFD</button>
+        <button type="button" data-srfilter="delivered" aria-selected="false">Delivered</button>
+        <button type="button" data-srfilter="failed" aria-selected="false">Failed / RTO / Errors</button>
+      </div>
+      <div class="fx-note" id="fxShipNote"></div>
+      <div class="fx-k" id="fxShipKpis"></div>
+      <div class="fx-p">
+        <h4>Shipment &amp; Dispatch Ledger</h4>
+        <div class="fx-sc"><table id="fxShipTable"></table></div>
+      </div>
+    </section>
+
+    <section class="fx-sales-desk" data-fin-panel="grievance" aria-labelledby="fxGrievTitle" hidden>
+      <div class="fx-tax-head">
+        <div><h3 id="fxGrievTitle">Grievance Desk · Titan Mail</h3><p>Auto-prioritized customer grievances · 48-hour Indian E-Commerce SLA compliance &amp; direct reply</p></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="fx-sales-live" id="fxGrievStatus">Loading…</span>
+          <button type="button" class="fx-btn" id="fxGrievRefreshBtn" style="padding:7px 12px;font-size:11px">↻ Sync Titan</button>
+        </div>
+      </div>
+      <div class="fx-tax-tabs" id="fxGrievTabs" role="tablist">
+        <button type="button" data-gfilter="all" aria-selected="true">All Sorted</button>
+        <button type="button" data-gfilter="UNANSWERED" aria-selected="false">Unanswered</button>
+        <button type="button" data-gfilter="URGENT" aria-selected="false">Urgent (Refund / Damaged)</button>
+        <button type="button" data-gfilter="HIGH" aria-selected="false">High (Delay / Return)</button>
+        <button type="button" data-gfilter="SLA" aria-selected="false">SLA Overdue (&gt;48h)</button>
+      </div>
+      <div class="fx-note" id="fxGrievNote"></div>
+      <div class="fx-k" id="fxGrievKpis"></div>
+
+      <div class="fx-p" id="fxGrievReplyBox" hidden style="margin-bottom:14px;border-left:4px solid var(--gold)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+          <h4 style="margin:0" id="fxGrievReplyHeading">Reply via Titan Mail</h4>
+          <button type="button" class="fx-btn" id="fxGrievReplyClose" style="padding:5px 10px;font-size:11px">Close</button>
+        </div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:10px;padding:10px;background:var(--sub);border-radius:10px" id="fxGrievOrigBody"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="fxGrievTemplates">
+          <button type="button" class="fx-btn" data-tpl="ack" style="padding:6px 10px;font-size:10px">48h SLA Acknowledgement</button>
+          <button type="button" class="fx-btn" data-tpl="delay" style="padding:6px 10px;font-size:10px">Courier Delay Update</button>
+          <button type="button" class="fx-btn" data-tpl="damage" style="padding:6px 10px;font-size:10px">Damaged / Replacement</button>
+          <button type="button" class="fx-btn" data-tpl="refund" style="padding:6px 10px;font-size:10px">Refund Timeline</button>
+        </div>
+        <div style="display:grid;gap:8px">
+          <input id="fxGrievReplySubject" type="text" placeholder="Subject" style="width:100%;padding:9px 11px">
+          <textarea id="fxGrievReplyText" rows="5" placeholder="Write your reply here..." style="width:100%;padding:10px 12px"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="fx-tip" id="fxGrievReplyMsg" style="margin:0"></span>
+            <button type="button" class="fx-btn" id="fxGrievSendBtn">Send Reply via Titan ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-p">
+        <h4>Priority-Sorted Grievance Queue</h4>
+        <div class="fx-sc"><table id="fxGrievTable"></table></div>
+      </div>
+    </section>
+
+    <section class="fx-sales-desk" data-fin-panel="waitlist" aria-labelledby="fxWaitTitle" hidden>
+      <div class="fx-tax-head">
+        <div><h3 id="fxWaitTitle">Waitlist &amp; Upcoming Reservations Desk</h3><p>Live drop demand from UpcomingReservation · filter by release interest &amp; export CSV</p></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="fx-sales-live" id="fxWaitStatus">Loading…</span>
+          <a id="fxWaitExportBtn" href="/admin_panel/waitlist/export.csv" class="fx-btn" style="text-decoration:none;padding:7px 12px;font-size:11px">↓ Export CSV</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+        <select id="fxWaitInterest" style="padding:8px 11px;min-width:220px"><option value="all">All Interests</option></select>
+        <input id="fxWaitSearch" type="text" placeholder="Search name, email, note..." style="padding:8px 11px;flex:1;min-width:200px">
+        <button type="button" class="fx-btn" id="fxWaitRefreshBtn" style="padding:8px 12px;font-size:11px">↻ Refresh</button>
+      </div>
+      <div class="fx-note" id="fxWaitNote"></div>
+      <div class="fx-k" id="fxWaitKpis"></div>
+      <div class="fx-p">
+        <h4>Drop Waitlist Signups</h4>
+        <div class="fx-sc"><table id="fxWaitTable"></table></div>
+      </div>
+    </section>
+
+    <section class="fx-sales-desk" data-fin-panel="expenses" aria-labelledby="fxOpexTitle" hidden>
+      <div class="fx-tax-head">
+        <div><h3 id="fxOpexTitle">Operating Expenses &amp; Ad Spend Desk</h3><p>PostgreSQL ledger · automatically feeds Financial Desk (01) P&amp;L and unlocks live Actual ROAS in Sales Desk (05)</p></div>
+        <span class="fx-sales-live" id="fxOpexStatus">Loading…</span>
+      </div>
+      <div class="fx-note" id="fxOpexNote"></div>
+      <div class="fx-k" id="fxOpexKpis"></div>
+
+      <div class="fx-p" style="margin-bottom:14px">
+        <h4 style="margin-bottom:10px">+ Log New Expense / Ad Spend (Saves to PostgreSQL)</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Date</label>
+            <input id="fxOpDate" type="date" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Category</label>
+            <select id="fxOpCat" style="width:100%;padding:8px 10px;font-size:12px">
+              <option value="ads">Advertising (Meta / Google Ads)</option>
+              <option value="shipping">Shiprocket / Courier Freight</option>
+              <option value="packaging">Packaging &amp; Consumables</option>
+              <option value="fixed">Fixed OpEx (Render / Rent / Staff)</option>
+              <option value="cogs">Extra COGS Adjustment</option>
+              <option value="other">Other Operating Expense</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Title *</label>
+            <input id="fxOpTitle" type="text" placeholder="e.g. Meta Ads Nov, Render Pro" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Vendor</label>
+            <input id="fxOpVendor" type="text" placeholder="e.g. Meta, Shiprocket, Render" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Amount (₹ incl. GST) *</label>
+            <input id="fxOpAmt" type="number" min="0.01" step="0.01" placeholder="e.g. 2500" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">GST % (for ITC)</label>
+            <select id="fxOpGst" style="width:100%;padding:8px 10px;font-size:12px">
+              <option value="18">18% GST (Incl.)</option>
+              <option value="12">12% GST (Incl.)</option>
+              <option value="5">5% GST (Incl.)</option>
+              <option value="0">0% / No GST</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--mu);margin-bottom:4px">Invoice / Ref #</label>
+            <input id="fxOpRef" type="text" placeholder="Optional ref" style="width:100%;padding:8px 10px;font-size:12px">
+          </div>
+          <div>
+            <button type="button" class="fx-btn" id="fxOpSaveBtn" style="width:100%;padding:9px 10px;font-size:11px">Save to DB</button>
+          </div>
+        </div>
+        <p class="fx-tip" id="fxOpFormMsg" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="fx-tax-tabs" id="fxOpTabs" role="tablist">
+        <button type="button" data-opcat="all" aria-selected="true">All Expenses</button>
+        <button type="button" data-opcat="ads" aria-selected="false">Ad Spend</button>
+        <button type="button" data-opcat="shipping" aria-selected="false">Shipping</button>
+        <button type="button" data-opcat="packaging" aria-selected="false">Packaging</button>
+        <button type="button" data-opcat="fixed" aria-selected="false">Fixed OpEx</button>
+        <button type="button" data-opcat="cogs" aria-selected="false">COGS Adj.</button>
+      </div>
+
+      <div class="fx-p">
+        <h4>Recorded Operating Expenses (PostgreSQL)</h4>
+        <div class="fx-sc"><table id="fxOpTable"></table></div>
+      </div>
     </section>
   </div>
 </section>
@@ -2058,7 +2331,7 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
   window.requestFinanceAccess=function(purpose,callback){
     nextAction=callback; gate.classList.add('show');gate.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';pass.value='';error.textContent='';
-    document.getElementById('secureGateTitle').textContent=({financial:'Unlock Financial Desk',tax:'Unlock Tax Desk',rto:'Unlock RTO & Returns Desk',sales:'Unlock Sales Desk',purchase_view:'Unlock Purchase Orders',purchase_add:'Unlock Add Purchase Order'})[purpose]||'Unlock Restricted Area';
+    document.getElementById('secureGateTitle').textContent=({financial:'Unlock Financial Desk',tax:'Unlock Tax Desk',rto:'Unlock RTO & Returns Desk',settlement:'Unlock Settlement Desk',sales:'Unlock Sales Desk',shiprocket:'Unlock Shiprocket Desk',grievance:'Unlock Grievance Desk (Titan)',waitlist:'Unlock Waitlist Desk',expenses:'Unlock Operating Expenses & Ad Spend',purchase_view:'Unlock Purchase Orders',purchase_add:'Unlock Add Purchase Order'})[purpose]||'Unlock Restricted Area';
     setTimeout(()=>pass.focus(),40);
   };
   function close(){gate.classList.remove('show');gate.setAttribute('aria-hidden','true');document.body.style.overflow='';nextAction=null;}
@@ -2111,13 +2384,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(52,75,58,.28)!imp
 <script>
 (function(){
 var M=document.getElementById('fxScrim'),$=function(s){return M.querySelector(s)};
-var API='/api/admin/finance/weekly/',LIVE=false,ERR='',W=[],P='month',S=[],sel=0,ch={},booted=false,opener=null;
-var F=['orders','gross','discounts','returns','rtoOrders','rtoRev','cogs','shipping','fees','ads','rtoCost','fixed','codOrders','s5','s18','intra','itcG','itcS','itcF','itcA','itcO'];
+var API='/admin_panel/api/admin/finance/weekly/',LIVE=false,ERR='',W=[],P='month',S=[],sel=0,ch={},booted=false,opener=null;
+var F=['orders','grossInclGst','outputGst','gross','discounts','returns','rtoOrders','rtoRev','cogs','shipping','packaging','fees','ads','rtoCost','fixed','codOrders','s5','s18','intra','itcG','itcS','itcF','itcA','itcO'];
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function inr(n){var a=Math.abs(n),s=a>=1e7?(a/1e7).toFixed(2)+' Cr':a>=1e5?(a/1e5).toFixed(2)+' L':Math.round(a).toLocaleString('en-IN');return(n<0?'-':'')+'₹'+s}
+var ITC_MODE='regular',HIDE_EMPTY=true;
+function inr(n){var a=Math.abs(n),s=a>=1e7?(a/1e7).toFixed(2)+' Cr':a>=1e5?(a/1e5).toFixed(2)+' L':a.toLocaleString('en-IN',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2});return(n<0?'-':'')+'₹'+s}
 function pct(n){return(n*100).toFixed(1)+'%'}
 function p2(n){return('0'+n).slice(-2)}
 function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+
+/* Manual period expense adjustments (persisted in localStorage per period key) */
+function getManualExps(){try{return JSON.parse(localStorage.getItem('uncommen_fin_manual_exps')||'{}')}catch(e){return{}}}
+function saveManualExps(obj){localStorage.setItem('uncommen_fin_manual_exps',JSON.stringify(obj))}
+function periodManualList(pk){var all=getManualExps();return Array.isArray(all[pk])?all[pk]:[]}
 
 /* trigger button: placed in the top bar, or floating if no top bar is found */
 var btn=document.createElement('button');btn.type='button';btn.className='fx-btn';btn.textContent='Financials';btn.setAttribute('data-fin-open','');
@@ -2131,30 +2410,189 @@ function load(){return fetch(API,{credentials:'same-origin'}).then(function(r){i
 function fyq(d){var m=d.getMonth(),y=d.getFullYear(),f=m>=3?y:y-1;return'FY'+String(f).slice(2)+'-'+String(f+1).slice(2)+' Q'+(Math.floor(((m+9)%12)/3)+1)}
 function key(d,p){return p==='week'?iso(d):p==='month'?d.getFullYear()+'-'+p2(d.getMonth()+1):fyq(d)}
 function lab(k,p){var a=k.split('-');return p==='week'?a[2]+' '+MN[+a[1]-1]:p==='month'?MN[+a[1]-1]+' '+a[0].slice(2):k}
-function calc(x){x.net=x.gross-x.discounts-x.returns-x.rtoRev;x.gp=x.net-x.cogs;x.contrib=x.gp-x.shipping-x.fees-x.rtoCost;x.profit=x.contrib-x.ads-x.fixed;x.gm=x.net?x.gp/x.net:0;x.nm=x.net?x.profit/x.net:0;x.aov=x.orders?x.gross/x.orders:0;x.rtoRate=x.codOrders?x.rtoOrders/x.codOrders:0;x.roas=x.ads?x.net/x.ads:0;
-x.gstOut=.05*x.s5+.18*x.s18;x.itc=x.itcG+x.itcS+x.itcF+x.itcA+x.itcO;x.gstNet=x.gstOut-x.itc;x.gstEff=x.net?x.gstOut/x.net:0}
-function group(p){if(!W.length){var z={k:'-',n:0,label:'No data yet',partial:false};F.forEach(function(f){z[f]=0});calc(z);return[z]}var m={},o=[];W.forEach(function(w){var k=key(w.start,p);if(!m[k]){m[k]={k:k,n:0};F.forEach(function(f){m[k][f]=0});o.push(m[k])}F.forEach(function(f){m[k][f]+=w[f]});m[k].n++});
-var n=p==='quarter'?4:12,need=p==='month'?4:p==='quarter'?13:1;o=o.slice(-n);o.forEach(function(x){x.partial=x.n<need;calc(x);x.label=lab(x.k,p)+(x.partial?' *':'')});return o}
+function calc(x){
+  /* Merge any manual adjustments logged for this period */
+  var man=periodManualList(x.k);
+  var mShip=0,mPack=0,mAds=0,mFixed=0,mCogs=0;
+  man.forEach(function(e){
+    var v=+e.amt||0;
+    if(e.cat==='shipping')mShip+=v;
+    else if(e.cat==='packaging')mPack+=v;
+    else if(e.cat==='ads')mAds+=v;
+    else if(e.cat==='fixed')mFixed+=v;
+    else if(e.cat==='cogs')mCogs+=v;
+  });
+  x.effCogs=x.cogs+mCogs;
+  x.effShipGross=x.shipping+mShip;
+  x.effPack=x.packaging+mPack;
+  x.effFeesGross=x.fees;
+  x.effAds=x.ads+mAds;
+  x.effFixed=x.fixed+mFixed;
+
+  /* GST ITC credits on Shiprocket + Razorpay + VendorBills */
+  x.itcShip=x.effShipGross-(x.effShipGross/1.18);
+  x.itcFee=x.effFeesGross-(x.effFeesGross/1.18);
+  x.itc=x.itcG+x.itcShip+x.itcFee+x.itcA+x.itcO;
+  x.gstOut=x.outputGst||(.05*x.s5+.18*x.s18);
+  x.gstNet=Math.max(0,x.gstOut-(ITC_MODE==='regular'?x.itc:0));
+
+  /* In Regular GST ITC mode, shipping & gateway P&L expenses are ex-GST base; in Cash Basis, full gross outflow */
+  x.plShip=ITC_MODE==='regular'?(x.effShipGross/1.18):x.effShipGross;
+  x.plFees=ITC_MODE==='regular'?(x.effFeesGross/1.18):x.effFeesGross;
+
+  x.grossCheckout=x.grossInclGst||(x.gross+x.gstOut);
+  x.net=x.gross-x.discounts-x.returns-x.rtoRev;
+  x.gp=x.net-x.effCogs;
+  x.contrib=x.gp-x.plShip-x.effPack-x.plFees-x.rtoCost;
+  x.profit=x.contrib-x.effAds-x.effFixed;
+  x.gm=x.net?x.gp/x.net:0;
+  x.nm=x.net?x.profit/x.net:0;
+  x.aov=x.orders?x.grossCheckout/x.orders:0;
+  x.rtoRate=x.codOrders?x.rtoOrders/x.codOrders:0;
+  x.roas=x.effAds?x.net/x.effAds:0;
+  x.beRoas=x.contrib>0?(x.grossCheckout/x.contrib):0;
+  x.gstEff=x.net?x.gstOut/x.net:0;
+}
+function group(p){
+  if(!W.length){var z={k:'-',n:0,label:'No data yet',partial:false};F.forEach(function(f){z[f]=0});calc(z);return[z]}
+  var m={},o=[];
+  W.forEach(function(w){var k=key(w.start,p);if(!m[k]){m[k]={k:k,n:0};F.forEach(function(f){m[k][f]=0});o.push(m[k])}F.forEach(function(f){m[k][f]+=w[f]});m[k].n++});
+  var n=p==='quarter'?4:12,need=p==='month'?4:p==='quarter'?13:1;
+  o=o.slice(-n);
+  o.forEach(function(x){x.partial=x.n<need;calc(x);x.label=lab(x.k,p)+(x.partial?' *':'')});
+  if(HIDE_EMPTY){
+    var active=o.filter(function(x){return x.orders>0||x.grossCheckout>0||x.effFixed>0||x.effAds>0||x.effShipGross>0});
+    if(active.length)o=active;
+  }
+  return o;
+}
 
 /* drawing */
 function cs(v){return getComputedStyle($('#fx')).getPropertyValue(v).trim()}
 function delta(a,b,inv){if(!b)return'<span class="fx-d">&nbsp;</span>';var c=(a-b)/Math.abs(b),g=inv?c<0:c>0;return'<span class="fx-d '+(g?'up':'dn')+'">'+(c>0?'+':'')+(c*100).toFixed(1)+'% vs previous</span>'}
 function cards(id,L){$(id).innerHTML=L.map(function(x){return'<div class="fx-c"><small>'+x[0]+'</small><b>'+x[1]+'</b>'+(x[2]||'<span class="fx-d">&nbsp;</span>')+'</div>'}).join('')}
 function mk(id,cfg){if(ch[id])ch[id].destroy();ch[id]=new Chart($(id),cfg)}
-function kpis(){var c=S[sel],p=S[sel-1]||null,g=function(f,i){return p&&delta(c[f],p[f],i)};
-cards('#fxK',[['Net revenue',inr(c.net),g('net')],['Net profit',inr(c.profit),g('profit')],['Gross margin',pct(c.gm),g('gm')],['Net margin',pct(c.nm),g('nm')],['Orders',c.orders.toLocaleString('en-IN'),g('orders')],['Average order value',inr(c.aov),g('aov')],['COD return rate',pct(c.rtoRate),g('rtoRate',1)],['Net revenue per ₹1 of ads',c.roas.toFixed(2),g('roas')]])}
-function charts(){var tx=cs('--tx'),mu=cs('--mu'),bd=cs('--bd'),gold=cs('--gold'),och=cs('--och'),fo=cs('--for');Chart.defaults.color=mu;Chart.defaults.borderColor=bd;Chart.defaults.font.family="'Archivo',sans-serif";
-var lb=S.map(function(x){return x.label}),base={responsive:true,maintainAspectRatio:false},ax={ticks:{callback:function(v){return inr(v)}}},c=S[sel];
-mk('#fxC1',{data:{labels:lb,datasets:[{type:'bar',label:'Net revenue',data:S.map(function(x){return x.net}),backgroundColor:S.map(function(_,i){return i===sel?och:'rgba(198,156,92,.55)'})},{type:'line',label:'Net profit',data:S.map(function(x){return x.profit}),borderColor:fo,backgroundColor:fo,tension:.25,pointRadius:4}]},options:Object.assign({},base,{scales:{y:ax},onClick:function(e,els){if(els.length){sel=els[0].index;draw(1)}},plugins:{tooltip:{callbacks:{label:function(x){return x.dataset.label+': '+inr(x.parsed.y)}}}}})});
-var parts=[['Cost of goods',c.cogs],['Shipping',c.shipping],['Payment fees',c.fees],['Return-to-origin loss',c.rtoCost],['Advertising',c.ads],['Fixed costs',c.fixed],['Net profit',Math.max(0,c.profit)]];
-$('#fxT2').textContent='Where each rupee goes, '+c.label.replace(' *','');
-mk('#fxC2',{type:'doughnut',data:{labels:parts.map(function(x){return x[0]}),datasets:[{data:parts.map(function(x){return x[1]}),borderColor:cs('--card'),backgroundColor:['#6b5b43','#8a7a5e','#b59a68','#9c3b2a','#3a382f','#a99a78',cs('--good')]}]},options:Object.assign({},base,{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(x){return x.label+': '+inr(x.parsed)+' ('+(c.net?(x.parsed/c.net*100).toFixed(1):0)+'% of net revenue)'}}}}})});
-mk('#fxC3',{type:'line',data:{labels:lb,datasets:[{label:'Gross margin',data:S.map(function(x){return x.gm*100}),borderColor:och,backgroundColor:och,tension:.25},{label:'Net margin',data:S.map(function(x){return x.nm*100}),borderColor:fo,backgroundColor:fo,tension:.25}]},options:Object.assign({},base,{scales:{y:{ticks:{callback:function(v){return v+'%'}}}},plugins:{tooltip:{callbacks:{label:function(x){return x.dataset.label+': '+x.parsed.y.toFixed(1)+'%'}}}}})});
+function kpis(){
+  var c=S[sel],p=S[sel-1]||null,g=function(f,i){return p&&delta(c[f],p[f],i)};
+  cards('#fxK',[
+    ['Gross sales (incl. GST)',inr(c.grossCheckout),g('grossCheckout')],
+    ['Net revenue (ex-GST)',inr(c.net),g('net')],
+    ['Net profit ('+pct(c.nm)+')',inr(c.profit),g('profit')],
+    ['Contribution margin',inr(c.contrib),g('contrib')],
+    ['Orders · AOV '+inr(c.aov),c.orders.toLocaleString('en-IN'),g('orders')],
+    ['Shipping + Razorpay',inr(c.plShip+c.plFees),'<span class="fx-d">'+(ITC_MODE==='regular'?'Ex-GST (ITC claimed)':'Cash outflow')+'</span>'],
+    ['Net GST payable',inr(c.gstNet),'<span class="fx-d">Out '+inr(c.gstOut)+' · ITC '+inr(ITC_MODE==='regular'?c.itc:0)+'</span>'],
+    ['Break-even ROAS',c.beRoas?(c.beRoas.toFixed(2)+'x'):'—','<span class="fx-d">'+(c.roas?('Actual: '+c.roas.toFixed(2)+'x'):'No ad spend logged')+'</span>']
+  ]);
 }
-function row(a,v,cl,c){return'<tr class="'+(cl||'')+'"><td>'+a+'</td><td>'+inr(v)+'</td>'+(c?'<td>'+(c.net?pct(v/c.net):'')+'</td>':'')+'</tr>'}
-function pl(){var c=S[sel],R=function(a,v,cl){return row(a,v,cl,c)};$('#fxT5').textContent='Profit and loss, '+c.label.replace(' *','')+(c.partial?' (period still running)':'');
-$('#fxPl').innerHTML='<thead><tr><th></th><th>Amount</th><th>% of net</th></tr></thead><tbody>'+R('Gross sales',c.gross)+R('Discounts',-c.discounts,'s')+R('Customer returns',-c.returns,'s')+R('COD orders never accepted',-c.rtoRev,'s')+R('Net revenue',c.net,'t')+R('Cost of goods',-c.cogs,'s')+R('Gross profit',c.gp,'t')+R('Shipping',-c.shipping,'s')+R('Payment gateway fees',-c.fees,'s')+R('Return-to-origin loss',-c.rtoCost,'s')+R('Contribution',c.contrib,'t')+R('Advertising',-c.ads,'s')+R('Fixed costs',-c.fixed,'s')+R('Net profit',c.profit,'t')+'</tbody>'}
-function tb(){$('#fxTb').innerHTML='<thead><tr><th>Period</th><th>Orders</th><th>Net revenue</th><th>Gross margin</th><th>Net profit</th><th>COD return</th></tr></thead><tbody>'+S.map(function(x,i){return'<tr class="pk'+(i===sel?' sel':'')+'" data-i="'+i+'" tabindex="0"><td>'+x.label+'</td><td>'+x.orders+'</td><td>'+inr(x.net)+'</td><td>'+pct(x.gm)+'</td><td>'+inr(x.profit)+'</td><td>'+pct(x.rtoRate)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td colspan="6" class="fx-tip">* period still running or incomplete</td></tr></tfoot>'}
+function charts(){
+  var tx=cs('--tx'),mu=cs('--mu'),bd=cs('--bd'),gold=cs('--gold'),och=cs('--och'),fo=cs('--for');
+  Chart.defaults.color=mu;Chart.defaults.borderColor=bd;Chart.defaults.font.family="'Archivo',sans-serif";
+  var lb=S.map(function(x){return x.label}),base={responsive:true,maintainAspectRatio:false},ax={ticks:{callback:function(v){return inr(v)}}},c=S[sel];
+  mk('#fxC1',{data:{labels:lb,datasets:[
+    {type:'bar',label:'Net revenue (ex-GST)',data:S.map(function(x){return x.net}),backgroundColor:S.map(function(_,i){return i===sel?och:'rgba(198,156,92,.55)'})},
+    {type:'line',label:'Net profit',data:S.map(function(x){return x.profit}),borderColor:fo,backgroundColor:fo,tension:.25,pointRadius:4}
+  ]},options:Object.assign({},base,{scales:{y:ax},onClick:function(e,els){if(els.length){sel=els[0].index;draw(1)}},plugins:{tooltip:{callbacks:{label:function(x){return x.dataset.label+': '+inr(x.parsed.y)}}}}})});
+
+  /* Full customer checkout rupee split (includes Output GST so donut is never falsely 100% green) */
+  var parts=[
+    ['Output GST',c.gstNet],
+    ['Cost of goods',c.effCogs],
+    ['Shipping',c.plShip],
+    ['Packaging',c.effPack],
+    ['Razorpay fees',c.plFees],
+    ['RTO loss',c.rtoCost],
+    ['Advertising',c.effAds],
+    ['Fixed OpEx',c.effFixed],
+    ['Net profit',Math.max(0,c.profit)]
+  ].filter(function(p){return p[1]>0.005});
+  if(!parts.length)parts=[['No revenue yet',1]];
+  var colMap={'Output GST':'#c69c5c','Cost of goods':'#6b5b43','Shipping':'#8a7a5e','Packaging':'#9f8d6f','Razorpay fees':'#b59a68','RTO loss':'#9c3b2a','Advertising':'#3a382f','Fixed OpEx':'#a99a78','Net profit':cs('--good'),'No revenue yet':'#d6ccb5'};
+  $('#fxT2').textContent='Where each rupee goes ('+inr(c.grossCheckout)+'), '+c.label.replace(' *','');
+  mk('#fxC2',{type:'doughnut',data:{labels:parts.map(function(x){return x[0]}),datasets:[{data:parts.map(function(x){return +x[1].toFixed(2)}),borderColor:cs('--card'),backgroundColor:parts.map(function(x){return colMap[x[0]]||'#888'})}]},options:Object.assign({},base,{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(x){return x.label+': '+inr(x.parsed)+' ('+(c.grossCheckout?(x.parsed/c.grossCheckout*100).toFixed(1):0)+'% of checkout)'}}}}})});
+
+  mk('#fxC3',{type:'line',data:{labels:lb,datasets:[
+    {label:'Gross margin',data:S.map(function(x){return +(x.gm*100).toFixed(1)}),borderColor:och,backgroundColor:och,tension:.25},
+    {label:'Net margin',data:S.map(function(x){return +(x.nm*100).toFixed(1)}),borderColor:fo,backgroundColor:fo,tension:.25}
+  ]},options:Object.assign({},base,{scales:{y:{min:0,max:100,ticks:{callback:function(v){return v+'%'}}}},plugins:{tooltip:{callbacks:{label:function(x){return x.dataset.label+': '+x.parsed.y.toFixed(1)+'%'}}}}})});
+}
+function row(a,v,cl,c){return'<tr class="'+(cl||'')+'"><td>'+a+'</td><td>'+inr(v)+'</td>'+(c?'<td>'+(c.grossCheckout?pct(v/c.grossCheckout):'')+'</td>':'')+'</tr>'}
+function pl(){
+  var c=S[sel],R=function(a,v,cl){return row(a,v,cl,c)};
+  $('#fxT5').textContent='Profit and loss ('+(ITC_MODE==='regular'?'Regular GST ITC':'Cash Basis')+'), '+c.label.replace(' *','')+(c.partial?' (running)':'');
+  $('#fxPl').innerHTML='<thead><tr><th>Line Item</th><th>Amount</th><th>% of Gross</th></tr></thead><tbody>'
+    +R('Gross sales (incl. GST)',c.grossCheckout,'t')
+    +R('Output GST (reverse-calc)',-c.gstOut,'s')
+    +R('Discounts',-c.discounts,'s')
+    +R('Customer returns',-c.returns,'s')
+    +R('COD orders RTO / unaccepted',-c.rtoRev,'s')
+    +R('Net revenue (ex-GST)',c.net,'t')
+    +R('Cost of goods (COGS)',-c.effCogs,'s')
+    +R('Gross profit',c.gp,'t')
+    +R('Shipping / Shiprocket'+(ITC_MODE==='regular'?' (ex-GST)':''),-c.plShip,'s')
+    +R('Packaging & consumables',-c.effPack,'s')
+    +R('Razorpay fees (2.36%'+(ITC_MODE==='regular'?' ex-GST':'')+')',-c.plFees,'s')
+    +R('Return-to-origin loss',-c.rtoCost,'s')
+    +R('Contribution margin',c.contrib,'t')
+    +R('Advertising spend',-c.effAds,'s')
+    +R('Fixed operating costs',-c.effFixed,'s')
+    +R('Net profit',c.profit,'t')
+    +'</tbody><tfoot><tr><td colspan="3" class="fx-tip">GST ITC available: '+inr(c.itc)+' · Net GST cash payable: '+inr(c.gstNet)+' · Margin on Net Rev: '+pct(c.nm)+'</td></tr></tfoot>';
+}
+function tb(){
+  $('#fxTb').innerHTML='<thead><tr><th>Period</th><th>Orders</th><th>Gross</th><th>Net Rev</th><th>Net Profit</th><th>Margin</th></tr></thead><tbody>'
+    +S.map(function(x,i){return'<tr class="pk'+(i===sel?' sel':'')+'" data-i="'+i+'" tabindex="0"><td>'+x.label+'</td><td>'+x.orders+'</td><td>'+inr(x.grossCheckout)+'</td><td>'+inr(x.net)+'</td><td>'+inr(x.profit)+'</td><td>'+pct(x.nm)+'</td></tr>'}).join('')
+    +'</tbody><tfoot><tr><td colspan="6" class="fx-tip">* period still running · Click any row to inspect P&amp;L</td></tr></tfoot>';
+}
+function renderManualExpList(){
+  var c=S[sel],el=$('#fxExpList');if(!c||!el)return;
+  var list=periodManualList(c.k);
+  if(!list.length){el.innerHTML='No manual expenses logged for <b>'+c.label.replace(' *','')+'</b> yet.';return}
+  el.innerHTML='<b>Logged for '+c.label.replace(' *','')+':</b> '+list.map(function(item,idx){
+    return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--sub);padding:3px 8px;border-radius:8px;margin:4px 6px 0 0">'
+      +item.cat.toUpperCase()+': '+inr(item.amt)+(item.note?' ('+salesSafe(item.note)+')':'')
+      +' <button type="button" data-del-exp="'+idx+'" style="border:0;background:none;color:#9c3b2a;cursor:pointer;font-weight:700">&times;</button></span>';
+  }).join('');
+}
+function bindFinControls(){
+  var itc=$('#fxItcToggle');
+  if(itc&&!itc.dataset.bound){
+    itc.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-itc]');if(!b)return;
+      ITC_MODE=b.dataset.itc;
+      itc.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      draw(1);
+    });
+    itc.dataset.bound='1';
+  }
+  var he=$('#fxHideEmpty');
+  if(he&&!he.dataset.bound){
+    he.addEventListener('change',function(){HIDE_EMPTY=he.checked;draw(0)});
+    he.dataset.bound='1';
+  }
+  var expBtn=$('#fxExpToggleBtn');
+  if(expBtn&&!expBtn.dataset.bound){
+    expBtn.addEventListener('click',function(){var d=$('#fxExpDrawer');d.hidden=!d.hidden;renderManualExpList()});
+    $('#fxExpAddBtn').addEventListener('click',function(){
+      var c=S[sel];if(!c)return;
+      var amt=parseFloat($('#fxExpAmt').value||'0');
+      if(!(amt>0))return;
+      var all=getManualExps();
+      if(!Array.isArray(all[c.k]))all[c.k]=[];
+      all[c.k].push({cat:$('#fxExpCat').value,amt:amt,note:$('#fxExpNote').value.trim()});
+      saveManualExps(all);
+      $('#fxExpAmt').value='';$('#fxExpNote').value='';
+      draw(1);
+    });
+    $('#fxExpList').addEventListener('click',function(e){
+      var del=e.target.closest('button[data-del-exp]');if(!del)return;
+      var c=S[sel];if(!c)return;
+      var all=getManualExps();
+      if(Array.isArray(all[c.k])){all[c.k].splice(+del.dataset.delExp,1);saveManualExps(all);draw(1)}
+    });
+    expBtn.dataset.bound='1';
+  }
+}
 var TAX=null,TAX_TABLE='b2b';
 function money(v){return inr(Number(v||0))}
 function taxCell(v){return (v===null||v===undefined||v==='')?'—':String(v)}
@@ -2181,15 +2619,24 @@ function renderTax(){
   $('#fxGt').innerHTML='<thead><tr><th>Tax head</th><th>Output tax</th></tr></thead><tbody>'+[['CGST',t.cgst],['SGST',t.sgst],['IGST',t.igst],['Place of supply missing / unclassified',t.unsplit],['Total output GST',tax]].map(function(x,i){return'<tr class="'+(i===4?'t':'')+'"><td>'+x[0]+'</td><td>'+money(x[1])+'</td></tr>'}).join('')+'</tbody>';
   var checks=TAX.checks||[];$('#fxTaxChecks').innerHTML=checks.map(function(x){return'<div class="fx-tax-check"><span>'+x.label+'</span><b>'+Number(x.count||0)+'</b></div>'}).join('')||'<p class="fx-tax-empty">No validation checks returned.</p>';
   $('#fxTaxNote').textContent='GST data loaded for '+TAX.period+'. Paid orders only. Purchase GST is shown as recorded input tax, not automatically treated as eligible ITC.';
-  $('#fxTaxDownloads').innerHTML=['b2b','b2cl','b2cs','cdn','hsn'].map(function(k){return'<a href="/finance/gst/'+k+'.csv?period='+encodeURIComponent(TAX.period)+'&span=1">Download '+k.toUpperCase()+' CSV</a>'}).join('');
+  $('#fxTaxDownloads').innerHTML=['b2b','b2cl','b2cs','cdn','hsn'].map(function(k){return'<a href="/admin_panel/finance/gst/'+k+'.csv?period='+encodeURIComponent(TAX.period)+'&span=1">Download '+k.toUpperCase()+' CSV</a>'}).join('');
   taxTableRows(TAX_TABLE);
-  $('#fxLg').innerHTML='<div class="fx-tip">Purchase GST recorded: '+money(purchase.total)+'. Eligible ITC is not calculated automatically. Review supplier GSTIN, invoice validity, receipt, payment and statutory eligibility before claiming credit.</div><div class="fx-lk"><a href="/finance/ledger/'+fyLabel(new Date(TAX.period+'-01T00:00:00'))+'.csv">Download financial-year tax ledger (CSV)</a></div>';
+  var g3=TAX.gstr3b||{};
+  var g3el=$('#fxGstr3b');
+  if(g3el){
+    g3el.innerHTML='<thead><tr><th>GSTR-3B Section</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th></tr></thead><tbody>'
+      +'<tr><td>Table 3.1(a) — Outward Taxable Supplies</td><td>'+money(g3.outward_taxable)+'</td><td>'+money(g3.outward_igst)+'</td><td>'+money(g3.outward_cgst)+'</td><td>'+money(g3.outward_sgst)+'</td></tr>'
+      +'<tr><td>Table 4(A)(5) — Recorded Purchase GST (ITC)</td><td>—</td><td>'+money(g3.itc_igst)+'</td><td>'+money(g3.itc_cgst)+'</td><td>'+money(g3.itc_sgst)+'</td></tr>'
+      +'<tr class="t"><td>Table 6.1 — Est. Net GST Payable in Cash</td><td>—</td><td colspan="3">'+money(g3.net_payable)+'</td></tr></tbody>';
+  }
+  $('#fxLg').innerHTML='<div class="fx-tip">Purchase GST recorded: '+money(purchase.total)+'. Eligible ITC is not calculated automatically. Review supplier GSTIN, invoice validity, receipt, payment and statutory eligibility before claiming credit.</div><div class="fx-lk"><a href="/admin_panel/finance/ledger/'+fyLabel(new Date(TAX.period+'-01T00:00:00'))+'.csv">Download financial-year tax ledger (CSV)</a></div>';
+  initHsnAndStates();
 }
 function loadTax(){
   var period=$('#fxTaxPeriod').value;
   if(!period)return;
   $('#fxTaxNote').textContent='Loading GST records for '+period+'…';
-  fetch('/api/admin/finance/gst/?period='+encodeURIComponent(period)+'&span=1',{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+  fetch('/admin_panel/api/admin/finance/gst/?period='+encodeURIComponent(period)+'&span=1',{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
     .then(function(r){if(!r.ok)throw new Error('GST API returned '+r.status);return r.json()})
     .then(function(data){TAX=data;renderTax()})
     .catch(function(err){TAX=null;$('#fxTaxNote').textContent='Could not load GST report: '+err.message+'. Check admin session and GST API.';$('#fxGk').innerHTML='';$('#fxGt').innerHTML='';$('#fxTaxRows').innerHTML='';$('#fxTaxChecks').innerHTML=''})
@@ -2228,10 +2675,418 @@ function loadRto(){
 
 /* tax ledger */
 function fyLabel(d){var m=d.getMonth(),y=d.getFullYear(),f=m>=3?y:y-1;return f+'-'+String(f+1).slice(2)}
-function ledger(){var n=new Date(),cur=fyLabel(n),prev=fyLabel(new Date(n.getFullYear()-1,n.getMonth(),n.getDate()));$('#fxLg').innerHTML='<div class="fx-tip" style="margin:0 0 10px">Every sale, credit note and tax-paid cost is posted automatically and can never be edited or deleted. Download the full year for your accountant.</div><div class="fx-lk"><a href="/finance/ledger/'+cur+'.csv">Download FY '+cur+' (CSV)</a><a href="/finance/ledger/'+prev+'.csv">Download FY '+prev+' (CSV)</a></div>'}
-function draw(keep){if(!keep){S=group(P);sel=S.length-1}$('#fxRange').textContent=LIVE?S[0].label.replace(' *','')+' to '+S[S.length-1].label.replace(' *',''):'No data yet';
-$('#fxNote').className='fx-note'+(LIVE?' live':'');$('#fxNote').innerHTML=LIVE?'<b>Live data</b>':'<b>No finance data available.</b> '+(ERR||'The finance API returned no weekly records.');
-kpis();charts();pl();tb()}
+function ledger(){var n=new Date(),cur=fyLabel(n),prev=fyLabel(new Date(n.getFullYear()-1,n.getMonth(),n.getDate()));$('#fxLg').innerHTML='<div class="fx-tip" style="margin:0 0 10px">Every sale, credit note and tax-paid cost is posted automatically and can never be edited or deleted. Download the full year for your accountant.</div><div class="fx-lk"><a href="/admin_panel/finance/ledger/'+cur+'.csv">Download FY '+cur+' (CSV)</a><a href="/admin_panel/finance/ledger/'+prev+'.csv">Download FY '+prev+' (CSV)</a></div>'}
+function draw(keep){if(!keep){S=group(P);sel=S.length-1}else{S.forEach(calc)}if(sel>=S.length)sel=Math.max(0,S.length-1);bindFinControls();$('#fxRange').textContent=LIVE?S[0].label.replace(' *','')+' to '+S[S.length-1].label.replace(' *',''):'No data yet';
+$('#fxNote').className='fx-note'+(LIVE?' live':'');$('#fxNote').innerHTML=LIVE?'<b>Live database data</b> · Gross sales (incl. GST) → Output GST → Net Revenue (ex-GST). Razorpay 2.36% auto-applied; log Shiprocket/OpEx above.':'<b>No finance data available.</b> '+(ERR||'The finance API returned no weekly records.');
+kpis();charts();pl();tb();renderManualExpList()}
+
+/* Sales desk: load the real backend response and render explicit unavailable ROAS values. */
+function salesSafe(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function loadSales(){
+  $('#fxSalesStatus').textContent='Refreshing…';
+  $('#fxSalesNote').textContent='Loading sales report…';
+  fetch('/admin_panel/api/admin/desks/sales/',{
+    credentials:'same-origin',
+    headers:{'X-Requested-With':'XMLHttpRequest'}
+  })
+  .then(function(r){if(!r.ok)throw new Error('Sales API returned '+r.status);return r.json();})
+  .then(function(data){
+    var m=data.metrics||{};
+    cards('#fxSalesKpis',[
+      ['Paid orders · AOV '+inr(Number(m.average_order_value||0)),Number(m.paid_orders||0).toLocaleString('en-IN')],
+      ['Gross sales (incl. GST)',inr(Number(m.gross_sales||0))],
+      ['Net revenue (ex-GST)',inr(Number(m.net_revenue||0))],
+      ['Recorded COGS',inr(Number(m.recorded_cogs||0))],
+      ['Ad spend (DB)',inr(Number(m.ad_spend||0))],
+      ['Actual ROAS',data.roas?(data.roas+'x'):'—','<span class="fx-d">'+(data.mer?('Blended MER: '+data.mer+'x'):'Log ads in Desk 09')+'</span>'],
+      ['Break-even ROAS',data.break_even_roas?(data.break_even_roas+'x'):'—','<span class="fx-d">Contrib: '+inr(Number(m.contribution_margin||0))+'</span>'],
+      ['Net profit (after ads)',inr(Number(m.net_profit||0))]
+    ]);
+    var rows=Array.isArray(data.monthly)?data.monthly:[];
+    $('#fxSalesMonthly').innerHTML='<thead><tr><th>Month</th><th>Orders</th><th>Net Rev</th><th>COGS</th><th>Ad Spend</th><th>Actual ROAS</th></tr></thead><tbody>'+
+      (rows.length?rows.map(function(x){
+        return '<tr><td>'+salesSafe(x.period)+'</td><td>'+Number(x.orders||0).toLocaleString('en-IN')+'</td><td>'+inr(Number(x.revenue||0))+'</td><td>'+inr(Number(x.cogs||0))+'</td><td>'+inr(Number(x.ads||0))+'</td><td>'+(x.roas?(x.roas+'x'):'—')+'</td></tr>';
+      }).join(''):'<tr><td colspan="6">No paid sales records for this period.</td></tr>')+'</tbody>';
+    $('#fxSalesRoas').textContent=data.message||'Advertising spend and break-even costs are not recorded, so ROAS cannot be calculated.';
+    $('#fxSalesNote').textContent='Live database data · paid orders only. Gross profit excludes expenses that are not recorded.';
+    $('#fxSalesStatus').textContent='Live data';
+  })
+  .catch(function(err){
+    $('#fxSalesStatus').textContent='Could not load';
+    $('#fxSalesNote').textContent=err.message+' — check the admin session and sales API.';
+    $('#fxSalesKpis').innerHTML='';
+    $('#fxSalesMonthly').innerHTML='<tbody><tr><td>Sales data unavailable.</td></tr></tbody>';
+    $('#fxSalesRoas').textContent='';
+  });
+}
+
+/* 36 Official Indian GST States & UTs + HSN Auto-Fetcher */
+var GST_STATES=[
+  ['States (28)',[['02','Himachal Pradesh'],['03','Punjab'],['05','Uttarakhand'],['06','Haryana'],['08','Rajasthan'],['09','Uttar Pradesh'],['10','Bihar'],['11','Sikkim'],['12','Arunachal Pradesh'],['13','Nagaland'],['14','Manipur'],['15','Mizoram'],['16','Tripura'],['17','Meghalaya'],['18','Assam'],['19','West Bengal'],['20','Jharkhand'],['21','Odisha'],['22','Chhattisgarh'],['23','Madhya Pradesh'],['24','Gujarat'],['27','Maharashtra'],['29','Karnataka'],['30','Goa'],['32','Kerala'],['33','Tamil Nadu'],['36','Telangana'],['37','Andhra Pradesh']]],
+  ['Union Territories (8)',[['01','Jammu and Kashmir'],['04','Chandigarh'],['07','Delhi'],['26','Dadra and Nagar Haveli and Daman and Diu'],['31','Lakshadweep'],['34','Puducherry'],['35','Andaman and Nicobar Islands'],['38','Ladakh']]]
+];
+var HSN_MASTER=[
+  {code:'4202',rate:18,desc:'Leather Trunks, Laptop Bags, Briefcases, Wine Cellar Keepers'},
+  {code:'420221',rate:18,desc:'Handbags & Doctor/Duffel Bags with Outer Surface of Leather'},
+  {code:'420231',rate:18,desc:'Leather Wallets, Cardholders & Pocket Articles'},
+  {code:'4203',rate:18,desc:'Leather Belts & Apparel Accessories'},
+  {code:'7418',rate:12,desc:'Hand-Beaten Kansa / Copper-Bronze Table & Dining Ware'},
+  {code:'4823',rate:12,desc:'Kashmiri Papier-Mâché & Paper Pulp Artisanal Decor'},
+  {code:'8306',rate:12,desc:'Aranmula Kannadi Metal Mirrors & Craft Statuettes'},
+  {code:'4819',rate:18,desc:'Rigid Gift Boxes & Luxury Packaging Cartons'}
+];
+function initHsnAndStates(){
+  var stSel=$('#fxStateRef');
+  if(stSel&&!stSel.options.length){
+    stSel.innerHTML='<option value="">36 Indian GST State &amp; UT Codes</option>'+GST_STATES.map(function(g){
+      return '<optgroup label="'+g[0]+'">'+g[1].map(function(s){return '<option value="'+s[0]+'">'+s[0]+' - '+s[1]+(s[0]==='29'?' (Intra-State CGST+SGST)':' (IGST)')+'</option>'}).join('')+'</optgroup>';
+    }).join('');
+  }
+  function fillHsn(q){
+    var sel=$('#fxHsnSelect');if(!sel)return;
+    var f=HSN_MASTER.filter(function(h){return !q||(h.code+' '+h.desc).toLowerCase().indexOf(q.toLowerCase())>-1});
+    sel.innerHTML=f.map(function(h){return '<option value="'+h.code+'" data-rate="'+h.rate+'">'+h.code+' ('+h.rate+'%) — '+h.desc+'</option>'}).join('')||'<option value="">No match</option>';
+  }
+  if($('#fxHsnSearch')&&!$('#fxHsnSearch').dataset.bound){
+    fillHsn('');
+    $('#fxHsnSearch').addEventListener('input',function(e){fillHsn(e.target.value)});
+    $('#fxHsnApplyBtn').addEventListener('click',function(){
+      var opt=$('#fxHsnSelect').selectedOptions[0],pid=$('#fxHsnProduct').value;
+      if(!opt||!opt.value||!pid){$('#fxHsnMsg').textContent='Select both an HSN code and a product.';return;}
+      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
+      fetch('/admin_panel/api/admin/hsn/apply/',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
+        body:JSON.stringify({product_id:pid,hsn_code:opt.value,gst_rate:opt.dataset.rate})
+      }).then(function(r){return r.json()}).then(function(d){
+        $('#fxHsnMsg').textContent=d.success?('Saved HSN '+d.hsn_code+' ('+d.gst_rate+'%) to '+d.product+'. Reloading GST…'):(d.message||'Failed to save.');
+        if(d.success)loadTax();
+      }).catch(function(err){$('#fxHsnMsg').textContent='Error saving HSN: '+err.message});
+    });
+    $('#fxHsnSearch').dataset.bound='1';
+  }
+  if(TAX&&Array.isArray(TAX.products_hsn)&&$('#fxHsnProduct')){
+    $('#fxHsnProduct').innerHTML='<option value="">Choose product…</option>'+TAX.products_hsn.map(function(p){
+      return '<option value="'+p.id+'">'+salesSafe(p.name)+(p.hsn?' ['+salesSafe(p.hsn)+']':' [No HSN]')+'</option>';
+    }).join('');
+  }
+}
+
+/* Settlement Desk (B2C + B2B + Cloud Invoice Vault) */
+function loadSettlement(){
+  $('#fxSettleStatus').textContent='Refreshing…';
+  var savedProv=localStorage.getItem('uncommen_vault_provider')||'gdrive';
+  var savedUrl=localStorage.getItem('uncommen_vault_url')||'';
+  $('#fxVaultProvider').value=savedProv;$('#fxVaultUrl').value=savedUrl;
+  if(savedUrl){$('#fxVaultOpenBtn').href=savedUrl;$('#fxVaultOpenBtn').style.display='inline-flex';}
+  if(!$('#fxSettleTabs').dataset.bound){
+    $('#fxSettleTabs').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-stab]');if(!b)return;
+      $('#fxSettleTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+      M.querySelectorAll('[data-settle-pane]').forEach(function(p){p.hidden=p.getAttribute('data-settle-pane')!==b.dataset.stab});
+    });
+    $('#fxVaultSaveBtn').addEventListener('click',function(){
+      var u=$('#fxVaultUrl').value.trim();
+      localStorage.setItem('uncommen_vault_provider',$('#fxVaultProvider').value);
+      localStorage.setItem('uncommen_vault_url',u);
+      $('#fxVaultOpenBtn').href=u||'#';$('#fxVaultOpenBtn').style.display=u?'inline-flex':'none';
+      $('#fxVaultHint').textContent=u?'Cloud vault folder link saved in this browser.':'Cleared saved folder link.';
+    });
+    $('#fxSettleTabs').dataset.bound='1';
+  }
+  fetch('/admin_panel/api/admin/desks/settlement/',{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){if(!r.ok)throw new Error('Settlement API returned '+r.status);return r.json()})
+    .then(function(d){
+      var m=d.metrics||{},bm=d.b2b_metrics||{};
+      $('#fxSettleNote').textContent=d.message||'Live settlement data loaded.';
+      $('#fxSettleStatus').textContent='Live database data';
+      cards('#fxSettleB2cKpis',[
+        ['Razorpay captured',inr(m.captured_amount||0)],['Est. Razorpay fee (2.36%)',inr(m.razorpay_fee_est||0)],
+        ['Est. net bank payout',inr(m.net_bank_est||0)],['COD remittance pending',inr(m.cod_pending_amount||0)]
+      ]);
+      var pr=d.payments||[];
+      $('#fxSettleB2cTable').innerHTML='<thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Gross</th><th>Fee (2.36%)</th><th>Net Payout</th><th>Status</th><th>Invoice</th></tr></thead><tbody>'+
+        (pr.length?pr.map(function(x){return '<tr><td>'+salesSafe(x.order)+'</td><td>'+salesSafe(x.customer)+'</td><td>'+salesSafe(x.date)+'</td><td>'+inr(x.amount)+'</td><td>-'+inr(x.fee_est)+'</td><td><b>'+inr(x.net_payout_est)+'</b></td><td>'+salesSafe(x.status)+'</td><td>'+(x.invoice_url?'<a href="'+salesSafe(x.invoice_url)+'" target="_blank">PDF</a>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="8">No B2C payments recorded yet.</td></tr>')+'</tbody>';
+      cards('#fxSettleB2bKpis',[
+        ['Total vendor billed',inr(bm.total_billed||0)],['Paid to suppliers',inr(bm.total_paid||0)],
+        ['Balance due (Payable)',inr(bm.total_due||0)],['MSME >45d overdue bills',String(bm.msme_overdue_count||0)]
+      ]);
+      var br=d.b2b_bills||[];
+      $('#fxSettleB2bTable').innerHTML='<thead><tr><th>Bill #</th><th>Supplier</th><th>GSTIN</th><th>Invoice</th><th>Age</th><th>GST ITC</th><th>Total</th><th>Due</th><th>File</th></tr></thead><tbody>'+
+        (br.length?br.map(function(x){return '<tr><td>'+salesSafe(x.bill_number)+'</td><td>'+salesSafe(x.supplier)+'</td><td>'+salesSafe(x.gstin)+'</td><td>'+salesSafe(x.invoice_no)+'</td><td style="color:'+(x.msme_alert?'#9c3b2a':'inherit')+'">'+x.days_open+'d'+(x.msme_alert?' ⚠':'')+'</td><td>'+inr(x.gst_total)+'</td><td>'+inr(x.grand_total)+'</td><td><b>'+inr(x.amount_due)+'</b></td><td>'+(x.attachment_url?'<a href="'+salesSafe(x.attachment_url)+'" target="_blank">Open</a>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="9">No B2B VendorBills recorded yet.</td></tr>')+'</tbody>';
+      var vf=d.vault_files||[];
+      $('#fxSettleVaultTable').innerHTML='<thead><tr><th>Type</th><th>Reference</th><th>Date</th><th>Amount</th><th>Action</th></tr></thead><tbody>'+
+        (vf.length?vf.map(function(x){return '<tr><td>'+salesSafe(x.type)+'</td><td>'+salesSafe(x.ref)+'</td><td>'+salesSafe(x.date)+'</td><td>'+inr(x.amount)+'</td><td><a href="'+salesSafe(x.url)+'" target="_blank">View / Download</a></td></tr>'}).join(''):'<tr><td colspan="5">No uploaded PDF invoices or vendor bills yet.</td></tr>')+'</tbody>';
+    })
+    .catch(function(err){$('#fxSettleStatus').textContent='Error';$('#fxSettleNote').textContent=err.message});
+}
+
+/* Desk 06: Shiprocket Fulfillment Desk */
+var SR_FILTER='all';
+function loadShiprocket(){
+  $('#fxShipStatus').textContent='Refreshing…';
+  if(!$('#fxShipTabs').dataset.bound){
+    $('#fxShipTabs').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-srfilter]');if(!b)return;
+      SR_FILTER=b.dataset.srfilter;
+      $('#fxShipTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+      loadShiprocket();
+    });
+    $('#fxShipRefreshBtn').addEventListener('click',loadShiprocket);
+    $('#fxShipTable').addEventListener('click',function(e){
+      var rb=e.target.closest('button[data-sr-retry]');if(!rb)return;
+      rb.disabled=true;rb.textContent='Retrying…';
+      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
+      fetch('/admin_panel/api/admin/shiprocket/retry/',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
+        body:JSON.stringify({order_id:rb.dataset.srRetry})
+      }).then(function(r){return r.json()}).then(function(d){
+        $('#fxShipNote').textContent=d.message||(d.success?'Shiprocket order created.':'Retry failed.');
+        loadShiprocket();
+      }).catch(function(err){$('#fxShipNote').textContent='Retry error: '+err.message;rb.disabled=false;rb.textContent='Retry'});
+    });
+    $('#fxShipTabs').dataset.bound='1';
+  }
+  fetch('/admin_panel/api/admin/desks/shiprocket/?filter='+encodeURIComponent(SR_FILTER),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){if(!r.ok)throw new Error('Shiprocket API returned '+r.status);return r.json()})
+    .then(function(d){
+      var m=d.metrics||{};
+      $('#fxShipStatus').textContent='Live database data';
+      $('#fxShipNote').textContent=d.message||'Live Shiprocket shipments loaded.';
+      cards('#fxShipKpis',[
+        ['Pending dispatch (No AWB)',String(m.pending_dispatch||0)],
+        ['In transit / OFD',String(m.in_transit||0)],
+        ['Delivered',String(m.delivered||0)],
+        ['Failed / RTO / Errors',String(m.failed_or_rto||0)],
+        ['Logged freight total',inr(m.total_freight||0),'<span class="fx-d">Avg '+inr(m.avg_freight||0)+' / order</span>']
+      ]);
+      var rows=d.shipments||[];
+      $('#fxShipTable').innerHTML='<thead><tr><th>Order</th><th>Customer / State</th><th>Pay</th><th>Courier &amp; AWB</th><th>Status</th><th>Freight</th><th>Action</th></tr></thead><tbody>'+
+        (rows.length?rows.map(function(x){
+          var act=[];
+          if(x.tracking_url)act.push('<a href="'+salesSafe(x.tracking_url)+'" target="_blank" rel="noopener">Track ↗</a>');
+          if(x.can_retry)act.push('<button type="button" class="fx-btn" data-sr-retry="'+x.order_id+'" style="padding:4px 8px;font-size:10px">Retry</button>');
+          var errHtml=x.error_message?'<div style="color:#9c3b2a;font-size:10px;max-width:220px;white-space:normal">'+salesSafe(x.error_message)+'</div>':'';
+          return '<tr><td><b>'+salesSafe(x.order_number)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.created_at)+'</div></td>'
+            +'<td>'+salesSafe(x.customer)+'<div style="font-size:10px;color:var(--mu)">'+salesSafe(x.state)+'</div></td>'
+            +'<td>'+salesSafe(x.payment_method)+'<div style="font-size:10px;color:var(--mu)">'+inr(x.amount)+'</div></td>'
+            +'<td>'+salesSafe(x.courier)+'<div style="font-size:10px;color:var(--mu)">'+(x.awb?('AWB: '+salesSafe(x.awb)):'No AWB')+'</div></td>'
+            +'<td><b>'+salesSafe(x.label)+'</b>'+errHtml+'</td>'
+            +'<td>'+(x.freight?inr(x.freight):'—')+'</td>'
+            +'<td>'+(act.join(' ')||'—')+'</td></tr>';
+        }).join(''):'<tr><td colspan="7">No shipments match this filter.</td></tr>')+'</tbody>';
+    })
+    .catch(function(err){$('#fxShipStatus').textContent='Error';$('#fxShipNote').textContent=err.message});
+}
+
+/* Desk 07: Grievance Desk (Titan Mail) */
+var GRIEV_FILTER='all',GRIEV_LIST=[],GRIEV_ACTIVE=null;
+function loadGrievance(){
+  $('#fxGrievStatus').textContent='Syncing Titan…';
+  if(!$('#fxGrievTabs').dataset.bound){
+    $('#fxGrievTabs').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-gfilter]');if(!b)return;
+      GRIEV_FILTER=b.dataset.gfilter;
+      $('#fxGrievTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+      loadGrievance();
+    });
+    $('#fxGrievRefreshBtn').addEventListener('click',loadGrievance);
+    $('#fxGrievReplyClose').addEventListener('click',function(){$('#fxGrievReplyBox').hidden=true;GRIEV_ACTIVE=null});
+    $('#fxGrievTemplates').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-tpl]');if(!b||!GRIEV_ACTIVE)return;
+      var name=GRIEV_ACTIVE.from_name||'Customer',ord=GRIEV_ACTIVE.detected_order||'[Order Number]';
+      var tpls={
+        ack:'Dear '+name+',\n\nThank you for contacting the UNCOMMEN Grievance Desk. We acknowledge receipt of your concern regarding Order '+ord+' (Ticket #GRV-'+GRIEV_ACTIVE.uid+').\n\nOur team is reviewing this on priority and will provide a complete resolution at the earliest in line with Indian Consumer Protection (E-Commerce) guidelines.\n\nWarm regards,\nUNCOMMEN Grievance Officer',
+        delay:'Dear '+name+',\n\nWe apologize for the transit delay on your Order '+ord+'. We have escalated this directly with our Shiprocket courier partner to expedite delivery and will share the updated movement shortly.\n\nWarm regards,\nUNCOMMEN Support Team',
+        damage:'Dear '+name+',\n\nWe are very sorry to hear your piece arrived with an issue. Please reply with 2 clear photos of the outer parcel and item for Order '+ord+' so we can arrange an immediate pickup and replacement.\n\nWarm regards,\nUNCOMMEN Quality & Grievance Desk',
+        refund:'Dear '+name+',\n\nYour refund request for Order '+ord+' has been processed via Razorpay. The amount will reflect in your original payment method within 5–7 business days.\n\nWarm regards,\nUNCOMMEN Finance & Support Desk'
+      };
+      $('#fxGrievReplyText').value=tpls[b.dataset.tpl]||'';
+    });
+    $('#fxGrievTable').addEventListener('click',function(e){
+      var btn=e.target.closest('button[data-g-reply]');if(!btn)return;
+      var idx=+btn.dataset.gReply;
+      GRIEV_ACTIVE=GRIEV_LIST[idx];if(!GRIEV_ACTIVE)return;
+      $('#fxGrievReplyHeading').textContent='Reply to '+GRIEV_ACTIVE.from_name+' <'+GRIEV_ACTIVE.from_email+'>';
+      $('#fxGrievOrigBody').textContent=GRIEV_ACTIVE.body||GRIEV_ACTIVE.snippet||'(Empty message)';
+      $('#fxGrievReplySubject').value=GRIEV_ACTIVE.subject.toLowerCase().indexOf('re:')===0?GRIEV_ACTIVE.subject:('Re: '+GRIEV_ACTIVE.subject);
+      $('#fxGrievReplyText').value='';
+      $('#fxGrievReplyMsg').textContent='';
+      $('#fxGrievReplyBox').hidden=false;
+      $('#fxGrievReplyBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    $('#fxGrievSendBtn').addEventListener('click',function(){
+      if(!GRIEV_ACTIVE)return;
+      var txt=$('#fxGrievReplyText').value.trim();
+      if(!txt){$('#fxGrievReplyMsg').textContent='Please enter a reply message.';return}
+      var sb=$('#fxGrievSendBtn');sb.disabled=true;sb.textContent='Sending…';
+      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
+      fetch('/admin_panel/api/admin/grievance/reply/',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
+        body:JSON.stringify({
+          uid:GRIEV_ACTIVE.uid,
+          message_id:GRIEV_ACTIVE.message_id,
+          to_email:GRIEV_ACTIVE.from_email,
+          subject:$('#fxGrievReplySubject').value.trim(),
+          reply_text:txt
+        })
+      }).then(function(r){return r.json()}).then(function(d){
+        $('#fxGrievReplyMsg').textContent=d.message||(d.success?'Reply sent!':'Send failed.');
+        sb.disabled=false;sb.textContent='Send Reply via Titan ↗';
+        if(d.success){setTimeout(function(){$('#fxGrievReplyBox').hidden=true;loadGrievance()},900)}
+      }).catch(function(err){$('#fxGrievReplyMsg').textContent='Error: '+err.message;sb.disabled=false;sb.textContent='Send Reply via Titan ↗'});
+    });
+    $('#fxGrievTabs').dataset.bound='1';
+  }
+  fetch('/admin_panel/api/admin/desks/grievance/?priority='+encodeURIComponent(GRIEV_FILTER),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d}})})
+    .then(function(res){
+      var d=res.data||{},m=d.metrics||{};
+      GRIEV_LIST=Array.isArray(d.emails)?d.emails:[];
+      $('#fxGrievStatus').textContent=d.configured?('Titan: '+d.mailbox):'Setup needed';
+      $('#fxGrievNote').textContent=d.message||'Titan Mail synced.';
+      cards('#fxGrievKpis',[
+        ['Inbox scanned',String(m.total||0)],
+        ['Unanswered',String(m.unanswered||0)],
+        ['Urgent pending',String(m.urgent||0)],
+        ['SLA breach (>48h)',String(m.sla_breach_48h||0)]
+      ]);
+      $('#fxGrievTable').innerHTML='<thead><tr><th>Priority &amp; Category</th><th>Customer</th><th>Subject &amp; Snippet</th><th>Age / SLA</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+        (GRIEV_LIST.length?GRIEV_LIST.map(function(x,i){
+          var pCol=x.priority==='URGENT'?'#9c3b2a':x.priority==='HIGH'?'#A0763A':'#6F6350';
+          var slaHtml=x.sla_48h_breach?'<b style="color:#9c3b2a">'+x.age_hours+'h · OVERDUE</b>':(x.age_hours+'h');
+          return '<tr><td><b style="color:'+pCol+'">'+salesSafe(x.priority)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.category)+'</div></td>'
+            +'<td>'+salesSafe(x.from_name)+'<div style="font-size:10px;color:var(--mu)">'+salesSafe(x.from_email)+'</div></td>'
+            +'<td style="white-space:normal;max-width:340px"><b>'+salesSafe(x.subject)+'</b>'+(x.detected_order?' <span style="font-size:10px;background:var(--sub);padding:1px 5px;border-radius:4px">'+salesSafe(x.detected_order)+'</span>':'')+'<div style="font-size:11px;color:var(--mu)">'+salesSafe(x.snippet)+'</div></td>'
+            +'<td>'+slaHtml+'<div style="font-size:10px;color:var(--mu)">'+salesSafe(x.date)+'</div></td>'
+            +'<td>'+(x.answered?'<span style="color:#3f6b3a">Answered ✓</span>':'<b>Pending</b>')+'</td>'
+            +'<td><button type="button" class="fx-btn" data-g-reply="'+i+'" style="padding:5px 10px;font-size:10px">Reply</button></td></tr>';
+        }).join(''):'<tr><td colspan="6">'+(d.configured?'No grievance emails in this view.':'Configure TITAN_EMAIL_USER and TITAN_EMAIL_PASSWORD in settings.py to load Titan Mail.')+'</td></tr>')+'</tbody>';
+    })
+    .catch(function(err){$('#fxGrievStatus').textContent='Error';$('#fxGrievNote').textContent=err.message});
+}
+
+/* Desk 08: Waitlist & Upcoming Reservations Desk */
+function loadWaitlist(){
+  $('#fxWaitStatus').textContent='Refreshing…';
+  if(!$('#fxWaitInterest').dataset.bound){
+    $('#fxWaitInterest').addEventListener('change',loadWaitlist);
+    $('#fxWaitRefreshBtn').addEventListener('click',loadWaitlist);
+    $('#fxWaitSearch').addEventListener('input',function(){clearTimeout(window._wTimer);window._wTimer=setTimeout(loadWaitlist,250)});
+    $('#fxWaitInterest').dataset.bound='1';
+  }
+  var intr=$('#fxWaitInterest').value||'all',q=$('#fxWaitSearch').value.trim();
+  $('#fxWaitExportBtn').href='/admin_panel/waitlist/export.csv?interest='+encodeURIComponent(intr);
+  fetch('/admin_panel/api/admin/desks/waitlist/?interest='+encodeURIComponent(intr)+'&q='+encodeURIComponent(q),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){if(!r.ok)throw new Error('Waitlist API returned '+r.status);return r.json()})
+    .then(function(d){
+      var m=d.metrics||{};
+      $('#fxWaitStatus').textContent='Live database data';
+      $('#fxWaitNote').textContent=d.message||'Waitlist loaded.';
+      cards('#fxWaitKpis',[
+        ['Total signups',String(m.total||0)],
+        ['Unique emails',String(m.unique_emails||0)],
+        ['Last 7 days',String(m.last_7d||0)],
+        ['Rare / The Hundred',String(m.rare_interest||0)],
+        ['Limited-edition interest',String(m.limited_interest||0)]
+      ]);
+      var selEl=$('#fxWaitInterest');
+      if(selEl.options.length<=1&&Array.isArray(d.interests)){
+        d.interests.forEach(function(it){
+          var o=document.createElement('option');o.value=it.interest;o.textContent=it.interest+' ('+it.count+')';selEl.appendChild(o);
+        });
+      }
+      var rows=d.reservations||[];
+      $('#fxWaitTable').innerHTML='<thead><tr><th>Name</th><th>Email</th><th>Interest</th><th>Note</th><th>Signed Up</th></tr></thead><tbody>'+
+        (rows.length?rows.map(function(x){
+          return '<tr><td><b>'+salesSafe(x.name)+'</b></td><td><a href="mailto:'+salesSafe(x.email)+'">'+salesSafe(x.email)+'</a></td><td>'+salesSafe(x.interest)+'</td><td style="white-space:normal;max-width:260px">'+salesSafe(x.note)+'</td><td>'+salesSafe(x.created_at)+'</td></tr>';
+        }).join(''):'<tr><td colspan="5">No waitlist reservations recorded yet.</td></tr>')+'</tbody>';
+    })
+    .catch(function(err){$('#fxWaitStatus').textContent='Error';$('#fxWaitNote').textContent=err.message});
+}
+
+/* Desk 09: Operating Expenses & Ad Spend Desk (PostgreSQL) */
+var OPEX_CAT='all';
+function loadExpenses(){
+  $('#fxOpexStatus').textContent='Refreshing…';
+  if($('#fxOpDate')&&!$('#fxOpDate').value){$('#fxOpDate').value=iso(new Date())}
+  if(!$('#fxOpTabs').dataset.bound){
+    $('#fxOpTabs').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-opcat]');if(!b)return;
+      OPEX_CAT=b.dataset.opcat;
+      $('#fxOpTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+      loadExpenses();
+    });
+    $('#fxOpSaveBtn').addEventListener('click',function(){
+      var title=$('#fxOpTitle').value.trim(),amt=parseFloat($('#fxOpAmt').value||'0');
+      if(!title||!(amt>0)){$('#fxOpFormMsg').textContent='Enter a valid title and positive amount.';return}
+      var sb=$('#fxOpSaveBtn');sb.disabled=true;sb.textContent='Saving…';
+      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
+      fetch('/admin_panel/api/admin/expenses/create/',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
+        body:JSON.stringify({
+          expense_date:$('#fxOpDate').value,
+          category:$('#fxOpCat').value,
+          title:title,
+          vendor:$('#fxOpVendor').value.trim(),
+          amount:amt,
+          gst_rate:$('#fxOpGst').value,
+          includes_gst:true,
+          reference:$('#fxOpRef').value.trim()
+        })
+      }).then(function(r){return r.json()}).then(function(d){
+        $('#fxOpFormMsg').textContent=d.message||(d.success?'Saved!':'Error saving.');
+        sb.disabled=false;sb.textContent='Save to DB';
+        if(d.success){
+          $('#fxOpTitle').value='';$('#fxOpAmt').value='';$('#fxOpVendor').value='';$('#fxOpRef').value='';
+          booted=false; /* Force Financial Desk to reload fresh DB totals */
+          loadExpenses();
+        }
+      }).catch(function(err){$('#fxOpFormMsg').textContent='Error: '+err.message;sb.disabled=false;sb.textContent='Save to DB'});
+    });
+    $('#fxOpTable').addEventListener('click',function(e){
+      var del=e.target.closest('button[data-op-del]');if(!del)return;
+      if(!confirm('Delete this operating expense from the database?'))return;
+      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
+      fetch('/admin_panel/api/admin/expenses/delete/',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
+        body:JSON.stringify({id:del.dataset.opDel})
+      }).then(function(r){return r.json()}).then(function(d){
+        if(d.success){booted=false;loadExpenses()}
+      });
+    });
+    $('#fxOpTabs').dataset.bound='1';
+  }
+  fetch('/admin_panel/api/admin/desks/expenses/?category='+encodeURIComponent(OPEX_CAT),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var m=d.metrics||{};
+      $('#fxOpexStatus').textContent=d.migrated?'Live PostgreSQL data':'Migration needed';
+      $('#fxOpexNote').textContent=d.message||'Operating expenses loaded.';
+      cards('#fxOpexKpis',[
+        ['Total recorded spend',inr(m.total_spend||0)],
+        ['Ad spend (Meta/Google)',inr(m.ad_spend||0)],
+        ['Live Actual ROAS',m.actual_roas?(m.actual_roas+'x'):'—','<span class="fx-d">Net Rev '+inr(m.net_revenue||0)+'</span>'],
+        ['Shipping &amp; packaging',inr((m.shipping_spend||0)+(m.packaging_spend||0))],
+        ['Fixed OpEx',inr(m.fixed_spend||0)],
+        ['Input GST ITC (OpEx)',inr(m.total_gst_itc||0)]
+      ]);
+      var rows=d.expenses||[];
+      $('#fxOpTable').innerHTML='<thead><tr><th>Date</th><th>Category</th><th>Title &amp; Vendor</th><th>Base (₹)</th><th>GST ITC</th><th>Total (₹)</th><th>Ref</th><th></th></tr></thead><tbody>'+
+        (rows.length?rows.map(function(x){
+          return '<tr><td>'+salesSafe(x.date)+'</td><td>'+salesSafe(x.category_label)+'</td><td><b>'+salesSafe(x.title)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.vendor)+'</div></td><td>'+inr(x.base_amount)+'</td><td>'+inr(x.gst_amount)+'</td><td><b>'+inr(x.amount)+'</b></td><td>'+salesSafe(x.reference)+'</td><td><button type="button" class="fx-btn" data-op-del="'+x.id+'" style="padding:4px 8px;font-size:10px;color:#9c3b2a">Delete</button></td></tr>';
+        }).join(''):'<tr><td colspan="8">'+(d.migrated?'No operating expenses logged yet. Add your first ad spend or OpEx above.':'Run makemigrations & migrate first.')+'</td></tr>')+'</tbody>';
+    })
+    .catch(function(err){$('#fxOpexStatus').textContent='Error';$('#fxOpexNote').textContent=err.message});
+}
 
 /* open, close, events */
 function loadChart(cb){if(window.Chart)return cb();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=cb;s.onerror=function(){$('#fxNote').textContent='The chart library could not load. Check your internet connection and reopen.'};document.head.appendChild(s)}
@@ -2246,9 +3101,9 @@ function setDesk(desk){
     var panels=Array.from(row.children).filter(function(child){return child.hasAttribute('data-fin-panel')});
     row.hidden=panels.length>0&&!panels.some(function(panel){return !panel.hidden});
   });
-  var names={financial:'Financial Desk',tax:'Tax Desk · GST Compliance',rto:'RTO & Returns Desk',sales:'Sales & Break-even ROAS'};
+  var names={financial:'Financial Desk',tax:'Tax Desk · GST Compliance',settlement:'Settlement Desk · B2C & B2B',rto:'RTO & Returns Desk',sales:'Sales & Break-even ROAS',shiprocket:'Shiprocket Fulfillment Desk',grievance:'Grievance Desk · Titan Mail',waitlist:'Waitlist & Drop Reservations',expenses:'Operating Expenses & Ad Spend'};
   $('#fxT').textContent=names[activeDesk]||names.financial;
-  $('#fxSeg').hidden=activeDesk==='tax'||activeDesk==='rto';$('#fxNote').hidden=activeDesk==='tax';$('#fxRange').hidden=activeDesk==='tax';if(activeDesk==='rto')$('#fxRange').textContent='ALL RECORDED COD ORDERS';
+  var hideTop=activeDesk==='tax'||activeDesk==='sales'||activeDesk==='settlement'||activeDesk==='shiprocket'||activeDesk==='grievance'||activeDesk==='waitlist'||activeDesk==='expenses';$('#fxSeg').hidden=hideTop||activeDesk==='rto';$('#fxNote').hidden=hideTop;$('#fxRange').hidden=hideTop;if(activeDesk==='rto')$('#fxRange').textContent='ALL RECORDED COD ORDERS';
 }
 function open_(desk){
   opener=document.activeElement;setDesk(desk);
@@ -2258,6 +3113,24 @@ function open_(desk){
   }
   if(activeDesk==='rto'){
     $('#fxClose').focus();loadRto();return;
+  }
+  if(activeDesk==='settlement'){
+    $('#fxClose').focus();loadSettlement();return;
+  }
+  if(activeDesk==='sales'){
+    $('#fxClose').focus();loadSales();return;
+  }
+  if(activeDesk==='shiprocket'){
+    $('#fxClose').focus();loadShiprocket();return;
+  }
+  if(activeDesk==='grievance'){
+    $('#fxClose').focus();loadGrievance();return;
+  }
+  if(activeDesk==='waitlist'){
+    $('#fxClose').focus();loadWaitlist();return;
+  }
+  if(activeDesk==='expenses'){
+    $('#fxClose').focus();loadExpenses();return;
   }
   $('#fxClose').focus();
   if(booted){draw(1);return}
@@ -2794,6 +3667,11 @@ tbody tr:hover { background: rgba(198, 156, 92, .12); }
 .topbar-more-menu .fx-btn{border-radius:6px;padding:11px 13px}
 .topbar-more-menu [data-fin-open]{border-radius:6px;padding:11px 13px}
 @media(max-width:760px){.topbar-right{gap:8px;flex-wrap:wrap}.topbar-more-menu{right:0;min-width:200px}.topbar-more-trigger{padding:9px 12px}}
+ .fx-sales-desk{padding:24px 28px 30px}
+.fx-sales-desk[hidden]{display:none!important}
+.fx-sales-live{font-size:12px;color:var(--neo-muted)}
+#fxSalesRoas{line-height:1.6}
+@media(max-width:700px){.fx-sales-desk{padding:16px}}
 </style>
 </body>
 </html>

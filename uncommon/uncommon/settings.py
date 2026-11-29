@@ -194,6 +194,14 @@ EMAIL_TIMEOUT = 10
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 BREVO_SENDER_EMAIL = os.environ.get('BREVO_SENDER_EMAIL', '')
 
+TITAN_IMAP_HOST = "imap.secureserver.net"
+TITAN_IMAP_PORT = 993
+TITAN_SMTP_HOST = "smtpout.secureserver.net"
+TITAN_SMTP_PORT = 465
+TITAN_EMAIL_USER = "contact@uncommen.in"
+TITAN_EMAIL_PASSWORD = os.getenv("TITAN_EMAIL_PASSWORD", "")
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 

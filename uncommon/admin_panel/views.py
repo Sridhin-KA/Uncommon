@@ -53,7 +53,47 @@ ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
 
 # Optional settings.py values
-BUSINESS_STATE = getattr(settings, "BUSINESS_STATE", "Kerala")
+BUSINESS_STATE = getattr(settings, "BUSINESS_STATE", "Karnataka")
+
+# Official 36 active Indian GST State & Union Territory codes (28 States + 8 UTs)
+GST_STATE_CODES = {
+    "Jammu and Kashmir": "01",
+    "Himachal Pradesh": "02",
+    "Punjab": "03",
+    "Chandigarh": "04",
+    "Uttarakhand": "05",
+    "Haryana": "06",
+    "Delhi": "07",
+    "Rajasthan": "08",
+    "Uttar Pradesh": "09",
+    "Bihar": "10",
+    "Sikkim": "11",
+    "Arunachal Pradesh": "12",
+    "Nagaland": "13",
+    "Manipur": "14",
+    "Mizoram": "15",
+    "Tripura": "16",
+    "Meghalaya": "17",
+    "Assam": "18",
+    "West Bengal": "19",
+    "Jharkhand": "20",
+    "Odisha": "21",
+    "Chhattisgarh": "22",
+    "Madhya Pradesh": "23",
+    "Gujarat": "24",
+    "Dadra and Nagar Haveli and Daman and Diu": "26",
+    "Maharashtra": "27",
+    "Karnataka": "29",
+    "Goa": "30",
+    "Lakshadweep": "31",
+    "Kerala": "32",
+    "Tamil Nadu": "33",
+    "Puducherry": "34",
+    "Andaman and Nicobar Islands": "35",
+    "Telangana": "36",
+    "Andhra Pradesh": "37",
+    "Ladakh": "38",
+}
 PRICES_INCLUDE_GST = getattr(settings, "GST_PRICES_INCLUDE_TAX", True)
 B2CL_LIMIT = Decimal(str(getattr(settings, "GST_B2CL_THRESHOLD", 100000)))  # confirm with your accountant
 CANCELLED = {"CANCELLED", "RETURNED", "RTO", "REFUNDED"}  # paid orders in these statuses get a credit note
@@ -362,10 +402,28 @@ def _paid_orders(start_dt, end_dt):
 
 
 def _state(order, ctx):
+    """Resolve delivery state from Order, shipping_address snapshot, or CustomerAddress."""
     value = getattr(order, ctx["state_order"], "") if ctx["state_order"] else ""
+    if not value:
+        parsed = _state_from_shipping_address(getattr(order, "shipping_address", ""))
+        if parsed != "Unknown":
+            value = parsed
+    if not value and order.customer_id:
+        addr = order.customer.saved_addresses.order_by("-is_default", "-created_at").first()
+        if addr and addr.state:
+            parsed = _state_from_shipping_address(addr.state)
+            value = parsed if parsed != "Unknown" else addr.state.strip()
     if not value and ctx["state_customer"] and order.customer:
         value = getattr(order.customer, ctx["state_customer"], "")
     return (value or "").strip()
+
+
+def _state_with_code(state_name):
+    """Format an Indian state/UT name with its 2-digit official GST state code."""
+    if not state_name:
+        return "Unknown"
+    code = GST_STATE_CODES.get(state_name, "")
+    return f"{code}-{state_name}" if code else state_name
 
 
 def _line(order, item, ctx):
@@ -405,11 +463,51 @@ def _f(x):
     return round(float(x), 2)
 
 
+def _extract_shiprocket_freight(order):
+    """Extract freight charge from ShiprocketShipment.response_data if present."""
+    try:
+        sh = order.shipment
+    except Exception:
+        return ZERO
+    if not sh or not sh.response_data:
+        return ZERO
+    data = sh.response_data
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except Exception:
+            return ZERO
+    if not isinstance(data, dict):
+        return ZERO
+
+    # Check common top-level and nested Shiprocket freight keys
+    candidates = [data]
+    for sub_key in ("data", "response", "shipment", "awb_data"):
+        sub = data.get(sub_key)
+        if isinstance(sub, dict):
+            candidates.append(sub)
+            if isinstance(sub.get("data"), dict):
+                candidates.append(sub["data"])
+
+    for obj in candidates:
+        for key in ("freight_charge", "freight_charges", "shipping_charges", "rate", "total_charges", "applied_weight_amount"):
+            val = obj.get(key)
+            if val not in (None, "", 0, "0", "0.00"):
+                try:
+                    d = Decimal(str(val))
+                    if d > 0:
+                        return money(d)
+                except (InvalidOperation, ValueError, TypeError):
+                    continue
+    return ZERO
+
+
 def admin_finance_weekly(request):
     """
-    Weekly finance data for the Financial Report (last 52 weeks).
-    Counts an order only when it has a Payment with status PAID.
-    Anything the database does not record stays at zero and is listed under recorded_fields.
+    Weekly finance data for the Financial Desk (last 52 weeks).
+    Separates Gross Sales (incl. GST), Output GST, and Net Revenue (ex-GST),
+    auto-computes Razorpay 2.36% fees + ITC, extracts Shiprocket freight if stored,
+    and pulls VendorBill purchase GST (ITC) per week.
     """
     denied = _admin_or_401(request)
     if denied:
@@ -422,16 +520,24 @@ def admin_finance_weekly(request):
     start_dt = timezone.make_aware(datetime.combine(first_monday, time.min), tz)
     end_dt = timezone.make_aware(datetime.combine(this_monday + timedelta(weeks=1), time.min), tz)
 
-    keys = ["orders", "gross", "checkoutAddons", "discounts", "returns", "rtoOrders", "rtoRev", "cogs",
-            "shipping", "fees", "ads", "rtoCost", "fixed", "codOrders", "s5", "s18", "intra",
-            "itcG", "itcS", "itcF", "itcA", "itcO"]
+    keys = [
+        "orders", "grossInclGst", "outputGst", "gross", "checkoutAddons",
+        "discounts", "returns", "rtoOrders", "rtoRev", "cogs",
+        "shipping", "packaging", "fees", "ads", "rtoCost", "fixed",
+        "codOrders", "s5", "s18", "intra",
+        "itcG", "itcS", "itcF", "itcA", "itcO",
+    ]
     buckets = {}
     for offset in range(52):
         ws = first_monday + timedelta(weeks=offset)
         buckets[ws.isoformat()] = {"start": ws.isoformat(), **{k: 0.0 for k in keys}}
 
     ctx = _ctx()
-    for order in _paid_orders(start_dt, end_dt):
+    paid_qs = (
+        _paid_orders(start_dt, end_dt)
+        .select_related("customer", "shipment")
+    )
+    for order in paid_qs:
         d = _local_date(order.created_at)
         bucket = buckets.get((d - timedelta(days=d.weekday())).isoformat())
         if bucket is None:
@@ -441,11 +547,46 @@ def admin_finance_weekly(request):
         lines = [_line(order, it, ctx) for it in items]
         item_sales = sum((l["amount"] for l in lines), ZERO)
         taxable_sum = sum((l["taxable"] for l in lines), ZERO)
+        tax_sum = sum((l["tax"] for l in lines if l["tax"] is not None), ZERO)
+        gross_total = order.total_amount or item_sales
         cancelled = (order.status or "").upper() in CANCELLED
 
         bucket["orders"] += 1
+        bucket["grossInclGst"] += _f(gross_total)
+        bucket["outputGst"] += _f(tax_sum)
         bucket["gross"] += _f(taxable_sum)
         bucket["checkoutAddons"] += _f(max((order.total_amount or ZERO) - item_sales, ZERO))
+
+        if (order.payment_method or "").upper() == "COD":
+            bucket["codOrders"] += 1
+
+        # Razorpay 2.36% (2% + 18% GST) on prepaid orders
+        if (order.payment_method or "").upper() == "PREPAID":
+            rzp_fee = money(gross_total * Decimal("0.0236"))
+            bucket["fees"] += _f(rzp_fee)
+            bucket["itcF"] += _f(rzp_fee - (rzp_fee / Decimal("1.18")))
+
+        # Shiprocket freight from stored Shiprocket response_data (if available)
+        freight = _extract_shiprocket_freight(order)
+        if freight > 0:
+            bucket["shipping"] += _f(freight)
+            bucket["itcS"] += _f(freight - (freight / Decimal("1.18")))
+
+        # Check RTO status on shipment
+        is_rto = False
+        try:
+            if order.shipment and (order.shipment.status or "").upper() == "RTO":
+                is_rto = True
+        except Exception:
+            pass
+
+        if is_rto:
+            bucket["rtoOrders"] += 1
+            bucket["rtoRev"] += _f(taxable_sum)
+            if freight > 0:
+                bucket["rtoCost"] += _f(freight)
+            continue
+
         if cancelled:
             bucket["returns"] += _f(taxable_sum)
             continue
@@ -460,27 +601,78 @@ def admin_finance_weekly(request):
                 if l["split"] and (l["split"]["cgst"] or l["split"]["sgst"]):
                     bucket["intra"] += _f(l["taxable"])
 
+    # Pull posted VendorBill GST into weekly purchase ITC (itcG)
+    if "VendorBill" in globals():
+        bills = VendorBill.objects.filter(
+            invoice_date__gte=first_monday,
+            invoice_date__lt=this_monday + timedelta(weeks=1),
+            status__in=("posted", "partial", "paid"),
+        )
+        for bill in bills:
+            bd = bill.invoice_date
+            if not bd:
+                continue
+            b_mon = (bd - timedelta(days=bd.weekday())).isoformat()
+            if b_mon in buckets:
+                bill_gst = (bill.cgst_amount or ZERO) + (bill.sgst_amount or ZERO) + (bill.igst_amount or ZERO)
+                buckets[b_mon]["itcG"] += _f(bill_gst)
+
+    # Pull database-backed OperatingExpense rows into weekly P&L & ITC
+    if "OperatingExpense" in globals():
+        try:
+            opex_qs = OperatingExpense.objects.filter(
+                expense_date__gte=first_monday,
+                expense_date__lt=this_monday + timedelta(weeks=1),
+            )
+            for exp in opex_qs:
+                e_mon = (exp.expense_date - timedelta(days=exp.expense_date.weekday())).isoformat()
+                if e_mon not in buckets:
+                    continue
+                b = buckets[e_mon]
+                cat = exp.category
+                amt = exp.amount or ZERO
+                gst = exp.gst_amount or ZERO
+                base = exp.base_amount
+                if cat == "ads":
+                    b["ads"] += _f(base)
+                    b["itcA"] += _f(gst)
+                elif cat == "shipping":
+                    b["shipping"] += _f(amt)
+                    b["itcS"] += _f(gst)
+                elif cat == "packaging":
+                    b["packaging"] += _f(base)
+                    b["itcO"] += _f(gst)
+                elif cat == "cogs":
+                    b["cogs"] += _f(base)
+                    b["itcG"] += _f(gst)
+                else:
+                    b["fixed"] += _f(base)
+                    b["itcO"] += _f(gst)
+        except Exception:
+            # Table not migrated yet — skip gracefully until migrate is run
+            pass
+
     return JsonResponse({
         "weeks": list(buckets.values()),
         "recorded_fields": {
-            "order_total": "Order.total_amount",
-            "item_sales": "sum(OrderItem.price * OrderItem.quantity), shown without GST when a GST rate is recorded",
+            "order_total": "Order.total_amount (Gross incl. GST)",
+            "item_sales": "sum(OrderItem.price * OrderItem.quantity), split into Net Revenue (ex-GST) + Output GST",
             "successful_payment_filter": "Payment.status == PAID",
             "checkout_addons": "Derived from order total minus item subtotal",
             "product_cost": ctx["cost"],
             "sales_gst_rates": ctx["rate"],
             "delivery_state": ctx["state_order"] or ctx["state_customer"],
-            "razorpay_gateway_fee": None,
+            "razorpay_gateway_fee": "Auto-calculated at 2.36% (2% + 18% GST) on PAID Prepaid orders",
             "refunds_returns": "Paid orders with status " + "/".join(sorted(CANCELLED)),
-            "shipping": None,
-            "input_tax_credit": None,
-            "advertising_spend": None,
-            "fixed_expenses": None,
+            "shipping": "Extracted from ShiprocketShipment.response_data when present (or manual entry in Financial Desk)",
+            "input_tax_credit": "Razorpay GST + Shiprocket GST + Posted VendorBill GST",
+            "advertising_spend": "Manual entry in Financial Desk",
+            "fixed_expenses": "Manual entry in Financial Desk",
         },
         "notes": [
-            "Checkout add-ons are derived values. They are not confirmed gateway fees.",
-            "Razorpay fees, shipping, advertising, fixed expenses and input tax credit are not recorded, so they are not estimated.",
-            "Products without a recorded GST rate are counted at their recorded price and add nothing to the GST section.",
+            "Gross sales shows customer checkout total (incl. GST); Output GST is stripped to arrive at Net Revenue (ex-GST).",
+            "Razorpay fees are auto-calculated at 2.36% (base 2% + 18% GST ITC) on PAID Prepaid orders.",
+            "Toggle 'With GST ITC (Regular)' vs 'Cash Basis (No ITC)' in Financial Desk to compare accounting vs cash profit.",
         ],
     })
 
@@ -558,7 +750,7 @@ def _tax_data(start_dt, end_dt, period, span):
                                           taxable=_f(taxable), tax=_f(tax))))
         else:
             for l in rated:
-                b = b2cs[(state or "Unknown", l["rate"])]
+                b = b2cs[(_state_with_code(state) if state else "Unknown", l["rate"])]
                 b[0] += l["taxable"]
                 b[1] += l["tax"]
 
@@ -593,10 +785,34 @@ def _tax_data(start_dt, end_dt, period, span):
             status__in=("posted", "partial", "paid"),
         ).count()
 
+    output_total = totals["cgst"] + totals["sgst"] + totals["igst"] + totals["unsplit"]
+    net_gst_payable = max(ZERO, output_total - purchase_tax["total"])
+    outward_taxable_total = totals["taxable5"] + totals["taxable18"] + totals["taxableOther"]
+
     return {
         "period": period, "span": span,
+        "business_state": _state_with_code(BUSINESS_STATE),
         "totals": {k: _f(v) for k, v in totals.items()},
         "purchase_tax": {k: (_f(v) if isinstance(v, Decimal) else v) for k, v in purchase_tax.items()},
+        "gstr3b": {
+            "outward_taxable": _f(outward_taxable_total),
+            "outward_igst": _f(totals["igst"]),
+            "outward_cgst": _f(totals["cgst"]),
+            "outward_sgst": _f(totals["sgst"]),
+            "itc_igst": _f(purchase_tax["igst"]),
+            "itc_cgst": _f(purchase_tax["cgst"]),
+            "itc_sgst": _f(purchase_tax["sgst"]),
+            "net_payable": _f(net_gst_payable),
+        },
+        "products_hsn": [
+            {
+                "id": p.id,
+                "name": p.product_name,
+                "hsn": p.hsn_code or "",
+                "gst_rate": float(p.gst_rate) if p.gst_rate is not None else 0.0,
+            }
+            for p in Product.objects.filter(is_archived=False).order_by("product_name")[:100]
+        ],
         "b2b": [r for t, r in invoices if t == "b2b"],
         "b2cl": [r for t, r in invoices if t == "b2cl"],
         "b2cs": [dict(state=k[0], rate=float(k[1]), taxable=_f(v[0]), tax=_f(v[1])) for k, v in b2cs.items()],
@@ -2841,43 +3057,162 @@ def vendor_payment_create(request):
         messages.error(request, "Could not record vendor payment. Check the server log.")
 
     return redirect("admin_index")
-
+# ERP Desk API section — add to the existing views.py with its model/import definitions\n
 # =============================================================================
 # 11. ERP DESK APIs — separate datasets for each dashboard
 # =============================================================================
 from django.views.decorators.http import require_GET
 
 
-@require_GET
-def admin_desk_settlement(request):
+@require_POST
+def admin_hsn_apply(request):
+    """Apply an auto-fetched official HSN code and GST rate directly to a Product."""
     denied = _admin_or_401(request)
     if denied:
         return denied
-    qs = Payment.objects.select_related("order").order_by("-created_at")
-    paid = qs.filter(status="PAID")
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        product = get_object_or_404(Product, pk=body.get("product_id"))
+        hsn = str(body.get("hsn_code", "")).strip()
+        rate = Decimal(str(body.get("gst_rate", "18")))
+        if not hsn or len(hsn) < 4:
+            return JsonResponse({"success": False, "message": "Valid 4 or 6-digit HSN required."}, status=400)
+        product.hsn_code = hsn
+        product.gst_rate = rate
+        product.save(update_fields=["hsn_code", "gst_rate"])
+        return JsonResponse({
+            "success": True,
+            "product": product.product_name,
+            "hsn_code": hsn,
+            "gst_rate": float(rate),
+        })
+    except Exception as exc:
+        return JsonResponse({"success": False, "message": str(exc)}, status=400)
+
+
+@require_GET
+def admin_desk_settlement(request):
+    """Unified B2C (Razorpay + COD) and B2B (Manufacturer VendorBills + MSME 45d) Settlement Desk."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    # --- B2C: Razorpay & COD ---
+    qs = Payment.objects.select_related("order", "order__customer").order_by("-created_at")
+    paid = qs.filter(status__iexact="PAID")
     pending = qs.filter(status__in=["CREATED", "PENDING"])
-    failed = qs.filter(status="FAILED")
+    failed = qs.filter(status__iexact="FAILED")
+
     total_paid = paid.aggregate(v=Sum("amount"))["v"] or ZERO
     total_pending = pending.aggregate(v=Sum("amount"))["v"] or ZERO
-    rows = [{
-        "payment_id": p.razorpay_payment_id or "",
-        "razorpay_order_id": p.razorpay_order_id,
-        "order": p.order.order_number,
-        "date": timezone.localtime(p.created_at).strftime("%d %b %Y"),
-        "amount": _f(p.amount),
-        "status": p.status,
-    } for p in qs[:100]]
+    rzp_fee_rate = Decimal("0.0236")
+    rzp_fee_est = money(total_paid * rzp_fee_rate)
+    rzp_itc_est = money(rzp_fee_est - (rzp_fee_est / Decimal("1.18")))
+    net_bank_est = money(total_paid - rzp_fee_est)
+
+    cod_pending_qs = Order.objects.filter(payment_method__iexact="COD").exclude(status__in=CANCELLED)
+    cod_pending_amt = cod_pending_qs.aggregate(v=Sum("total_amount"))["v"] or ZERO
+
+    b2c_rows = []
+    for p in qs[:100]:
+        fee = money(p.amount * rzp_fee_rate) if (p.status or "").upper() == "PAID" else ZERO
+        try:
+            inv = p.order.tax_invoice
+            inv_url = inv.pdf.url if inv and inv.pdf else ""
+        except Exception:
+            inv_url = ""
+        b2c_rows.append({
+            "payment_id": p.razorpay_payment_id or "",
+            "razorpay_order_id": p.razorpay_order_id,
+            "order": p.order.order_number,
+            "customer": getattr(p.order.customer, "name", "") if p.order.customer else "",
+            "date": timezone.localtime(p.created_at).strftime("%d %b %Y"),
+            "amount": _f(p.amount),
+            "fee_est": _f(fee),
+            "net_payout_est": _f(p.amount - fee),
+            "status": p.status,
+            "refund_status": p.refund_status,
+            "invoice_url": inv_url,
+        })
+
+    # --- B2B: Manufacturer Payables (VendorBill) ---
+    today = timezone.localdate()
+    bills_qs = VendorBill.objects.select_related("supplier").exclude(status="cancelled").order_by("-invoice_date", "-id")
+    b2b_billed = bills_qs.aggregate(v=Sum("grand_total"))["v"] or ZERO
+    b2b_paid = bills_qs.aggregate(v=Sum("amount_paid"))["v"] or ZERO
+    b2b_due = bills_qs.aggregate(v=Sum("amount_due"))["v"] or ZERO
+    b2b_itc = sum(((b.cgst_amount or ZERO) + (b.sgst_amount or ZERO) + (b.igst_amount or ZERO) for b in bills_qs), ZERO)
+
+    b2b_rows = []
+    msme_overdue = 0
+    vault_files = []
+    for b in bills_qs[:100]:
+        days_open = (today - b.invoice_date).days if b.invoice_date else 0
+        is_overdue_45 = b.amount_due > 0 and days_open > 45
+        if is_overdue_45:
+            msme_overdue += 1
+        gst_sum = (b.cgst_amount or ZERO) + (b.sgst_amount or ZERO) + (b.igst_amount or ZERO)
+        att_url = b.attachment.url if b.attachment else ""
+        b2b_rows.append({
+            "id": b.id,
+            "bill_number": b.bill_number,
+            "supplier": b.supplier.company_name,
+            "gstin": b.supplier.gstin or "—",
+            "invoice_no": b.supplier_invoice_number,
+            "invoice_date": b.invoice_date.isoformat() if b.invoice_date else "",
+            "due_date": b.due_date.isoformat() if b.due_date else "",
+            "days_open": days_open,
+            "msme_alert": is_overdue_45,
+            "taxable": _f(b.taxable_amount),
+            "gst_total": _f(gst_sum),
+            "grand_total": _f(b.grand_total),
+            "amount_paid": _f(b.amount_paid),
+            "amount_due": _f(b.amount_due),
+            "status": b.get_status_display(),
+            "attachment_url": att_url,
+        })
+        if att_url:
+            vault_files.append({
+                "type": "B2B Vendor Bill",
+                "ref": f"{b.bill_number} ({b.supplier.company_name})",
+                "date": b.invoice_date.isoformat() if b.invoice_date else "",
+                "amount": _f(b.grand_total),
+                "url": att_url,
+            })
+
+    for inv in TaxInvoice.objects.select_related("order").exclude(pdf="").order_by("-created_at")[:50]:
+        vault_files.append({
+            "type": "B2C Tax Invoice",
+            "ref": f"{inv.invoice_number} ({inv.order.order_number})",
+            "date": timezone.localtime(inv.created_at).strftime("%Y-%m-%d"),
+            "amount": _f(inv.order.total_amount),
+            "url": inv.pdf.url,
+        })
+
     return JsonResponse({
         "metrics": {
             "captured_amount": _f(total_paid),
             "captured_count": paid.count(),
+            "razorpay_fee_est": _f(rzp_fee_est),
+            "razorpay_itc_est": _f(rzp_itc_est),
+            "net_bank_est": _f(net_bank_est),
             "pending_amount": _f(total_pending),
             "pending_count": pending.count(),
             "failed_count": failed.count(),
+            "cod_pending_amount": _f(cod_pending_amt),
+            "cod_pending_count": cod_pending_qs.count(),
         },
-        "settlement_status": "not_recorded",
-        "message": "Razorpay settlement payouts, gateway fees and settlement dates are not stored in the current Payment model.",
-        "payments": rows,
+        "b2b_metrics": {
+            "total_billed": _f(b2b_billed),
+            "total_paid": _f(b2b_paid),
+            "total_due": _f(b2b_due),
+            "total_gst_itc": _f(b2b_itc),
+            "msme_overdue_count": msme_overdue,
+        },
+        "payments": b2c_rows,
+        "b2b_bills": b2b_rows,
+        "vault_files": vault_files,
+        "message": "B2C Razorpay fees are calculated at 2.36% (2% + 18% GST). B2B payables pull live from VendorBill records with MSME Section 43B(h) 45-day ageing.",
     })
 
 
@@ -3011,7 +3346,15 @@ def admin_desk_rto(request):
             "delivered_count": delivered.count(),
             "cancelled_orders": cancelled.count(),
             "rto_rate": round(rto_shipments.count() / total_shipments * 100, 2) if total_shipments else 0,
-            "rto_order_value": _f(sum((x.order.total_amount or ZERO for x in rto_shipments.select_related("order")), ZERO)),
+            "rto_order_value": _f(sum(
+                (
+                    amount or ZERO
+                    for amount in Order.objects.filter(
+                        id__in=rto_order_ids
+                    ).values_list("total_amount", flat=True)
+                ),
+                ZERO,
+            )),
             "cod_orders": cod_orders.count(),
             "cancelled_or_rto_cod": sum(row["affected_cod"] for row in state_rows),
             "unknown_state_orders": unknown_state_orders,
@@ -3027,55 +3370,125 @@ def admin_desk_rto(request):
 
 @require_GET
 def admin_desk_sales(request):
+    """Sales & Break-even ROAS: aligns Net Revenue (ex-GST) and pulls OperatingExpense for live Actual ROAS."""
     denied = _admin_or_401(request)
     if denied:
         return denied
+    ctx = _ctx()
     orders = Order.objects.prefetch_related("items__product").order_by("-created_at")
-    paid_orders = orders.filter(payments__status="PAID").distinct()
-    paid_ids = list(paid_orders.values_list("id", flat=True))
-    sales_orders = orders.filter(id__in=paid_ids).distinct()
-    revenue = sales_orders.exclude(status__in=CANCELLED).aggregate(v=Sum("total_amount"))["v"] or ZERO
-    count = sales_orders.exclude(status__in=CANCELLED).count()
+    paid_ids = list(orders.filter(payments__status__iexact="PAID").values_list("id", flat=True).distinct())
+    sales_orders = orders.filter(id__in=paid_ids).exclude(status__in=CANCELLED).distinct()
+
+    gross_sales = ZERO
+    net_revenue = ZERO
     item_cost = ZERO
-    product_cost_field = _ctx()["cost"]
-    product_rows = []
-    monthly = defaultdict(lambda: {"orders": 0, "revenue": ZERO, "cost": ZERO})
+    rzp_fees_est = ZERO
+    ship_from_sr = ZERO
+    count = 0
+    monthly = defaultdict(lambda: {"orders": 0, "gross": ZERO, "net": ZERO, "cost": ZERO, "ads": ZERO})
+
     for order in sales_orders:
-        cancelled = (order.status or "").upper() in CANCELLED
-        if cancelled:
-            continue
+        count += 1
         key = timezone.localtime(order.created_at).strftime("%Y-%m")
+        lines = [_line(order, it, ctx) for it in order.items.all()]
+        order_gross = order.total_amount or ZERO
+        order_net = sum((l["taxable"] for l in lines), ZERO) or order_gross
+        gross_sales += order_gross
+        net_revenue += order_net
+        if (order.payment_method or "").upper() == "PREPAID":
+            rzp_fees_est += money(order_gross * Decimal("0.0236"))
+        ship_from_sr += _extract_shiprocket_freight(order)
+
         monthly[key]["orders"] += 1
-        monthly[key]["revenue"] += order.total_amount or ZERO
+        monthly[key]["gross"] += order_gross
+        monthly[key]["net"] += order_net
         for item in order.items.all():
-            if product_cost_field:
-                cost = getattr(item.product, product_cost_field, None)
+            if ctx["cost"]:
+                cost = getattr(item.product, ctx["cost"], None)
                 if cost is not None:
                     c = Decimal(str(cost)) * item.quantity
                     item_cost += c
                     monthly[key]["cost"] += c
-    gross_profit = revenue - item_cost
+
+    # Pull OperatingExpense (Ads, Shipping, Packaging, Extra COGS, Fixed) from PostgreSQL
+    ad_spend = ZERO
+    opex_shipping = ZERO
+    opex_packaging = ZERO
+    opex_fixed = ZERO
+    opex_cogs = ZERO
+    if "OperatingExpense" in globals():
+        try:
+            for exp in OperatingExpense.objects.all():
+                mkey = exp.expense_date.strftime("%Y-%m")
+                if exp.category == "ads":
+                    ad_spend += exp.amount or ZERO
+                    monthly[mkey]["ads"] += exp.amount or ZERO
+                elif exp.category == "shipping":
+                    opex_shipping += exp.base_amount
+                elif exp.category == "packaging":
+                    opex_packaging += exp.base_amount
+                elif exp.category == "cogs":
+                    opex_cogs += exp.base_amount
+                else:
+                    opex_fixed += exp.base_amount
+        except Exception:
+            pass
+
+    total_cogs = item_cost + opex_cogs
+    total_shipping = (ship_from_sr / Decimal("1.18")) + opex_shipping
+    rzp_base = rzp_fees_est / Decimal("1.18")
+    gross_profit = net_revenue - total_cogs
+    contribution = gross_profit - total_shipping - opex_packaging - rzp_base
+    net_profit = contribution - ad_spend - opex_fixed
+
+    be_roas = round(float(gross_sales / contribution), 2) if contribution > 0 else None
+    actual_roas = round(float(net_revenue / ad_spend), 2) if ad_spend > 0 else None
+    mer = round(float(gross_sales / ad_spend), 2) if ad_spend > 0 else None
+
     rows = [{
         "period": k,
         "orders": x["orders"],
-        "revenue": _f(x["revenue"]),
+        "gross": _f(x["gross"]),
+        "revenue": _f(x["net"]),
         "cogs": _f(x["cost"]),
-        "gross_profit": _f(x["revenue"] - x["cost"]),
+        "ads": _f(x["ads"]),
+        "roas": round(float(x["net"] / x["ads"]), 2) if x["ads"] > 0 else None,
+        "gross_profit": _f(x["net"] - x["cost"]),
     } for k, x in sorted(monthly.items())]
+
+    if actual_roas is not None and be_roas is not None:
+        verdict = "PROFITABLE" if actual_roas >= be_roas else "BELOW BREAK-EVEN"
+        msg = (
+            f"Live Actual ROAS is {actual_roas}x (Blended MER {mer}x) vs Break-even ROAS {be_roas}x — Status: {verdict}. "
+            f"Net Revenue ₹{_f(net_revenue)} · Ad Spend ₹{_f(ad_spend)} · Net Profit ₹{_f(net_profit)}."
+        )
+    elif be_roas is not None:
+        msg = (
+            f"Break-even ROAS is {be_roas}x on Contribution ₹{_f(contribution)}. "
+            f"Log Advertising spend in Desk 09 (Operating Expenses) to unlock live Actual ROAS."
+        )
+    else:
+        msg = "Record product COGS and expenses in Desk 09 to compute Break-even & Actual ROAS."
+
     return JsonResponse({
         "metrics": {
             "paid_orders": count,
-            "net_revenue": _f(revenue),
-            "recorded_cogs": _f(item_cost),
+            "gross_sales": _f(gross_sales),
+            "net_revenue": _f(net_revenue),
+            "recorded_cogs": _f(total_cogs),
             "gross_profit_before_unrecorded_expenses": _f(gross_profit),
-            "average_order_value": _f(revenue / count) if count else 0,
+            "contribution_margin": _f(contribution),
+            "ad_spend": _f(ad_spend),
+            "net_profit": _f(net_profit),
+            "average_order_value": _f(gross_sales / count) if count else 0,
         },
         "monthly": rows,
-        "ad_spend": None,
-        "roas": None,
-        "break_even_roas": None,
-        "cost_field": product_cost_field,
-        "message": "Advertising spend, gateway fees, shipping costs and fixed expenses are not recorded; ROAS and break-even ROAS cannot be calculated yet.",
+        "ad_spend": _f(ad_spend) if ad_spend > 0 else None,
+        "roas": actual_roas,
+        "mer": mer,
+        "break_even_roas": be_roas,
+        "cost_field": ctx["cost"],
+        "message": msg,
     })
 
 
@@ -3112,7 +3525,7 @@ def admin_desk_stock(request):
             })
     product_rows = [{
         "product": p.product_name,
-        "category": p.category.category_name,
+        "category": p.category.category_name if p.category else "Uncategorized",
         "stock": p.stock,
         "unit_cost": _f(getattr(p, cost_field)) if cost_field and getattr(p, cost_field, None) is not None else None,
         "stock_value": _f(Decimal(str(getattr(p, cost_field))) * p.stock) if cost_field and getattr(p, cost_field, None) is not None else None,
@@ -3131,3 +3544,649 @@ def admin_desk_stock(request):
         "batches": batch_rows,
         "message": "Batch profitability is limited to goods-receipt quantities and PO unit prices. Batch-level sales allocation and full landed-cost allocation are not recorded.",
     })
+
+# =============================================================================
+# 12. SHIPROCKET DESK (06) & TITAN GRIEVANCE DESK (07)
+# =============================================================================
+import imaplib
+import smtplib
+import email as py_email
+from email.header import decode_header
+from email.message import EmailMessage
+from email.utils import parsedate_to_datetime, parseaddr
+
+
+@require_GET
+def admin_desk_shiprocket(request):
+    """Desk 06: Live Shiprocket Fulfillment, AWB, Freight & Dispatch Control."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    status_filter = (request.GET.get("filter") or "all").lower()
+
+    orders_qs = (
+        Order.objects
+        .select_related("customer", "shipment")
+        .prefetch_related("items__product")
+        .order_by("-created_at")[:150]
+    )
+
+    rows = []
+    pending_dispatch = 0
+    in_transit = 0
+    delivered = 0
+    failed_or_rto = 0
+    total_freight = ZERO
+    freight_count = 0
+
+    in_transit_statuses = {"PICKUP_PENDING", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY"}
+
+    for order in orders_qs:
+        try:
+            sh = order.shipment
+        except Exception:
+            sh = None
+
+        sh_status = (sh.status if sh else "NOT_CREATED") or "NOT_CREATED"
+        awb = (sh.awb_code if sh else "") or ""
+        courier = (sh.courier_name if sh else "") or ""
+        sr_order_id = (sh.shiprocket_order_id if sh else "") or ""
+        tracking_url = (sh.tracking_url if sh else "") or ""
+        error_msg = (sh.error_message if sh else "") or ""
+        label = (sh.current_status_label if sh and sh.current_status_label else sh_status.replace("_", " ").title())
+        edd = (sh.estimated_delivery_date if sh else "") or ""
+
+        freight = _extract_shiprocket_freight(order)
+        if freight > 0:
+            total_freight += freight
+            freight_count += 1
+
+        is_pending_dispatch = (
+            (order.status or "").upper() == "CONFIRMED"
+            and (sh is None or sh_status in {"NOT_CREATED", "CREATED", "FAILED"} or not awb)
+        )
+        is_in_transit = sh_status in in_transit_statuses
+        is_delivered = sh_status == "DELIVERED"
+        is_problem = sh_status in {"FAILED", "RTO"} or bool(error_msg)
+
+        if is_pending_dispatch:
+            pending_dispatch += 1
+        if is_in_transit:
+            in_transit += 1
+        if is_delivered:
+            delivered += 1
+        if is_problem:
+            failed_or_rto += 1
+
+        if status_filter == "pending" and not is_pending_dispatch:
+            continue
+        if status_filter == "transit" and not is_in_transit:
+            continue
+        if status_filter == "delivered" and not is_delivered:
+            continue
+        if status_filter == "failed" and not is_problem:
+            continue
+
+        state = _state_from_shipping_address(order.shipping_address)
+        rows.append({
+            "order_id": order.id,
+            "order_number": order.order_number,
+            "order_status": order.status,
+            "payment_method": order.payment_method,
+            "payment_status": order.payment_status,
+            "customer": getattr(order.customer, "name", "") if order.customer else "",
+            "state": state,
+            "amount": _f(order.total_amount or ZERO),
+            "shiprocket_order_id": sr_order_id,
+            "awb": awb,
+            "courier": courier or "Unassigned",
+            "shipment_status": sh_status,
+            "label": label,
+            "edd": edd or "—",
+            "freight": _f(freight),
+            "tracking_url": tracking_url,
+            "error_message": error_msg,
+            "can_retry": (order.status or "").upper() == "CONFIRMED" and (not sr_order_id or sh_status in {"NOT_CREATED", "FAILED"}),
+            "created_at": timezone.localtime(order.created_at).strftime("%d %b %Y"),
+        })
+
+    avg_freight = _f(total_freight / freight_count) if freight_count else 0.0
+    return JsonResponse({
+        "metrics": {
+            "total_orders": len(orders_qs),
+            "pending_dispatch": pending_dispatch,
+            "in_transit": in_transit,
+            "delivered": delivered,
+            "failed_or_rto": failed_or_rto,
+            "total_freight": _f(total_freight),
+            "avg_freight": avg_freight,
+        },
+        "shipments": rows,
+        "message": "Live Shiprocket fulfillment desk. Use 'Retry' on confirmed orders missing a Shiprocket ID or marked Failed.",
+    })
+
+
+@require_POST
+def admin_shiprocket_retry(request):
+    """Trigger create_shiprocket_order(order) directly from Desk 06."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        order = get_object_or_404(Order, pk=body.get("order_id"))
+        if (order.status or "").upper() != "CONFIRMED":
+            return JsonResponse({"success": False, "message": "Only CONFIRMED orders can be pushed to Shiprocket."}, status=400)
+        ok = create_shiprocket_order(order)
+        if ok:
+            return JsonResponse({"success": True, "message": f"Shiprocket order created for {order.order_number}."})
+        err = ""
+        try:
+            err = order.shipment.error_message or ""
+        except Exception:
+            pass
+        return JsonResponse({"success": False, "message": err or "Shiprocket returned an error. Check shipment logs."}, status=400)
+    except Exception as exc:
+        logger.exception("Shiprocket retry failed")
+        return JsonResponse({"success": False, "message": str(exc)}, status=500)
+
+
+# ---- Titan Mail Grievance Desk (07) -----------------------------------------
+
+def _titan_config():
+    return {
+        "imap_host": getattr(settings, "TITAN_IMAP_HOST", "imap.secureserver.net"),
+        "imap_port": int(getattr(settings, "TITAN_IMAP_PORT", 993)),
+        "smtp_host": getattr(settings, "TITAN_SMTP_HOST", "smtpout.secureserver.net"),
+        "smtp_port": int(getattr(settings, "TITAN_SMTP_PORT", 465)),
+        "user": getattr(settings, "TITAN_EMAIL_USER", "").strip(),
+        "password": getattr(settings, "TITAN_EMAIL_PASSWORD", "").strip(),
+    }
+
+
+def _decode_mime_header(value):
+    if not value:
+        return ""
+    parts = []
+    for chunk, enc in decode_header(value):
+        if isinstance(chunk, bytes):
+            parts.append(chunk.decode(enc or "utf-8", errors="replace"))
+        else:
+            parts.append(str(chunk))
+    return "".join(parts).strip()
+
+
+def _extract_email_body(msg):
+    body = ""
+    if msg.is_multipart():
+        for part in msg.walk():
+            ctype = part.get_content_type()
+            disp = str(part.get("Content-Disposition") or "")
+            if ctype == "text/plain" and "attachment" not in disp.lower():
+                payload = part.get_payload(decode=True)
+                if payload:
+                    body = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+                    break
+        if not body:
+            for part in msg.walk():
+                if part.get_content_type() == "text/html":
+                    payload = part.get_payload(decode=True)
+                    if payload:
+                        html = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+                        body = re.sub(r"<[^>]+>", " ", html)
+                        break
+    else:
+        payload = msg.get_payload(decode=True)
+        if payload:
+            body = payload.decode(msg.get_content_charset() or "utf-8", errors="replace")
+    return " ".join(body.split())[:1500]
+
+
+def _classify_grievance(subject, body):
+    """Auto-sort grievance email into category and priority rank (0=Urgent, 1=High, 2=Normal)."""
+    text = f"{subject} {body}".lower()
+    urgent_rules = [
+        ("Refund / Chargeback", ("refund", "money back", "chargeback", "debited", "fraud", "scam", "deducted")),
+        ("Damaged / Defective", ("damaged", "broken", "torn", "defective", "scratch", "stain", "spoiled")),
+        ("Wrong / Missing Item", ("wrong item", "wrong product", "missing", "empty box", "incomplete")),
+        ("Legal / Escalation", ("consumer court", "legal", "lawyer", "police", "complaint", "grievance", "nch")),
+    ]
+    for cat, words in urgent_rules:
+        if any(w in text for w in words):
+            return cat, "URGENT", 0
+
+    high_rules = [
+        ("Delivery / Delay / NDR", ("delay", "not delivered", "where is my order", "stuck", "late", "rto", "courier", "tracking", "awb")),
+        ("Cancel / Return / Exchange", ("cancel", "return", "exchange", "replace", "replacement")),
+    ]
+    for cat, words in high_rules:
+        if any(w in text for w in words):
+            return cat, "HIGH", 1
+
+    return "General Support", "NORMAL", 2
+
+
+@require_GET
+def admin_desk_grievance(request):
+    """Desk 07: Fetch & auto-sort grievance emails from Titan Mail (IMAP SSL) with 48h SLA tracking."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    cfg = _titan_config()
+    if not cfg["user"] or not cfg["password"]:
+        return JsonResponse({
+            "configured": False,
+            "mailbox": cfg["user"] or "Not configured",
+            "metrics": {"total": 0, "unanswered": 0, "urgent": 0, "sla_breach_48h": 0},
+            "emails": [],
+            "message": (
+                "Titan Mail credentials not found. Add TITAN_EMAIL_USER (e.g. contact@uncommen.in) "
+                "and TITAN_EMAIL_PASSWORD to settings.py or your Render environment variables."
+            ),
+        })
+
+    category_filter = (request.GET.get("priority") or "all").upper()
+    emails_out = []
+    now = timezone.now()
+
+    try:
+        mail = imaplib.IMAP4_SSL(cfg["imap_host"], cfg["imap_port"], timeout=15)
+        mail.login(cfg["user"], cfg["password"])
+        mail.select("INBOX")
+        typ, data = mail.uid("search", None, "ALL")
+        uids = (data[0].split() if typ == "OK" and data and data[0] else [])[-40:]
+        uids.reverse()
+
+        for uid_bytes in uids:
+            uid = uid_bytes.decode("ascii", errors="ignore")
+            ftyp, fdata = mail.uid("fetch", uid_bytes, "(FLAGS RFC822)")
+            if ftyp != "OK" or not fdata:
+                continue
+
+            raw_flags = ""
+            raw_msg = None
+            for item in fdata:
+                if isinstance(item, tuple):
+                    raw_flags = item[0].decode("utf-8", errors="ignore")
+                    raw_msg = item[1]
+                    break
+            if not raw_msg:
+                continue
+
+            msg = py_email.message_from_bytes(raw_msg)
+            subject = _decode_mime_header(msg.get("Subject")) or "(No Subject)"
+            from_raw = _decode_mime_header(msg.get("From"))
+            sender_name, sender_email = parseaddr(from_raw)
+            msg_id = (msg.get("Message-ID") or "").strip()
+            body = _extract_email_body(msg)
+
+            answered = "\Answered" in raw_flags
+            seen = "\Seen" in raw_flags
+
+            age_hours = 0.0
+            date_str = msg.get("Date") or ""
+            display_date = date_str[:22]
+            try:
+                dt = parsedate_to_datetime(date_str)
+                if dt.tzinfo is None:
+                    dt = timezone.make_aware(dt, timezone.get_current_timezone())
+                age_hours = round((now - dt).total_seconds() / 3600.0, 1)
+                display_date = timezone.localtime(dt).strftime("%d %b %Y, %H:%M")
+            except Exception:
+                pass
+
+            category, priority, rank = _classify_grievance(subject, body)
+            sla_48h_breach = (not answered) and age_hours > 48.0
+
+            # Auto-detect Order Number in subject or body
+            order_match = re.search(r"\b(?:UNC|ORD)[-_A-Z0-9]{3,20}\b", f"{subject} {body}", re.I)
+            detected_order = order_match.group(0).upper() if order_match else ""
+
+            emails_out.append({
+                "uid": uid,
+                "message_id": msg_id,
+                "from_name": sender_name or sender_email,
+                "from_email": sender_email,
+                "subject": subject,
+                "snippet": body[:220] + ("…" if len(body) > 220 else ""),
+                "body": body,
+                "date": display_date,
+                "age_hours": age_hours,
+                "category": category,
+                "priority": priority,
+                "rank": rank,
+                "answered": answered,
+                "seen": seen,
+                "sla_48h_breach": sla_48h_breach,
+                "detected_order": detected_order,
+            })
+
+        mail.logout()
+    except Exception as exc:
+        logger.exception("Titan Mail IMAP fetch failed")
+        return JsonResponse({
+            "configured": True,
+            "mailbox": cfg["user"],
+            "metrics": {"total": 0, "unanswered": 0, "urgent": 0, "sla_breach_48h": 0},
+            "emails": [],
+            "message": f"Could not connect to Titan Mail ({cfg['imap_host']}): {exc}",
+        }, status=502)
+
+    # Sort: Unanswered first, then Urgent -> High -> Normal, then oldest SLA first
+    emails_out.sort(key=lambda e: (1 if e["answered"] else 0, e["rank"], -e["age_hours"]))
+
+    unanswered_cnt = sum(1 for e in emails_out if not e["answered"])
+    urgent_cnt = sum(1 for e in emails_out if e["priority"] == "URGENT" and not e["answered"])
+    sla_cnt = sum(1 for e in emails_out if e["sla_48h_breach"])
+
+    filtered = emails_out
+    if category_filter == "UNANSWERED":
+        filtered = [e for e in emails_out if not e["answered"]]
+    elif category_filter in {"URGENT", "HIGH", "NORMAL"}:
+        filtered = [e for e in emails_out if e["priority"] == category_filter]
+    elif category_filter == "SLA":
+        filtered = [e for e in emails_out if e["sla_48h_breach"]]
+
+    return JsonResponse({
+        "configured": True,
+        "mailbox": cfg["user"],
+        "metrics": {
+            "total": len(emails_out),
+            "unanswered": unanswered_cnt,
+            "urgent": urgent_cnt,
+            "sla_breach_48h": sla_cnt,
+        },
+        "emails": filtered,
+        "message": f"Connected to Titan Mail ({cfg['user']}). Auto-sorted by Unanswered → Urgent → High → 48h Indian E-Commerce SLA.",
+    })
+
+
+@require_POST
+def admin_grievance_reply(request):
+    """Send a fast threaded grievance reply via Titan SMTP SSL and mark IMAP email as Answered."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    cfg = _titan_config()
+    if not cfg["user"] or not cfg["password"]:
+        return JsonResponse({"success": False, "message": "Titan Mail is not configured in settings.py."}, status=400)
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        to_email = str(body.get("to_email") or "").strip()
+        subject = str(body.get("subject") or "").strip()
+        reply_text = str(body.get("reply_text") or "").strip()
+        uid = str(body.get("uid") or "").strip()
+        in_reply_to = str(body.get("message_id") or "").strip()
+
+        if not to_email or not reply_text:
+            return JsonResponse({"success": False, "message": "Recipient email and reply message are required."}, status=400)
+
+        if not subject.lower().startswith("re:"):
+            subject = f"Re: {subject or 'UNCOMMEN Grievance Support'}"
+
+        em = EmailMessage()
+        em["From"] = f"UNCOMMEN Grievance Desk <{cfg['user']}>"
+        em["To"] = to_email
+        em["Subject"] = subject
+        if in_reply_to:
+            em["In-Reply-To"] = in_reply_to
+            em["References"] = in_reply_to
+        em.set_content(reply_text)
+
+        # Try configured port (465 SSL or 587 STARTTLS), with automatic fallback
+        sent_ok = False
+        last_err = None
+        attempts = (
+            [(cfg["smtp_port"], cfg["smtp_port"] == 465), (587, False)]
+            if cfg["smtp_port"] == 465
+            else [(cfg["smtp_port"], False), (465, True)]
+        )
+        for port, use_ssl in attempts:
+            try:
+                if use_ssl:
+                    with smtplib.SMTP_SSL(cfg["smtp_host"], port, timeout=20) as smtp:
+                        smtp.login(cfg["user"], cfg["password"])
+                        smtp.send_message(em)
+                else:
+                    with smtplib.SMTP(cfg["smtp_host"], port, timeout=20) as smtp:
+                        smtp.ehlo()
+                        smtp.starttls()
+                        smtp.ehlo()
+                        smtp.login(cfg["user"], cfg["password"])
+                        smtp.send_message(em)
+                sent_ok = True
+                break
+            except Exception as exc:
+                last_err = exc
+        if not sent_ok:
+            raise last_err
+
+        # Mark original email as Answered in Titan IMAP so it leaves the pending queue
+        if uid:
+            try:
+                mail = imaplib.IMAP4_SSL(cfg["imap_host"], cfg["imap_port"], timeout=10)
+                mail.login(cfg["user"], cfg["password"])
+                mail.select("INBOX")
+                mail.uid("store", uid.encode("ascii"), "+FLAGS", r"(\Answered \Seen)")
+                mail.logout()
+            except Exception:
+                logger.warning("Reply sent via Titan SMTP, but could not set IMAP Answered flag for UID %s", uid)
+
+        return JsonResponse({"success": True, "message": f"Reply sent via Titan Mail to {to_email}."})
+    except Exception as exc:
+        logger.exception("Titan Mail reply failed")
+        return JsonResponse({"success": False, "message": f"Failed to send reply: {exc}"}, status=500)
+
+
+# =============================================================================
+# 13. WAITLIST DESK (08) & OPERATING EXPENSES / AD SPEND DESK (09)
+# =============================================================================
+
+@require_GET
+def admin_desk_waitlist(request):
+    """Desk 08: Upcoming Reservations / Drop Waitlist viewer with interest filters & KPIs."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    interest_filter = (request.GET.get("interest") or "all").strip()
+    search = (request.GET.get("q") or "").strip()
+
+    all_qs = UpcomingReservation.objects.all().order_by("-created_at")
+    now = timezone.now()
+    last_7d = all_qs.filter(created_at__gte=now - timedelta(days=7)).count()
+    rare_cnt = all_qs.filter(interest__icontains="hundred").count() + all_qs.filter(interest__icontains="rare").exclude(interest__icontains="hundred").count()
+    limited_cnt = all_qs.filter(interest__icontains="limited").count()
+    unique_emails = all_qs.values("email").distinct().count()
+
+    # Interest breakdown counts
+    interest_counts = list(
+        all_qs.values("interest").annotate(count=Count("id")).order_by("-count")
+    )
+
+    qs = all_qs
+    if interest_filter and interest_filter.lower() != "all":
+        qs = qs.filter(interest__iexact=interest_filter)
+    if search:
+        qs = qs.filter(
+            Q(name__icontains=search)
+            | Q(email__icontains=search)
+            | Q(interest__icontains=search)
+            | Q(note__icontains=search)
+        )
+
+    rows = [{
+        "id": r.id,
+        "name": r.name,
+        "email": r.email,
+        "interest": r.interest,
+        "note": r.note or "—",
+        "created_at": timezone.localtime(r.created_at).strftime("%d %b %Y, %H:%M"),
+    } for r in qs[:250]]
+
+    return JsonResponse({
+        "metrics": {
+            "total": all_qs.count(),
+            "unique_emails": unique_emails,
+            "last_7d": last_7d,
+            "rare_interest": rare_cnt,
+            "limited_interest": limited_cnt,
+        },
+        "interests": interest_counts,
+        "reservations": rows,
+        "message": "Live drop waitlist from UpcomingReservation. Export CSV for pre-launch email blasts or Brevo campaigns.",
+    })
+
+
+@require_GET
+def admin_waitlist_csv(request):
+    """Export UpcomingReservation waitlist as CSV."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    interest_filter = (request.GET.get("interest") or "all").strip()
+    qs = UpcomingReservation.objects.all().order_by("-created_at")
+    if interest_filter and interest_filter.lower() != "all":
+        qs = qs.filter(interest__iexact=interest_filter)
+
+    res = HttpResponse(content_type="text/csv")
+    res["Content-Disposition"] = 'attachment; filename="uncommen-waitlist.csv"'
+    out = csv.writer(res)
+    out.writerow(["ID", "Name", "Email", "Interest", "Note", "Signed Up"])
+    for r in qs:
+        out.writerow([
+            r.id,
+            r.name,
+            r.email,
+            r.interest,
+            r.note,
+            timezone.localtime(r.created_at).strftime("%Y-%m-%d %H:%M"),
+        ])
+    return res
+
+
+@require_GET
+def admin_desk_expenses(request):
+    """Desk 09: PostgreSQL OperatingExpense ledger feeding Financial Desk (01) and Live ROAS (05)."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+
+    cat_filter = (request.GET.get("category") or "all").lower()
+    try:
+        all_qs = OperatingExpense.objects.all().order_by("-expense_date", "-id")
+        total_amt = all_qs.aggregate(v=Sum("amount"))["v"] or ZERO
+        total_gst = all_qs.aggregate(v=Sum("gst_amount"))["v"] or ZERO
+        ads_amt = all_qs.filter(category="ads").aggregate(v=Sum("amount"))["v"] or ZERO
+        ship_amt = all_qs.filter(category="shipping").aggregate(v=Sum("amount"))["v"] or ZERO
+        pack_amt = all_qs.filter(category="packaging").aggregate(v=Sum("amount"))["v"] or ZERO
+        fixed_amt = all_qs.filter(category__in=["fixed", "other"]).aggregate(v=Sum("amount"))["v"] or ZERO
+
+        # Compute live Actual ROAS against PAID non-cancelled Net Revenue
+        ctx = _ctx()
+        paid_orders = Order.objects.filter(payments__status__iexact="PAID").exclude(status__in=CANCELLED).distinct().prefetch_related("items__product")
+        net_rev = ZERO
+        for o in paid_orders:
+            lines = [_line(o, it, ctx) for it in o.items.all()]
+            net_rev += sum((l["taxable"] for l in lines), ZERO) or (o.total_amount or ZERO)
+        actual_roas = round(float(net_rev / ads_amt), 2) if ads_amt > 0 else None
+
+        qs = all_qs if cat_filter == "all" else all_qs.filter(category=cat_filter)
+        rows = [{
+            "id": e.id,
+            "date": e.expense_date.isoformat(),
+            "category": e.category,
+            "category_label": e.get_category_display(),
+            "title": e.title,
+            "vendor": e.vendor or "—",
+            "amount": _f(e.amount),
+            "gst_rate": float(e.gst_rate or 0),
+            "gst_amount": _f(e.gst_amount),
+            "base_amount": _f(e.base_amount),
+            "reference": e.reference or "—",
+            "notes": e.notes or "",
+        } for e in qs[:200]]
+
+        return JsonResponse({
+            "migrated": True,
+            "metrics": {
+                "total_spend": _f(total_amt),
+                "ad_spend": _f(ads_amt),
+                "shipping_spend": _f(ship_amt),
+                "packaging_spend": _f(pack_amt),
+                "fixed_spend": _f(fixed_amt),
+                "total_gst_itc": _f(total_gst),
+                "actual_roas": actual_roas,
+                "net_revenue": _f(net_rev),
+            },
+            "expenses": rows,
+            "message": "PostgreSQL OperatingExpense ledger. Every entry automatically updates Financial Desk (01) P&L and Sales Desk (05) Actual ROAS.",
+        })
+    except Exception as exc:
+        return JsonResponse({
+            "migrated": False,
+            "metrics": {"total_spend": 0, "ad_spend": 0, "shipping_spend": 0, "packaging_spend": 0, "fixed_spend": 0, "total_gst_itc": 0, "actual_roas": None, "net_revenue": 0},
+            "expenses": [],
+            "message": f"Run 'python manage.py makemigrations admin_panel && python manage.py migrate' to create the OperatingExpense table. ({exc})",
+        })
+
+
+@require_POST
+def admin_expense_create(request):
+    """Save a new OperatingExpense to PostgreSQL."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        cat = str(body.get("category") or "ads").strip().lower()
+        if cat not in OperatingExpense.Category.values:
+            return JsonResponse({"success": False, "message": "Invalid expense category."}, status=400)
+        title = str(body.get("title") or "").strip()
+        if not title:
+            return JsonResponse({"success": False, "message": "Expense title is required."}, status=400)
+        amt = money(dec(body.get("amount"), "amount"))
+        if amt <= 0:
+            return JsonResponse({"success": False, "message": "Amount must be greater than zero."}, status=400)
+        gst_rate = dec(body.get("gst_rate", "0"), "GST rate", "0")
+        exp_date = body.get("expense_date") or timezone.localdate()
+
+        exp = OperatingExpense.objects.create(
+            expense_date=exp_date,
+            category=cat,
+            title=title,
+            vendor=str(body.get("vendor") or "").strip(),
+            amount=amt,
+            gst_rate=gst_rate,
+            includes_gst=bool(body.get("includes_gst", True)),
+            reference=str(body.get("reference") or "").strip(),
+            notes=str(body.get("notes") or "").strip(),
+            created_by=str(request.session.get("admin") or ""),
+        )
+        return JsonResponse({
+            "success": True,
+            "id": exp.id,
+            "message": f"Saved ₹{_f(exp.amount)} ({exp.get_category_display()}) to database. Financial P&L & ROAS updated.",
+        })
+    except Exception as exc:
+        return JsonResponse({"success": False, "message": str(exc)}, status=400)
+
+
+@require_POST
+def admin_expense_delete(request):
+    """Delete an OperatingExpense row from PostgreSQL."""
+    denied = _admin_or_401(request)
+    if denied:
+        return denied
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        exp = get_object_or_404(OperatingExpense, pk=body.get("id"))
+        exp.delete()
+        return JsonResponse({"success": True, "message": "Expense deleted from database."})
+    except Exception as exc:
+        return JsonResponse({"success": False, "message": str(exc)}, status=400)

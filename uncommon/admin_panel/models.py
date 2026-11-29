@@ -845,5 +845,66 @@ class VendorPaymentAllocation(models.Model):
 
     def __str__(self):
         return f"{self.payment.payment_number} → {self.bill.bill_number}"
-    
-    
+
+
+class OperatingExpense(models.Model):
+    """Database-backed operating expenses & ad spend feeding Financial Desk (01) and ROAS (05)."""
+
+    class Category(models.TextChoices):
+        ADS = "ads", "Advertising & Marketing (Meta / Google)"
+        SHIPPING = "shipping", "Shiprocket / Courier Freight"
+        PACKAGING = "packaging", "Packaging & Consumables"
+        FIXED = "fixed", "Fixed OpEx (Render / Cloudflare / Rent / Salaries)"
+        COGS = "cogs", "Extra COGS Adjustment"
+        OTHER = "other", "Other Operating Expense"
+
+    expense_date = models.DateField(default=timezone.localdate, db_index=True)
+    category = models.CharField(
+        max_length=20,
+        choices=Category.choices,
+        default=Category.ADS,
+        db_index=True,
+    )
+    title = models.CharField(max_length=150)
+    vendor = models.CharField(max_length=150, blank=True)
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        help_text="Total amount paid in INR (inclusive of GST if applicable)",
+    )
+    gst_rate = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=ZERO,
+        validators=[MinValueValidator(ZERO), MaxValueValidator(Decimal("100"))],
+    )
+    includes_gst = models.BooleanField(default=True)
+    gst_amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
+    reference = models.CharField(max_length=100, blank=True)
+    notes = models.TextField(blank=True)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-expense_date", "-id"]
+
+    @property
+    def base_amount(self):
+        return max(ZERO, (self.amount or ZERO) - (self.gst_amount or ZERO))
+
+    def save(self, *args, **kwargs):
+        amt = Decimal(str(self.amount or "0"))
+        rate = Decimal(str(self.gst_rate or "0"))
+        if rate > 0:
+            if self.includes_gst:
+                base = amt / (Decimal("1") + rate / Decimal("100"))
+                self.gst_amount = (amt - base).quantize(Decimal("0.01"))
+            else:
+                self.gst_amount = (amt * rate / Decimal("100")).quantize(Decimal("0.01"))
+        else:
+            self.gst_amount = ZERO
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.expense_date} · {self.get_category_display()} · ₹{self.amount}"

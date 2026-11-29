@@ -91,6 +91,16 @@ urlpatterns = [
     path("api/admin/desks/rto/", views.admin_desk_rto, name="admin_desk_rto"),
     path("api/admin/desks/sales/", views.admin_desk_sales, name="admin_desk_sales"),
     path("api/admin/desks/stock/", views.admin_desk_stock, name="admin_desk_stock"),
+    path("api/admin/hsn/apply/", views.admin_hsn_apply, name="admin_hsn_apply"),
+    path("api/admin/desks/shiprocket/", views.admin_desk_shiprocket, name="admin_desk_shiprocket"),
+    path("api/admin/shiprocket/retry/", views.admin_shiprocket_retry, name="admin_shiprocket_retry"),
+    path("api/admin/desks/grievance/", views.admin_desk_grievance, name="admin_desk_grievance"),
+    path("api/admin/grievance/reply/", views.admin_grievance_reply, name="admin_grievance_reply"),
+    path("api/admin/desks/waitlist/", views.admin_desk_waitlist, name="admin_desk_waitlist"),
+    path("waitlist/export.csv", views.admin_waitlist_csv, name="admin_waitlist_csv"),
+    path("api/admin/desks/expenses/", views.admin_desk_expenses, name="admin_desk_expenses"),
+    path("api/admin/expenses/create/", views.admin_expense_create, name="admin_expense_create"),
+    path("api/admin/expenses/delete/", views.admin_expense_delete, name="admin_expense_delete"),
 
     # ---- Utilities ----------------------------------------------------------
     path("uncommen/", views.admin_login, name="admin_login"),
