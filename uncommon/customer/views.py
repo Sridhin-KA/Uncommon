@@ -35,7 +35,7 @@ from django.db.models import F
 import logging
 import hmac
 import uuid
-
+from .shiprocket_service import refresh_shiprocket_tracking
 from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.db import transaction
@@ -2039,17 +2039,45 @@ def order_detail(request, order_number):
 
     shipment = getattr(order, "shipment", None)
 
+    # Calculate progress from the shipment status
+    status_text = ""
+
+    if shipment:
+        status_text = " ".join(
+            str(value or "")
+            for value in [
+                getattr(shipment, "status", ""),
+                getattr(shipment, "current_status_label", ""),
+            ]
+        ).upper()
+
+        # Normalize separators, e.g. "IN TRANSIT-EN-ROUTE"
+        status_text = status_text.replace("-", " ").replace("_", " ")
+
+    if "DELIVERED" in status_text:
+        shipment_progress = 4
+    elif "OUT FOR DELIVERY" in status_text:
+        shipment_progress = 3
+    elif "IN TRANSIT" in status_text or "EN ROUTE" in status_text:
+        shipment_progress = 2
+    elif "PICKED UP" in status_text or "PICKUP DONE" in status_text:
+        shipment_progress = 1
+    else:
+        shipment_progress = 0
+
+    tracking_history = (
+        shipment.tracking_history
+        if shipment and isinstance(shipment.tracking_history, list)
+        else []
+    )
+
     return render(request, "customer/order_detail.html", {
         "customer": customer,
         "order": order,
         "shipment": shipment,
-        "tracking_history": (
-            shipment.tracking_history
-            if shipment and isinstance(shipment.tracking_history, list)
-            else []
-        ),
+        "tracking_history": tracking_history,
+        "shipment_progress": shipment_progress,
     })
-
 
 @require_POST
 def cancel_order(request, order_number):

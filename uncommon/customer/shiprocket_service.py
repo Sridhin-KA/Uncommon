@@ -834,3 +834,167 @@ def cancel_shiprocket_order(order):
         )
 
         return False
+
+
+from django.utils import timezone
+
+def refresh_shiprocket_tracking(shipment):
+    """
+    Fetch the latest tracking details from Shiprocket and save them locally.
+    Requires a Shiprocket shipment ID.
+    Returns the updated shipment, or raises an exception if the API call fails.
+    """
+
+    if not shipment.shipment_id:
+        raise ValueError(
+            "Cannot track shipment without a Shiprocket shipment ID."
+        )
+
+    response_data = shiprocket_request(
+        "GET",
+        f"courier/track/shipment/{shipment.shipment_id}",
+    )
+
+    tracking_data = response_data.get("tracking_data") or response_data
+
+    if not isinstance(tracking_data, dict):
+        raise ValueError(
+            f"Unexpected Shiprocket tracking response: {response_data}"
+        )
+
+    track = tracking_data.get("shipment_track") or []
+
+    if isinstance(track, dict):
+        track = [track]
+
+    latest = track[0] if track else {}
+
+    # Get AWB and courier details if Shiprocket provides them.
+    awb_code = (
+        latest.get("awb_code")
+        or tracking_data.get("awb_code")
+    )
+
+    courier_name = (
+        latest.get("courier_name")
+        or tracking_data.get("courier_name")
+    )
+
+    if awb_code:
+        shipment.awb_code = str(awb_code)
+
+    if courier_name:
+        shipment.courier_name = str(courier_name)
+
+    # Extract tracking activities.
+    activities = (
+        tracking_data.get("shipment_track_activities")
+        or []
+    )
+
+    if not activities and isinstance(latest, dict):
+        activities = (
+            latest.get("shipment_track_activities")
+            or latest.get("scans")
+            or []
+        )
+
+    history = []
+
+    for event in activities:
+        if not isinstance(event, dict):
+            continue
+
+        history.append({
+            "activity": (
+                event.get("activity")
+                or event.get("status")
+                or ""
+            ),
+            "status": (
+                event.get("status")
+                or event.get("activity")
+                or ""
+            ),
+            "location": event.get("location") or "",
+            "date": (
+                event.get("date")
+                or event.get("date_time")
+                or ""
+            ),
+        })
+
+    # Extract current shipment status.
+    label = (
+        latest.get("current_status")
+        or latest.get("shipment_status")
+        or tracking_data.get("current_status")
+        or tracking_data.get("shipment_status")
+        or ""
+    )
+
+    normalized = (
+        str(label)
+        .strip()
+        .upper()
+        .replace(" ", "_")
+        .replace("-", "_")
+    )
+
+    status_map = {
+        "PICKUP_PENDING": "PICKUP_PENDING",
+        "PICKUP_SCHEDULED": "PICKUP_PENDING",
+        "PICKED_UP": "PICKED_UP",
+        "IN_TRANSIT": "IN_TRANSIT",
+        "OUT_FOR_DELIVERY": "OUT_FOR_DELIVERY",
+        "DELIVERED": "DELIVERED",
+        "CANCELLED": "CANCELLED",
+        "CANCELED": "CANCELLED",
+        "RTO": "RTO",
+        "RETURN_TO_ORIGIN": "RTO",
+        "RETURNED": "RTO",
+        "FAILED": "FAILED",
+    }
+
+    shipment.current_status_label = str(label)
+    shipment.tracking_history = history
+
+    mapped_status = status_map.get(normalized)
+
+    if mapped_status:
+        shipment.status = mapped_status
+
+    # Extract estimated delivery date.
+    etd = (
+        latest.get("etd")
+        or latest.get("estimated_delivery_date")
+        or tracking_data.get("etd")
+        or tracking_data.get("estimated_delivery_date")
+    )
+
+    if etd:
+        shipment.estimated_delivery_date = str(etd)
+
+    # Extract tracking URL if provided.
+    tracking_url = (
+        latest.get("tracking_url")
+        or latest.get("track_url")
+        or tracking_data.get("tracking_url")
+        or tracking_data.get("track_url")
+    )
+
+    if tracking_url:
+        shipment.tracking_url = tracking_url
+
+    shipment.save(update_fields=[
+        "awb_code",
+        "courier_name",
+        "status",
+        "current_status_label",
+        "tracking_history",
+        "estimated_delivery_date",
+        "tracking_url",
+        "updated_at",
+    ])
+
+    return shipment

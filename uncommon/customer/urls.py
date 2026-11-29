@@ -8,7 +8,6 @@ urlpatterns = [
      path('logout/', views.customer_logout, name='customer_logout'),
     path('', views.customer_home, name='customer_home'),
     
-
     path(
         'collection/<str:section>/',
         views.section_products,
