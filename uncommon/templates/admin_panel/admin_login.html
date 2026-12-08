@@ -647,6 +647,7 @@
         }
 
     </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
@@ -815,6 +816,23 @@
 
                     </div>
 
+                    
+                    <div class="field-group">
+                        <label for="admin-totp">
+                            2FA Authenticator Code (Required if TOTP Enabled)
+                        </label>
+                        <input
+                            type="text"
+                            id="admin-totp"
+                            name="totp_code"
+                            inputmode="numeric"
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            placeholder="6-digit code from Authenticator app"
+                            autocomplete="one-time-code"
+                        >
+                    </div>
+
                     <button type="submit" class="btn-submit">
                         Access Dashboard &nbsp; →
                     </button>
@@ -827,9 +845,7 @@
                     <span class="security-icon">◆</span>
 
                     <span>
-                        This portal is restricted to authorized
-                        UNCOMMEN administrators. Unauthorized
-                        access is not permitted.
+                        Protected by RBAC (OWNER / FINANCE_ADMIN / OPS_STAFF / VIEW_ONLY), TOTP 2FA, and append-only Audit Logging.
                     </span>
 
                 </div>
@@ -856,7 +872,7 @@
 
             let hideTimer = null;
             let loaderStartTime = Date.now();
-            const MIN_LOADING_TIME = 2600;
+            const MIN_LOADING_TIME = 0;
             const MAX_LOADING_TIME = 12000;
 
             function hideLoader() {
@@ -884,7 +900,7 @@
                 }, MAX_LOADING_TIME);
             }
 
-            window.addEventListener("load", hideLoader);
+            document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
 
             window.addEventListener("pageshow", event => {
                 if (event.persisted) {

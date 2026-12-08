@@ -1388,6 +1388,7 @@ body.is-loading { overflow: hidden; }
 }
 
     </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 
@@ -1510,38 +1511,59 @@ body.is-loading { overflow: hidden; }
         </li>
 
         <li class="nav-item">
-            <a href="{% url 'view_customers' %}" class="nav-link active">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}" class="nav-link active">
                 <span class="nav-number">01</span>
                 Customers
             </a>
+{% endif %}
         </li>
 
         <li class="nav-item">
-            <a href="{% url 'view_products' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_products' %}" class="nav-link">
                 <span class="nav-number">02</span>
                 Products
             </a>
+{% endif %}
         </li>
 
         <li class="nav-item">
-            <a href="{% url 'view_categories' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_categories' %}" class="nav-link">
                 <span class="nav-number">03</span>
                 Categories
             </a>
+{% endif %}
         </li>
 
         <li class="nav-item">
-            <a href="#" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_orders' %}" class="nav-link">
                 <span class="nav-number">04</span>
                 Orders
             </a>
+{% endif %}
         </li>
 
         <li class="nav-item">
-            <a href="{% url 'admin_feedback' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'admin_feedback' %}" class="nav-link">
                 <span class="nav-number">05</span>
                 Feedback
             </a>
+{% endif %}
+        </li>
+
+        <li class="nav-item">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="nav-link">
+                <span class="nav-number">06</span>
+                Purchase Orders
+            </a>
+{% endif %}
+{% endif %}
         </li>
 
     </ul>
@@ -1667,10 +1689,12 @@ body.is-loading { overflow: hidden; }
                 </button>
 
                 {% if search %}
-                    <a href="{% url 'view_customers' %}"
+                    {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}"
                        class="clear-btn">
                         Clear
                     </a>
+{% endif %}
                 {% endif %}
 
             </form>
@@ -1781,7 +1805,8 @@ body.is-loading { overflow: hidden; }
 
                                         <!-- EDIT -->
 
-                                        <button
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                                             type="button"
                                             class="action-btn edit-btn"
                                             data-url="{% url 'edit_customer' customer.id %}"
@@ -1793,11 +1818,29 @@ body.is-loading { overflow: hidden; }
                                         >
                                             Edit
                                         </button>
+{% endif %}
 
+
+
+                                        <!-- DPDP ACT (SEC 12) ERASURE -->
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<button
+                                            type="button"
+                                            class="action-btn delete-btn"
+                                            data-id="{{ customer.id }}"
+                                            data-name="{{ customer.name|escape }}"
+                                            data-email="{{ customer.email|escape }}"
+                                            onclick="openDpdpModal(this)"
+                                            title="Erase customer PII under DPDP Act Sec 12"
+                                        >
+                                            DPDP Erase
+                                        </button>
+{% endif %}
 
                                         <!-- DELETE -->
 
-                                        <button
+                                        {% if request.admin_profile.role == 'OWNER' %}
+<button
                                             type="button"
                                             class="action-btn delete-btn"
                                             data-url="{% url 'delete_customer' customer.id %}"
@@ -1806,6 +1849,7 @@ body.is-loading { overflow: hidden; }
                                         >
                                             Delete
                                         </button>
+{% endif %}
 
                                     </div>
 
@@ -2042,7 +2086,8 @@ body.is-loading { overflow: hidden; }
 
         </div>
 
-        <form method="POST" id="editForm">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form method="POST" id="editForm">
 
             {% csrf_token %}
 
@@ -2152,16 +2197,19 @@ body.is-loading { overflow: hidden; }
                     Cancel
                 </button>
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-primary"
                 >
                     Save Changes
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -2229,18 +2277,22 @@ body.is-loading { overflow: hidden; }
                 Cancel
             </button>
 
-            <form method="POST" id="deleteForm">
+            {% if request.admin_profile.role == 'OWNER' %}
+<form method="POST" id="deleteForm">
 
                 {% csrf_token %}
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' %}
+<button
                     type="submit"
                     class="btn btn-danger"
                 >
                     Delete Customer
                 </button>
+{% endif %}
 
             </form>
+{% endif %}
 
         </div>
 
@@ -2441,7 +2493,7 @@ body.is-loading { overflow: hidden; }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -2462,7 +2514,7 @@ body.is-loading { overflow: hidden; }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);
@@ -2486,6 +2538,102 @@ body.is-loading { overflow: hidden; }
   }, true);
   window.UNCOMMENLoader = { show: showLoader, hide: hideLoader };
 })();
+</script>
+
+
+<!-- =========================================
+     DPDP ACT (SEC 12) ERASURE MODAL
+========================================= -->
+<div class="modal" id="dpdpModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">DPDP Act (Sec 12) — Erase Customer Data</h2>
+                <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted);text-transform:uppercase;margin-top:4px;" id="dpdpSub">STATUTORY DATA ERASURE</div>
+            </div>
+            <button type="button" class="modal-close" onclick="closeModal('dpdpModal')">×</button>
+        </div>
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<form id="dpdpEraseForm" data-no-page-loader>
+            {% csrf_token %}
+            <input type="hidden" id="dpdpCustomerId">
+            <div class="modal-body">
+                <div style="padding:12px 14px;border:1px solid #DDB9AA;background:#F9EFEA;border-radius:10px;margin-bottom:16px;font-size:12px;">
+                    <strong>Target Customer:</strong> <span id="dpdpTargetLabel">—</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="dpdpConsentChannel">Consent Source *</label>
+                    <select id="dpdpConsentChannel" class="form-input" required>
+                        <option value="">Select verified consent channel...</option>
+                        <option value="grievance_desk">Via Grievance Desk (Titan Mail)</option>
+                        <option value="dpdp_desk">Via DPDP Desk (Desk 12)</option>
+                        <option value="user_profile">Via User Profile (Frontend Account)</option>
+                        <option value="website_footer">Via Website Footer (Privacy / Data Request Form)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="dpdpRef">Consent / Ticket Reference *</label>
+                    <input type="text" id="dpdpRef" class="form-input" required placeholder="e.g. GRV-2026-089 / DPDP-WEB-104">
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.6;cursor:pointer;color:var(--text-primary);">
+                        <input type="checkbox" id="dpdpVerifyCheck" required style="margin-top:3px;">
+                        <span>Verified customer erasure consent received. Purge personal data (name, email, phone, username) while retaining anonymized GST/tax invoice records as mandated by law (DPDP Sec 12(3) &amp; GST Sec 36).</span>
+                    </label>
+                </div>
+                <p id="dpdpFormMsg" style="font-family:var(--font-mono);font-size:10px;min-height:16px;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="closeModal('dpdpModal')">Cancel</button>
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<button type="submit" class="btn btn-danger" id="dpdpSubmitBtn">Confirm &amp; Erase Customer Data</button>
+{% endif %}
+            </div>
+        </form>
+{% endif %}
+    </div>
+</div>
+<script>
+function openDpdpModal(btn) {
+    document.getElementById('dpdpCustomerId').value = btn.dataset.id;
+    document.getElementById('dpdpSub').textContent = 'CUSTOMER #' + btn.dataset.id + ' · STATUTORY DATA ERASURE';
+    document.getElementById('dpdpTargetLabel').textContent = btn.dataset.name + ' (#' + btn.dataset.id + ') · ' + btn.dataset.email;
+    document.getElementById('dpdpConsentChannel').value = '';
+    document.getElementById('dpdpRef').value = '';
+    document.getElementById('dpdpVerifyCheck').checked = false;
+    document.getElementById('dpdpFormMsg').textContent = '';
+    openModal('dpdpModal');
+}
+document.getElementById('dpdpEraseForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const cid = document.getElementById('dpdpCustomerId').value;
+    const msg = document.getElementById('dpdpFormMsg');
+    const btn = document.getElementById('dpdpSubmitBtn');
+    const csrf = this.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+    btn.disabled = true;
+    msg.textContent = 'Anonymizing PII & syncing to Desk 07 and Desk 12...';
+    try {
+        const res = await fetch('/admin_panel/api/admin/dpdp/erase/' + encodeURIComponent(cid) + '/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+            body: JSON.stringify({
+                consent_channel: document.getElementById('dpdpConsentChannel').value,
+                consent_reference: document.getElementById('dpdpRef').value.trim(),
+                verified: document.getElementById('dpdpVerifyCheck').checked
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.message || 'DPDP erasure failed (OWNER or FINANCE_ADMIN required).');
+        msg.style.color = '#315A3A';
+        msg.textContent = data.message || 'Customer PII erased. Synced to Desk 07 & Desk 12.';
+        setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+        msg.style.color = '#8A3027';
+        msg.textContent = err.message;
+        btn.disabled = false;
+    }
+});
 </script>
 
 </body>

@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -11,7 +11,95 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.product_name }} — UNCOMMEN</title>
+    <title>{{ product.product_name }} | Limited Edition — UNCOMMEN</title>
+    <meta name="description" content="Acquire {{ product.product_name }} from UNCOMMEN India. {{ product_overview|default:product.description|striptags|truncatechars:110 }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{% if product.image %}
+    <link rel="preload" as="image" href="{{ product.image.url }}" fetchpriority="high">{% endif %}
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="{{ product.product_name }} — UNCOMMEN India">
+    <meta property="og:description" content="{{ product_overview|default:product.description|default:'Numbered limited-edition luxury piece from UNCOMMEN India.'|striptags|truncatechars:155 }}">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="{% if product_image_urls %}{{ product_image_urls.0 }}{% else %}https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}{% endif %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ product.product_name }} — UNCOMMEN India">
+    <meta name="twitter:description" content="{{ product_overview|default:product.description|default:'Numbered limited-edition luxury piece from UNCOMMEN India.'|striptags|truncatechars:155 }}">
+    <meta name="twitter:image" content="{% if product_image_urls %}{{ product_image_urls.0 }}{% else %}https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}{% endif %}">
+    <!-- Structured Data: Product + Offer + BreadcrumbList (Real Data Only) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Product",
+          "name": "{{ product.product_name|escapejs }}",
+          "description": "{{ product_overview|default:product.description|default:product.product_name|striptags|truncatechars:300|escapejs }}",
+          "sku": "UNCOMMEN-{{ product.id }}",
+          "brand": {
+            "@type": "Brand",
+            "name": "UNCOMMEN"
+          },
+          {% if product_image_urls %}
+          "image": [
+            {% for image_url in product_image_urls %}"{{ image_url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+          ],
+          {% endif %}
+          "offers": {
+            "@type": "Offer",
+            "url": "https://www.uncommen.in{{ request.path }}",
+            "priceCurrency": "INR",
+            "price": "{{ product.price|floatformat:2 }}",
+            "availability": "{% if product.stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "UNCOMMEN"
+            }
+          }{% if product.review_count and product.average_rating %},
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "{{ product.average_rating|floatformat:1 }}",
+            "reviewCount": "{{ product.review_count }}"
+          }{% endif %}
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://www.uncommen.in/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "{{ section|escapejs }}",
+              "item": "https://www.uncommen.in{% url 'section_products' section %}"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "{{ product.product_name|escapejs }}",
+              "item": "https://www.uncommen.in{{ request.path }}"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    {% include 'customer/_marketing_head.html' %}
 
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -835,7 +923,7 @@
     gap: 10px 22px;
     margin-top: 16px;
 }
-.footer-legal-links button {
+.footer-legal-links button, .footer-legal-links a {
     border: 0;
     padding: 5px 2px;
     background: transparent;
@@ -847,7 +935,7 @@
     text-decoration: underline;
     text-underline-offset: 4px;
 }
-.footer-legal-links button:hover { color: var(--gold); }
+.footer-legal-links button, .footer-legal-links a:hover { color: var(--gold); }
 .legal-modal {
     position: fixed;
     inset: 0;
@@ -869,8 +957,8 @@
     max-height: min(82vh,850px);
     overflow-y: auto;
     padding: 38px;
-    background: var(--white);
-    border: 1px solid var(--line);
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 18px;
     box-shadow: 0 25px 90px #00000030;
     animation: legal-modal-enter .25s ease-out;
@@ -887,9 +975,9 @@
     width: 38px;
     height: 38px;
     margin: -10px -10px 0 15px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     border-radius: 50%;
-    background: var(--cream);
+    background: var(--bg);
     color: var(--ink);
     cursor: pointer;
     font-size: 23px;
@@ -924,7 +1012,7 @@
     text-decoration: underline;
     overflow-wrap: anywhere;
 }
-.legal-divider { height: 1px; margin: 25px 0; background: var(--line); }
+.legal-divider { height: 1px; margin: 25px 0; background: var(--border); }
 body.modal-open { overflow: hidden; }
 @media (max-width: 580px) {
     .legal-modal { padding: 10px; }
@@ -934,7 +1022,11 @@ body.modal-open { overflow: hidden; }
 
 .legal-modal.is-open { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
 
+    
+        .footer-legal-links a, .footer-links a[data-open-legal] { text-decoration: none; }
     </style>
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body>
@@ -943,13 +1035,13 @@ body.modal-open { overflow: hidden; }
     <div class="wrap nav">
         <a href="{% url 'customer_home' %}" class="logo" aria-label="UNCOMMEN home">
             <img src="{% static 'customer/images/uncommon-logo.png' %}"
-                 alt="UNCOMMEN" fetchpriority="high">
+                 alt="UNCOMMEN" fetchpriority="high" width="180" height="56" decoding="async">
         </a>
 
         <nav class="nav-links">
             <a href="{% url 'section_products' section %}">Collection</a>
-            <a href="{% url 'wishlist_view' %}">Private Vault</a>
-            <a href="{% url 'bag_view' %}">Acquisition({{ bag_count }})</a>
+            <a href="{% url 'wishlist_view' %}">Wishlist</a>
+            <a href="{% url 'bag_view' %}">Bag(<span id="bag-count">{{ bag_count|default:0 }}</span>)</a>
         </nav>
     </div>
 </header>
@@ -974,28 +1066,28 @@ body.modal-open { overflow: hidden; }
                 {% if product.image %}
                 <button class="thumbnail active" type="button"
                     data-image="{{ product.image.url }}">
-                    <img src="{{ product.image.url }}" alt="Product image 1">
+                    <img src="{{ product.image.url }}" alt="{{ product.product_name }} — detail view 1" width="600" height="750" decoding="async" loading="lazy">
                 </button>
                 {% endif %}
 
                 {% if product.image2 %}
                 <button class="thumbnail" type="button"
                     data-image="{{ product.image2.url }}">
-                    <img src="{{ product.image2.url }}" alt="Product image 2">
+                    <img src="{{ product.image2.url }}" alt="{{ product.product_name }} — detail view 2" width="600" height="750" decoding="async" loading="lazy">
                 </button>
                 {% endif %}
 
                 {% if product.image3 %}
                 <button class="thumbnail" type="button"
                     data-image="{{ product.image3.url }}">
-                    <img src="{{ product.image3.url }}" alt="Product image 3">
+                    <img src="{{ product.image3.url }}" alt="{{ product.product_name }} — detail view 3" width="600" height="750" decoding="async" loading="lazy">
                 </button>
                 {% endif %}
 
                 {% if product.image4 %}
                 <button class="thumbnail" type="button"
                     data-image="{{ product.image4.url }}">
-                    <img src="{{ product.image4.url }}" alt="Product image 4">
+                    <img src="{{ product.image4.url }}" alt="{{ product.product_name }} — detail view 4" width="600" height="750" decoding="async" loading="lazy">
                 </button>
                 {% endif %}
 
@@ -1006,7 +1098,7 @@ body.modal-open { overflow: hidden; }
                     <img id="mainImage"
                         class="main-image"
                         src="{{ product.image.url }}"
-                        alt="{{ product.product_name }}">
+                        alt="{{ product.product_name }}" width="800" height="1000" decoding="async" fetchpriority="high">
                 {% else %}
                     <div class="main-image"
                         style="display:grid;place-items:center;">
@@ -1074,7 +1166,7 @@ body.modal-open { overflow: hidden; }
 
             <div class="divider"></div>
 
-            <h3>About this piece</h3>
+            <h2 style="font-size:inherit;letter-spacing:inherit;text-transform:inherit;margin:0 0 10px;">About this piece</h2>
 
             <p class="description" style="text-align: justify;" >
                 {{ product.description|default:"A considered addition to the UNCOMMEN collection." }}
@@ -1102,7 +1194,7 @@ body.modal-open { overflow: hidden; }
             >
                 <span>
                     {% if product.stock > 0 %}
-                        ADD TO ACQUISITION
+                        ADD TO BAG
                     {% else %}
                         SOLD OUT
                     {% endif %}
@@ -1114,7 +1206,7 @@ body.modal-open { overflow: hidden; }
                 {% csrf_token %}
                 <button type="submit" class="wishlist-button">
                     <span aria-hidden="true">♡</span>
-                    <span>ADD TO PRIVATE VAULT</span>
+                    <span>ADD TO WISHLIST</span>
                 </button>
             </form>
 
@@ -1208,13 +1300,14 @@ body.modal-open { overflow: hidden; }
 <footer class="footer">
     UNCOMMEN · LESS, BUT BETTER.
     <nav class="footer-legal-links" aria-label="Legal and support information">
-        <button type="button" data-open-legal="about-modal">About Us</button>
-        <button type="button" data-open-legal="contact-modal">Contact Us</button>
-        <button type="button" data-open-legal="privacy-modal">Privacy Policy</button>
-        <button type="button" data-open-legal="terms-modal">Terms of Service</button>
-        <button type="button" data-open-legal="refund-modal">Refund &amp; Returns</button>
-        <button type="button" data-open-legal="shipping-modal">Shipping &amp; Delivery</button>
+        <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
+        <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
+        <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
+        <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a>
+        <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Refund &amp; Returns</a>
+        <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a>
     </nav>
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 
@@ -1298,10 +1391,10 @@ body.modal-open { overflow: hidden; }
 <div class="bag-toast" id="bag-toast" role="status" aria-live="polite">
     <span class="toast-icon" id="toast-icon">✓</span>
     <div class="toast-copy">
-        <strong id="toast-title">Added to your Acquisition</strong>
+        <strong id="toast-title">Added to your Bag</strong>
         <span id="toast-message">Your selection is waiting for you.</span>
     </div>
-    <a href="{% url 'bag_view' %}" class="toast-link">View Acquisition ↗</a>
+    <a href="{% url 'bag_view' %}" class="toast-link">View Bag ↗</a>
     <button type="button" class="toast-close" id="toast-close" aria-label="Close notification">×</button>
 </div>
 
@@ -1389,7 +1482,7 @@ body.modal-open { overflow: hidden; }
 
         <div class="share-product-preview">
             {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                <img src="{{ product.image.url }}" alt="{{ product.product_name }}" width="600" height="750" decoding="async" loading="lazy">
             {% endif %}
             <div class="share-preview-info">
                 <strong>{{ product.product_name }}</strong>
@@ -1639,10 +1732,6 @@ body.modal-open { overflow: hidden; }
                 </p>
 
                 <div class="legal-divider"></div>
-                <p>
-                    Please verify that the contact details above are current
-                    and monitored before publishing this page.
-                </p>
             </div>
         </div>
     </section>
@@ -1709,14 +1798,34 @@ body.modal-open { overflow: hidden; }
                     Privacy questions can be sent to
                     <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>.
                 </p>
+            
 
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
                 <p>
-                    This is a general policy template. Ensure it accurately
-                    reflects your actual data collection, hosting, analytics,
-                    payment providers and applicable legal obligations before
-                    publishing.
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
                 </p>
-            </div>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+
+</div>
         </div>
     </section>
 
@@ -1741,7 +1850,7 @@ body.modal-open { overflow: hidden; }
                     We aim to display product descriptions, images, prices and
                     availability accurately. Colours may look different across
                     screens. Products are subject to stock availability, and
-                    an item in your acquisition is not reserved until an order is accepted.
+                    an item in your bag is not reserved until an order is accepted.
                 </p>
 
                 <h3>Orders and payment</h3>
@@ -1852,11 +1961,6 @@ body.modal-open { overflow: hidden; }
                     Email
                     <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
                     or call <a href="tel:+917051259897">+91 7051259897</a>.
-                </p>
-
-                <p>
-                    Confirm these timelines and eligibility conditions against
-                    your actual fulfilment process before publishing.
                 </p>
             </div>
         </div>
@@ -2004,6 +2108,102 @@ body.modal-open { overflow: hidden; }
     console.info('[UNCOMMEN] Product detail legal modal controller ready.');
 })();
 </script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
+})();
+</script>
+
+
+{% if marketing.META_PIXEL_ID or marketing.GA4_MEASUREMENT_ID %}
+<script>
+(() => {
+    const itemValue = Number("{{ product.price|floatformat:2 }}") || 0;
+    if (typeof window.fbq === 'function') {
+        window.fbq('track', 'ViewContent', {
+            content_ids: ['UNCOMMEN-{{ product.id }}'],
+            content_name: '{{ product.product_name|escapejs }}',
+            content_type: 'product',
+            value: itemValue,
+            currency: 'INR'
+        });
+    }
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', 'view_item', {
+            currency: 'INR',
+            value: itemValue,
+            items: [{
+                item_id: 'UNCOMMEN-{{ product.id }}',
+                item_name: '{{ product.product_name|escapejs }}',
+                price: itemValue
+            }]
+        });
+    }
+})();
+</script>
+{% endif %}
 
 </body>
 </html>

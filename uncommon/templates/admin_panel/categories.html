@@ -1806,6 +1806,7 @@ body.is-loading { overflow: hidden; }
     
     </style>
 
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 
@@ -2040,7 +2041,8 @@ body.is-loading { overflow: hidden; }
         </a>
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_customers' %}"
             class="nav-link">
 
@@ -2053,9 +2055,11 @@ body.is-loading { overflow: hidden; }
             </span>
 
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_products' %}"
             class="nav-link">
 
@@ -2068,9 +2072,11 @@ body.is-loading { overflow: hidden; }
             </span>
 
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_categories' %}"
             class="nav-link active">
 
@@ -2083,9 +2089,11 @@ body.is-loading { overflow: hidden; }
             </span>
 
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_orders' %}"
             class="nav-link">
 
@@ -2098,9 +2106,11 @@ body.is-loading { overflow: hidden; }
             </span>
 
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'admin_feedback' %}"
             class="nav-link">
 
@@ -2113,6 +2123,16 @@ body.is-loading { overflow: hidden; }
             </span>
 
         </a>
+{% endif %}
+
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="nav-link">
+            <span>06 Purchase Orders</span>
+            <span class="badge">B2B</span>
+        </a>
+{% endif %}
+{% endif %}
 
     </nav>
 
@@ -2158,13 +2178,15 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <button
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
             class="btn btn-forest"
             id="openAddModal">
 
             + Add Category
 
         </button>
+{% endif %}
 
     </div>
 
@@ -2537,13 +2559,15 @@ body.is-loading { overflow: hidden; }
 
             <br>
 
-            <button
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                 class="btn btn-forest"
                 id="emptyAddBtn">
 
                 + Add First Category
 
             </button>
+{% endif %}
 
         </div>
 
@@ -2585,7 +2609,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             action="{% url 'add_category' %}"
             method="POST">
 
@@ -2673,17 +2698,20 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-forest">
 
                     Save Category
 
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -2719,7 +2747,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             id="editForm"
             method="POST">
 
@@ -2804,17 +2833,20 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-forest">
 
                     Update Category
 
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -2850,7 +2882,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             id="deleteForm"
             method="POST">
 
@@ -2897,7 +2930,8 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn"
                     style="
@@ -2909,10 +2943,12 @@ body.is-loading { overflow: hidden; }
                     Delete Category
 
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -3352,7 +3388,7 @@ body.is-loading { overflow: hidden; }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -3373,7 +3409,7 @@ body.is-loading { overflow: hidden; }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);

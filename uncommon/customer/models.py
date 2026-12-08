@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db import models
 from django.core.validators import RegexValidator
 
@@ -12,6 +13,34 @@ class Customer(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class CustomerErasureRequest(models.Model):
+    class Status(models.TextChoices):
+        RECEIVED = "RECEIVED", "Received"
+        VERIFYING = "VERIFYING", "Identity verification"
+        COMPLETED = "COMPLETED", "Completed"
+        DECLINED = "DECLINED", "Declined"
+
+    email = models.EmailField(db_index=True)
+    phone = models.CharField(max_length=20)
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.RECEIVED,
+        db_index=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    staff_notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "customer erasure request"
+        verbose_name_plural = "customer erasure requests"
+
+    def __str__(self):
+        return f"Erasure request #{self.pk} — {self.email}"
     
 
 
@@ -85,6 +114,21 @@ class Order(models.Model):
     total_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2
+    )
+
+    coupon_code = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="Applied Desk 13 coupon code (if any)"
+    )
+
+    discount_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        help_text="Total coupon/promotional discount applied at checkout"
     )
 
     payment_method = models.CharField(

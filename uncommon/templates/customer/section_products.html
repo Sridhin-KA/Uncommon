@@ -1,7 +1,15 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
+    <script>
+        try {
+            if (sessionStorage.getItem('uncommen-skip-section-loader') === '1') {
+                sessionStorage.removeItem('uncommen-skip-section-loader');
+                document.documentElement.classList.add('skip-room-transition-loader');
+            }
+        } catch (error) {}
+    </script>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
 
@@ -10,7 +18,67 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} — UNCOMMEN</title>
+    <title>{{ title }} | Limited-Edition Collection — UNCOMMEN</title>
+    <meta name="description" content="Explore {{ title }} at UNCOMMEN India. {{ subtitle|default:'Individually numbered limited-edition luxury pieces capped at 100 worldwide.' }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ title }} | Limited-Edition Collection — UNCOMMEN">
+    <meta property="og:description" content="Explore {{ title }} at UNCOMMEN India — strictly limited, numbered luxury pieces with free shipping across India.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ title }} | Limited-Edition Collection — UNCOMMEN">
+    <meta name="twitter:description" content="Explore {{ title }} at UNCOMMEN India — strictly limited, numbered luxury pieces with free shipping across India.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <!-- Structured Data: CollectionPage + BreadcrumbList -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "{{ title|escapejs }} — UNCOMMEN",
+          "description": "{{ subtitle|default:'Curated limited-edition luxury collection by UNCOMMEN India.'|escapejs }}",
+          "url": "https://www.uncommen.in{{ request.path }}",
+          "inLanguage": "en-IN",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "UNCOMMEN",
+            "url": "https://www.uncommen.in/"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://www.uncommen.in/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "{{ title|escapejs }}",
+              "item": "https://www.uncommen.in{{ request.path }}"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    {% include 'customer/_marketing_head.html' %}
 
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -2107,9 +2175,23 @@ body::before { content:""; display:block; height:var(--uncommon-header-space); }
 
 <style id="uncommen-product-card-nav-refinements">
 /* Product card: one clear primary action, no Quick View control. */
-.product-card .product-actions { display:grid; grid-template-columns:minmax(0,1fr); }
-.product-card .add-to-bag { width:100%; min-height:48px; }
+.product-card .product-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.product-card .product-actions .buy-now-form { min-width:0; margin:0; }
+.product-card .product-actions .add-to-bag,
+.product-card .product-actions .buy-now-button { width:100%; min-height:48px; }
 .product-card .add-to-bag span:first-child { letter-spacing:.12em; }
+.product-card .product-actions .buy-now-button {
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:11px 10px; border:1px solid #C69C5C; border-radius:35px;
+    background:#C69C5C; color:#241E14; font:600 10px var(--sans);
+    cursor:pointer; transition:all .25s ease;
+}
+.product-card .product-actions .buy-now-button:hover:not(:disabled) {
+    transform:translateY(-2px); background:#E3BA7C; border-color:#E3BA7C;
+}
+.product-card .product-actions .buy-now-button:disabled {
+    border-color:#d5d1c9; background:#d5d1c9; color:#666; cursor:not-allowed;
+}
 .product-card .wishlist-form { top:16px; right:16px; }
 
 /* Larger UNCOMMEN brand mark in the collection topbar. */
@@ -2267,6 +2349,17 @@ body.legal-modal-open { overflow: hidden !important; }
 
 </style>
 
+<style>
+    html.skip-room-transition-loader #uncommon-loader {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+</style>
+
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body>
@@ -2312,7 +2405,7 @@ body.legal-modal-open { overflow: hidden !important; }
 <!-- SINGLE UNIFIED NAVBAR -->
 <header class="site-header">
     <div class="nav">
-        <a href="{% url 'customer_home' %}" class="logo" aria-label="UNCOMMEN home"><img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" fetchpriority="high"></a>
+        <a href="{% url 'customer_home' %}" class="logo" aria-label="UNCOMMEN home"><img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" fetchpriority="high" width="180" height="56" decoding="async"></a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="toggleNav(this)">Menu</button>
         <nav class="nav-links section-room-links" id="primary-nav" aria-label="Choose a collection room">
             <a href="{% url 'section_products' 'HIM' %}" class="{% if section == 'HIM' %}active{% endif %}"><span class="room-number">ROOM 01</span> HIM</a>
@@ -2320,18 +2413,18 @@ body.legal-modal-open { overflow: hidden !important; }
             <a href="{% url 'section_products' 'RARE' %}" class="{% if section == 'RARE' %}active{% endif %}"><span class="room-number">ROOM 03</span> THE HUNDRED</a>
         </nav>
         <div class="nav-actions">
-            <a class="wishlist-link" href="{% url 'wishlist_view' %}" aria-label="Saved pieces" title="Saved pieces"><span class="wishlist-symbol" aria-hidden="true">♡</span><span class="wishlist-label">Private Vault</span></a>
-            <a class="bag-link" href="{% url 'bag_view' %}" aria-label="Acquisition"><span>Acquisition</span><span class="bag-count" id="bag-count">{{ bag_count|default:0 }}</span></a>
+            <a class="wishlist-link" href="{% url 'wishlist_view' %}" aria-label="Wishlist" title="Wishlist"><span class="wishlist-symbol" aria-hidden="true">♡</span><span class="wishlist-label">Wishlist</span></a>
+            <a class="bag-link" href="{% url 'bag_view' %}" aria-label="Bag"><span>Bag</span><span class="bag-count" id="bag-count">{{ bag_count|default:0 }}</span></a>
             <div class="nav-dropdown account-dropdown">
                 
                 <div class="nav-dropdown-menu account-menu">
                     {% if customer %}
                         <div class="account-menu-heading">Signed in as {{ customer.name }}</div>
-                        <a href="/my-orders/">My Orders <span aria-hidden="true">↗</span></a>
+                        <a href="{% url 'my_orders' %}">My Orders <span aria-hidden="true">↗</span></a>
                         <a href="{% url 'wishlist_view' %}">Saved pieces <span aria-hidden="true">↗</span></a>
-                        <form action="{% url 'admin_logout' %}" method="POST">{% csrf_token %}<button type="submit" class="dropdown-logout">Logout <span aria-hidden="true">↗</span></button></form>
+                        <form action="{% url 'customer_logout' %}" method="POST">{% csrf_token %}<button type="submit" class="dropdown-logout">Logout <span aria-hidden="true">↗</span></button></form>
                     {% else %}
-                        <a href="{% url 'login' %}">Sign in <span aria-hidden="true">↗</span></a>
+                        <a href="{% url 'user_login' %}">Sign in <span aria-hidden="true">↗</span></a>
                         <a href="{% url 'customer_register' %}">Create account <span aria-hidden="true">↗</span></a>
                     {% endif %}
                 </div>
@@ -2397,7 +2490,7 @@ body.legal-modal-open { overflow: hidden !important; }
                        class="product-detail-image-link"
                        aria-label="View details for {{ product.product_name|escape }}">
                         {% if product.image %}
-                            <img class="product-image" src="{{ product.image.url }}" alt="{{ product.product_name|escape }}" loading="lazy">
+                            <img class="product-image" src="{{ product.image.url }}" alt="{{ product.product_name|escape }}" loading="lazy" width="600" height="750" decoding="async">
                         {% else %}
                             <div class="product-image-placeholder"><span>UNCOMMEN</span></div>
                         {% endif %}
@@ -2460,9 +2553,15 @@ body.legal-modal-open { overflow: hidden !important; }
 
                         <div class="product-actions">
                             <button type="button" class="add-to-bag" data-url="{% url 'add_to_bag' product.id %}" {% if product.stock < 1 %}disabled{% endif %}>
-                                <span>{% if product.stock < 1 %}Sold Out{% else %}Add to Acquisition{% endif %}</span>
+                                <span>{% if product.stock < 1 %}Sold Out{% else %}Add to Bag{% endif %}</span>
                                 <span aria-hidden="true">↗</span>
                             </button>
+                            <form method="post" action="{% url 'buy_now' product.id %}" class="buy-now-form">
+                                {% csrf_token %}
+                                <button type="submit" class="buy-now-button" {% if product.stock < 1 %}disabled{% endif %}>
+                                    {% if product.stock < 1 %}Sold Out{% else %}Buy Now{% endif %}
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -2569,7 +2668,7 @@ body.legal-modal-open { overflow: hidden !important; }
                                 {% endif %}
                             {% else %}
                                 <p class="review-eligibility">
-                                    Please <a href="{% url 'login' %}">sign in</a> to check your purchase history and leave a verified review.
+                                    Please <a href="{% url 'user_login' %}">sign in</a> to check your purchase history and leave a verified review.
                                 </p>
                             {% endif %}
                         </div>
@@ -2580,11 +2679,10 @@ body.legal-modal-open { overflow: hidden !important; }
         {% empty %}
 
             <div class="empty">
-                <h2>No pieces found.</h2>
+                <h2>A rare moment of stillness.</h2>
 
                 <p>
-                    No available products were found in this collection.
-                    Try a different search or return later for new additions.
+                    Nothing here has caught your eye just yet. Refine your search, or explore the collection again soon for its next rare find.
                 </p>
 
                 <a href="{% url 'section_products' section %}">
@@ -2642,7 +2740,7 @@ body.legal-modal-open { overflow: hidden !important; }
         <button type="button" class="inspect-close" id="inspect-close" aria-label="Close inspect modal">×</button>
         <div class="inspect-gallery">
             <div class="inspect-image-area">
-                <img src="" alt="Product image" id="inspect-image">
+                <img src="" alt="Product image" id="inspect-image" width="600" height="750" decoding="async" loading="lazy">
                 <div class="inspect-image-label">UNCOMMEN · COLLECTION</div>
                 <button type="button" class="gallery-arrow gallery-prev" id="inspect-prev" aria-label="Previous image">‹</button>
                 <button type="button" class="gallery-arrow gallery-next" id="inspect-next" aria-label="Next image">›</button>
@@ -2702,7 +2800,7 @@ body.legal-modal-open { overflow: hidden !important; }
 
                 <p>
                     Considered pieces, selected with intention.
-                    Some things are better when they are uncommon.
+                    Some things are better when they are UNCOMMEN.
                 </p>
             </div>
 
@@ -2722,21 +2820,21 @@ body.legal-modal-open { overflow: hidden !important; }
                 <h3 class="footer-heading">Information</h3>
 
                 <div class="footer-links">
-                    <button type="button" data-open-legal="about-modal">
+                    <a href="{% url 'about_page' %}" data-open-legal="about-modal">
                         About UNCOMMEN
-                    </button>
+                    </a>
 
-                    <button type="button" data-open-legal="contact-modal">
+                    <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">
                         Contact
-                    </button>
+                    </a>
 
-                    <button type="button" data-open-legal="privacy-modal">
+                    <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">
                         Privacy Policy
-                    </button>
+                    </a>
 
-                    <button type="button" data-open-legal="terms-modal">
+                    <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">
                         Terms &amp; Conditions
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -2744,13 +2842,13 @@ body.legal-modal-open { overflow: hidden !important; }
                 <h3 class="footer-heading">Customer Care</h3>
 
                 <div class="footer-links">
-                    <button type="button" data-open-legal="shipping-modal">
+                    <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">
                         Shipping Policy
-                    </button>
+                    </a>
 
-                    <button type="button" data-open-legal="refund-modal">
+                    <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">
                         Returns &amp; Refunds
-                    </button>
+                    </a>
 
                     <a href="{% url 'bag_view' %}">Bag &amp; Checkout</a>
 
@@ -2768,6 +2866,7 @@ body.legal-modal-open { overflow: hidden !important; }
         </div>
 
     </div>
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 <!-- ABOUT MODAL -->
@@ -2823,10 +2922,6 @@ body.legal-modal-open { overflow: hidden !important; }
             <strong>Phone:</strong>
             <a href="tel:+917051259897">+91 7051259897</a>
         </p>
-
-        <p>
-            Replace or confirm these details and support hours before publishing.
-        </p>
     </div>
 </div>
 
@@ -2848,14 +2943,34 @@ body.legal-modal-open { overflow: hidden !important; }
             process orders, respond to enquiries, and improve the shopping
             experience.
         </p>
+    
 
-        <p>
-            Account and order information should be accessed only by
-            authorised personnel and retained only as needed for legitimate
-            business or legal purposes. Review this text against your actual
-            data practices before publishing.
-        </p>
-    </div>
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
+                <p>
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
+                </p>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+
+</div>
 </div>
 
 <!-- TERMS MODAL -->
@@ -2930,13 +3045,6 @@ body.legal-modal-open { overflow: hidden !important; }
             For help with an incorrect, damaged, or eligible item,
             contact customer care with your order number and details
             of the issue.
-        </p>
-
-        <p>
-            Set out your actual return window, item eligibility,
-            condition requirements, refund timeline, and return-shipping
-            responsibility here. This starter copy is not a substitute
-            for a final policy.
         </p>
     </div>
 </div>
@@ -3095,34 +3203,30 @@ body.legal-modal-open { overflow: hidden !important; }
             return;
         }
 
-        let hidden = false;
-        const startedAt = Date.now();
+        if (document.documentElement.classList.contains('skip-room-transition-loader')) {
+            loader.classList.add('is-hidden');
+            window.uncommonLoader = { show: () => {}, hide: () => {} };
+            return;
+        }
 
+        let hidden = false;
         function hideLoader() {
             if (hidden) {
                 return;
             }
 
             hidden = true;
-
-            const remaining = Math.max(
-                0,
-                2500 - (Date.now() - startedAt)
-            );
-
-            setTimeout(() => {
-                loader.classList.add("is-exiting");
-                setTimeout(() => loader.classList.add("is-hidden"), 720);
-            }, remaining);
+            loader.classList.add("is-exiting");
+            setTimeout(() => loader.classList.add("is-hidden"), 720);
         }
 
         window.uncommonLoader = {
             hide: hideLoader
         };
 
-        window.addEventListener("load", hideLoader, { once: true });
+        document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
 
-        // Fallback in case the load event is delayed.
+        // Fail-safe in case the page event is delayed.
         setTimeout(hideLoader, 12000);
     })();
 
@@ -3141,7 +3245,7 @@ body.legal-modal-open { overflow: hidden !important; }
         }
 
         document.querySelectorAll("[data-open-legal]").forEach(trigger => {
-            trigger.addEventListener("click", () => {
+            trigger.addEventListener("click", (event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault();
                 const modal = document.getElementById(
                     trigger.dataset.openLegal
                 );
@@ -3415,7 +3519,7 @@ body.legal-modal-open { overflow: hidden !important; }
                 .map(key => button.dataset[key])
                 .filter(Boolean);
             if (!galleryImages.length) {
-                galleryImages = ['https://picsum.photos/seed/uncommon-product/900/1100'];
+                galleryImages = ['{% static 'images/hero-inset.webp' %}'];
             }
             title.textContent = button.dataset.name || '';
             category.textContent = button.dataset.category || '';
@@ -3505,7 +3609,7 @@ body.legal-modal-open { overflow: hidden !important; }
             <button type="button" class="product-share-close" id="productShareClose" aria-label="Close share options">&times;</button>
         </div>
         <div class="product-share-preview">
-            <img id="productShareImage" src="" alt="" hidden>
+            <img id="productShareImage" src="" alt="" hidden width="600" height="750" decoding="async" loading="lazy">
             <div class="product-share-preview-copy">
                 <strong id="productShareName">UNCOMMEN product</strong>
                 <span id="productSharePrice">UNCOMMEN · COLLECTION</span>
@@ -3750,6 +3854,73 @@ body.legal-modal-open { overflow: hidden !important; }
     });
 
     console.info('[UNCOMMEN] Legal modal controller ready.');
+})();
+</script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
 })();
 </script>
 

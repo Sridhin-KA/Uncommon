@@ -1047,6 +1047,7 @@ body.is-loading { overflow: hidden; }
     
     </style>
 
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
@@ -1236,30 +1237,49 @@ body.is-loading { overflow: hidden; }
             <span class="badge">Live</span>
         </a>
 
-        <a href="{% url 'view_customers' %}" class="nav-link">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}" class="nav-link">
             <span>01 Customers</span>
             <span class="badge">Customers</span>
         </a>
+{% endif %}
 
-        <a href="{% url 'view_products' %}" class="nav-link">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_products' %}" class="nav-link">
             <span>02 Products</span>
             <span class="badge">Products</span>
         </a>
+{% endif %}
 
-        <a href="{% url 'view_categories' %}" class="nav-link">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_categories' %}" class="nav-link">
             <span>03 Categories</span>
             <span class="badge">Categories</span>
         </a>
+{% endif %}
 
-        <a href="{% url 'view_orders' %}" class="nav-link">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_orders' %}" class="nav-link">
             <span>04 Orders</span>
             <span class="badge">Orders</span>
         </a>
+{% endif %}
 
-        <a href="{% url 'admin_feedback' %}" class="nav-link active">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'admin_feedback' %}" class="nav-link active">
             <span>05 Feedback</span>
             <span class="badge">Active</span>
         </a>
+{% endif %}
+
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="nav-link">
+            <span>06 Purchase Orders</span>
+            <span class="badge">B2B</span>
+        </a>
+{% endif %}
+{% endif %}
 
     </nav>
 
@@ -1932,7 +1952,7 @@ body.is-loading { overflow: hidden; }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -1953,7 +1973,7 @@ body.is-loading { overflow: hidden; }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);

@@ -28,7 +28,8 @@ from django.views.decorators.http import require_http_methods
 import requests
 from django.conf import settings
 from django.contrib import messages
-from django.core.mail import send_mail
+from django.contrib.auth.hashers import check_password
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, F, Prefetch, Q, Sum
@@ -42,6 +43,27 @@ from customer.views import get_logged_in_customer
 from customer.models import *  # noqa: F401,F403  (Customer, Order, OrderItem, Payment, Feedback, ...)
 from .models import *  # noqa: F401,F403  (Admin, Category, Product, Supplier, PurchaseOrder, ...)
 from customer.services.brevo import _send_brevo_email
+from django.core.files.base import ContentFile
+from .security import (
+    FINANCE_UNLOCK_SECONDS,
+    check_and_record_failure,
+    decrypt_bytes,
+    encrypt_bytes,
+    encrypt_field,
+    finance_required as erp_finance_required,
+    log_admin_action,
+    role_required,
+    verify_totp_or_backup,
+)
+from .services_erp import (
+    build_utf8_csv,
+    fetch_shiprocket_order_details,
+    normalize_shiprocket_bucket,
+    push_order_to_shiprocket_adhoc,
+    r2,
+    track_shiprocket_awb,
+    reverse_gst_on_mrp,
+)
 logger = logging.getLogger(__name__)
 
 
@@ -131,16 +153,17 @@ def is_ajax(request):
 
 
 def admin_required(view):
-    """Require a valid admin session. Sets request.admin_user."""
+    """Require an active RBAC admin session (legacy IDs and profile emails supported)."""
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        admin_id = request.session.get("admin")
-        admin = Admin.objects.filter(pk=admin_id).first() if admin_id else None
-        if admin is None:
-            if admin_id:
+        from .security import _resolve_admin
+        profile = _resolve_admin(request)
+        if profile is None:
+            if request.session.get("admin"):
                 request.session.flush()
             return redirect("home")
-        request.admin_user = admin
+        request.admin_profile = profile
+        request.admin_user = profile
         return view(request, *args, **kwargs)
     return wrapped
 
@@ -206,9 +229,16 @@ def login(request):
     guest_bag = request.session.get("bag", {})
     next_page = request.session.get("next_after_login", "customer_home")
 
-    # 1. Admin
-    admin = Admin.objects.filter(email=email).first()
-    if admin and admin.password == password:
+    # 1. RBAC admin profile (hashed password)
+    profile = AdminProfile.objects.filter(email__iexact=email, is_active=True).first()
+    if profile and check_password(password, profile.password_hash):
+        request.session.flush()
+        request.session["admin"] = profile.email
+        return redirect("admin_index")
+
+    # 2. Legacy admin account (compatibility; migrate to AdminProfile hashes).
+    admin = Admin.objects.filter(email__iexact=email).first()
+    if admin and secrets.compare_digest(str(admin.password), str(password)):
         request.session.flush()
         request.session["admin"] = admin.id
         return redirect("admin_index")
@@ -237,16 +267,16 @@ def admin_login(request):
         email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
 
-        admin = Admin.objects.filter(email=email).first()
-
-        if admin and admin.password == password:
-
-            # Prevent session fixation
+        profile = AdminProfile.objects.filter(email__iexact=email, is_active=True).first()
+        if profile and check_password(password, profile.password_hash):
             request.session.cycle_key()
+            request.session["admin"] = profile.email
+            return redirect("admin_index")
 
-            # Store admin session
+        admin = Admin.objects.filter(email__iexact=email).first()
+        if admin and secrets.compare_digest(str(admin.password), str(password)):
+            request.session.cycle_key()
             request.session["admin"] = admin.id
-
             return redirect("admin_index")
 
         return render(
@@ -292,9 +322,14 @@ def customer_login(request):
     )
 
 def admin_logout(request):
+    try:
+        _resolve_admin_profile(request)
+        log_admin_action(request, "LOGOUT", "/logout")
+    except Exception:
+        pass
     for key in ("admin", "customer_id", "finance_access_until"):
         request.session.pop(key, None)
-    return redirect("uncommen/")
+    return redirect("admin_login")
 
 
 @require_POST
@@ -321,7 +356,16 @@ def verify_finance_password(request):
         return JsonResponse({"success": False, "message": "Incorrect password."}, status=403)
 
     request.session["finance_access_until"] = timezone.now().timestamp() + FINANCE_ACCESS_SECONDS
-    return JsonResponse({"success": True, "message": "Password verified successfully."})
+    try:
+        _resolve_admin_profile(request)
+        log_admin_action(request, "UNLOCK", "Finance Desks unlocked via finance password (15:00)")
+    except Exception:
+        pass
+    return JsonResponse({
+        "success": True,
+        "ttl_seconds": FINANCE_ACCESS_SECONDS,
+        "message": "Finance access unlocked for 15 minutes.",
+    })
 
 
 # =============================================================================
@@ -347,10 +391,22 @@ def admin_index(request):
         ),
     }
 
-    # Purchasing data used by the dashboard modals:
-    # suppliers, purchase_orders, goods_receipts, vendor_bills, vendor_payments,
-    # procurement_products, procurement_categories, procurement_po_lines, procurement_bills
-    context.update(purchasing_dashboard_context())
+    # Purchasing and vendor-finance aggregates are restricted to OWNER/FINANCE_ADMIN.
+    # Staff and auditors receive the common operational dashboard only.
+    from .security import _resolve_admin
+    profile = _resolve_admin(request)
+    if profile and profile.role in {"OWNER", "FINANCE_ADMIN"}:
+        context.update(purchasing_dashboard_context())
+    else:
+        context.update({
+            "suppliers": [],
+            "purchase_orders": [],
+            "goods_receipts": [],
+            "vendor_bills": [],
+            "vendor_payments": [],
+        })
+    context["admin_profile"] = profile
+    context["admin_role"] = profile.role if profile else ""
 
     return render(request, "admin_panel/index.html", context)
 
@@ -359,11 +415,12 @@ def admin_index(request):
 # =============================================================================
 
 def _admin_or_401(request):
-    """None when the admin session is valid, otherwise a 401 JSON response."""
-    admin_id = request.session.get("admin")
-    if admin_id:
-        if Admin.objects.filter(pk=admin_id).exists():
-            return None
+    """None when the admin session is valid (AdminProfile email or legacy Admin PK), otherwise 401."""
+    from .security import _resolve_admin
+    profile = _resolve_admin(request)
+    if profile is not None:
+        return None
+    if request.session.get("admin"):
         request.session.flush()
     return JsonResponse({"detail": "Authentication required."}, status=401)
 
@@ -621,6 +678,7 @@ def admin_finance_weekly(request):
     if "OperatingExpense" in globals():
         try:
             opex_qs = OperatingExpense.objects.filter(
+                is_voided=False,
                 expense_date__gte=first_monday,
                 expense_date__lt=this_monday + timedelta(weeks=1),
             )
@@ -652,8 +710,54 @@ def admin_finance_weekly(request):
             # Table not migrated yet — skip gracefully until migrate is run
             pass
 
+    # Sync Desk 13 CouponRedemption discounts into Desk 01 weekly P&L
+    try:
+        red_qs = CouponRedemption.objects.filter(
+            created_at__date__gte=first_monday,
+            created_at__date__lt=this_monday + timedelta(weeks=1),
+        )
+        for red in red_qs:
+            r_date = _local_date(red.created_at)
+            r_mon = (r_date - timedelta(days=r_date.weekday())).isoformat()
+            if r_mon in buckets:
+                buckets[r_mon]["discounts"] += _f(red.discount_amount)
+    except Exception:
+        pass
+
+    # Working Capital & Efficiency Ratios (#13 Inventory Turnover, #16 DIO, #17 DPO)
+    period_days = max(1, (this_monday + timedelta(weeks=1) - first_monday).days)
+    period_cogs = sum((Decimal(str(b["cogs"])) for b in buckets.values()), ZERO)
+    annualized_cogs = (period_cogs * Decimal("365") / Decimal(str(period_days))).quantize(CENT) if period_cogs > 0 else ZERO
+
+    inv_val = ZERO
+    try:
+        for pr in Product.objects.filter(is_archived=False).only("stock", "cost_price"):
+            if pr.stock and pr.cost_price:
+                inv_val += Decimal(str(pr.stock)) * pr.cost_price
+    except Exception:
+        inv_val = ZERO
+
+    ap_val = ZERO
+    try:
+        ap_val = VendorBill.objects.filter(amount_due__gt=0).aggregate(v=Sum("amount_due"))["v"] or ZERO
+    except Exception:
+        ap_val = ZERO
+
+    inv_turnover = round(float(annualized_cogs / inv_val), 2) if (inv_val > 0 and annualized_cogs > 0) else None
+    dio_days = round(365.0 / inv_turnover, 1) if inv_turnover and inv_turnover > 0 else None
+    ap_turnover = round(float(annualized_cogs / ap_val), 2) if (ap_val > 0 and annualized_cogs > 0) else None
+    dpo_days = round(365.0 / ap_turnover, 1) if ap_turnover and ap_turnover > 0 else None
+
     return JsonResponse({
         "weeks": list(buckets.values()),
+        "working_capital_ratios": {
+            "inventory_value": _f(inv_val),
+            "accounts_payable": _f(ap_val),
+            "annualized_cogs": _f(annualized_cogs),
+            "inventory_turnover": inv_turnover,
+            "dio_days": dio_days,
+            "dpo_days": dpo_days,
+        },
         "recorded_fields": {
             "order_total": "Order.total_amount (Gross incl. GST)",
             "item_sales": "sum(OrderItem.price * OrderItem.quantity), split into Net Revenue (ex-GST) + Output GST",
@@ -1164,6 +1268,11 @@ def _clean_product_form(request):
     }
 
 
+def _can_view_costs(request) -> bool:
+    prof = getattr(request, "admin_profile", None) or _resolve_admin_profile(request)
+    return bool(prof and prof.role in ("OWNER", "FINANCE_ADMIN"))
+
+
 @admin_required
 def view_products(request):
     from django.db.models import Q
@@ -1231,6 +1340,7 @@ def view_products(request):
         "admin_panel/products.html",
         {
             "admin": request.admin_user,
+            "is_founder": _can_view_costs(request),
             "page_obj": _paginate(request, products, 5),
             "categories": categories,
             "filter_categories": filter_categories,
@@ -1299,7 +1409,7 @@ def _notify_subscribers(request, product):
     for sub in UpcomingReservation.objects.filter(interest__in=interests).order_by("id"):
         first_by_email.setdefault(sub.email, sub)
 
-    subject = f"INSOLO UNCOMMON | New Release: {product.product_name}"
+    subject = f"INSOLO UNCOMMEN | New Release: {product.product_name}"
     sent = failed = 0
 
     for email, sub in first_by_email.items():
@@ -1313,11 +1423,11 @@ Price: ₹{product.price}
 
 Your interest: {sub.interest or 'Upcoming release'}
 
-Visit INSOLO UNCOMMON to explore our latest collection.
+Visit INSOLO UNCOMMEN to explore our latest collection.
 
 Thank you for your interest.
 
-INSOLO UNCOMMON — The House
+INSOLO UNCOMMEN — The House
         """.strip()
         try:
             send_mail(
@@ -1354,6 +1464,11 @@ def add_product(request):
     if not images["image"]:
         messages.error(request, "The main product image is required.")
         return redirect("view_products")
+
+    if not _can_view_costs(request):
+        data["cost_price"] = None
+        data["packaging_cost"] = ZERO
+        data["est_shiprocket_cost"] = ZERO
 
     product = Product.objects.create(**data, **images)
     messages.success(request, f'"{product.product_name}" added successfully.')
@@ -1398,6 +1513,10 @@ def edit_product(request, id):
         return redirect(
             f"{reverse('view_products')}?channel={'B2B' if is_b2b else 'B2C'}"
         )
+
+    if not _can_view_costs(request):
+        for restricted in ("cost_price", "packaging_cost", "est_shiprocket_cost"):
+            data.pop(restricted, None)
 
     for field, value in data.items():
         setattr(product, field, value)
@@ -1589,6 +1708,7 @@ def view_orders(request):
 import logging
 
 from django.contrib import messages
+from django.contrib.auth.hashers import check_password
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
@@ -2013,6 +2133,15 @@ def update_order_status(request, id):
 
             order.save(update_fields=update_fields)
 
+            # Cross-desk sync: Desk 10 (EditionSerial) on CONFIRMED & Desk 11 (ReturnRequest) on CANCELLED
+            try:
+                if new_status == "CONFIRMED":
+                    _sync_edition_serials_for_order(order)
+                elif new_status == "CANCELLED":
+                    _sync_return_and_release_editions(order, reason="Cancelled via Admin Orders")
+            except Exception:
+                logger.warning("Cross-desk Edition/Return sync skipped for order %s", order.order_number)
+
     except Order.DoesNotExist:
         messages.error(
             request,
@@ -2314,9 +2443,16 @@ def purchasing_dashboard_context():
     """
     open_po_lines = (
         PurchaseOrderLine.objects
-        .select_related("product", "purchase_order")
         .filter(purchase_order__status__in=["draft", "submitted", "approved", "sent", "partial"])
         .order_by("purchase_order_id", "id")
+        .values(
+            "id",
+            "purchase_order_id",
+            "product__product_name",
+            "quantity",
+            "received_quantity",
+        )
+        .iterator(chunk_size=500)
     )
 
     return {
@@ -2334,32 +2470,49 @@ def purchasing_dashboard_context():
         ),
         "vendor_payments": VendorPayment.objects.select_related("supplier").order_by("-created_at")[:50],
         "procurement_products": [
-            {"id": p.pk, "name": p.product_name} for p in Product.objects.order_by("product_name")
+            {"id": product_id, "name": name}
+            for product_id, name in (
+                Product.objects.order_by("product_name")
+                .values_list("pk", "product_name")
+            )
         ],
         "procurement_categories": [
-            {"id": c.pk, "name": c.category_name, "section": c.section}
-            for c in Category.objects.order_by("category_name")
+            {"id": category_id, "name": name, "section": section}
+            for category_id, name, section in (
+                Category.objects.order_by("category_name")
+                .values_list("pk", "category_name", "section")
+            )
         ],
         "procurement_po_lines": [
             {
-                "id": line.pk,
-                "po_id": line.purchase_order_id,
-                "product": line.product.product_name,
-                "ordered": str(line.quantity),
-                "received": str(line.received_quantity),
-                "remaining": str(line.quantity - line.received_quantity),
+                "id": line["id"],
+                "po_id": line["purchase_order_id"],
+                "product": line["product__product_name"],
+                "ordered": str(line["quantity"]),
+                "received": str(line["received_quantity"]),
+                "remaining": str(line["quantity"] - line["received_quantity"]),
             }
             for line in open_po_lines
         ],
         "procurement_bills": [
             {
-                "id": b.pk,
-                "supplier_id": b.supplier_id,
-                "number": b.bill_number,
-                "invoice": b.supplier_invoice_number,
-                "due": str(b.amount_due),
+                "id": bill["id"],
+                "supplier_id": bill["supplier_id"],
+                "number": bill["bill_number"],
+                "invoice": bill["supplier_invoice_number"],
+                "due": str(bill["amount_due"]),
             }
-            for b in VendorBill.objects.exclude(status="cancelled").order_by("-id")[:200]
+            for bill in (
+                VendorBill.objects.exclude(status="cancelled")
+                .order_by("-id")
+                .values(
+                    "id",
+                    "supplier_id",
+                    "bill_number",
+                    "supplier_invoice_number",
+                    "amount_due",
+                )[:200]
+            )
         ],
     }
 
@@ -2442,10 +2595,16 @@ def supplier_create(request):
             if Supplier.objects.filter(supplier_code=code).exists():
                 raise ValueError("Supplier code already exists.")
 
+            sup_data = _supplier_data(request.POST)
+            if sup_data.get("bank_account_number"):
+                try:
+                    sup_data["bank_account_number"] = encrypt_field(sup_data["bank_account_number"])[:50]
+                except Exception:
+                    pass
             Supplier.objects.create(
                 supplier_code=code,
                 company_name=company,
-                **_supplier_data(request.POST),
+                **sup_data,
             )
         messages.success(request, "Supplier saved successfully.")
 
@@ -3418,7 +3577,7 @@ def admin_desk_sales(request):
     opex_cogs = ZERO
     if "OperatingExpense" in globals():
         try:
-            for exp in OperatingExpense.objects.all():
+            for exp in OperatingExpense.objects.filter(is_voided=False):
                 mkey = exp.expense_date.strftime("%Y-%m")
                 if exp.category == "ads":
                     ad_spend += exp.amount or ZERO
@@ -3437,6 +3596,15 @@ def admin_desk_sales(request):
     total_cogs = item_cost + opex_cogs
     total_shipping = (ship_from_sr / Decimal("1.18")) + opex_shipping
     rzp_base = rzp_fees_est / Decimal("1.18")
+    coupon_discount_total = ZERO
+    try:
+        for red in CouponRedemption.objects.all():
+            coupon_discount_total += red.discount_amount or ZERO
+            mkey = timezone.localtime(red.created_at).strftime("%Y-%m")
+            monthly[mkey]["discounts"] = monthly[mkey].get("discounts", ZERO) + (red.discount_amount or ZERO)
+    except Exception:
+        pass
+    net_revenue = max(ZERO, net_revenue - coupon_discount_total)
     gross_profit = net_revenue - total_cogs
     contribution = gross_profit - total_shipping - opex_packaging - rzp_base
     net_profit = contribution - ad_spend - opex_fixed
@@ -3558,13 +3726,12 @@ from email.utils import parsedate_to_datetime, parseaddr
 
 @require_GET
 def admin_desk_shiprocket(request):
-    """Desk 06: Live Shiprocket Fulfillment, AWB, Freight & Dispatch Control."""
+    """Desk 06: Live Shiprocket Fulfillment Desk synced directly with Shiprocket API."""
     denied = _admin_or_401(request)
     if denied:
         return denied
 
     status_filter = (request.GET.get("filter") or "all").lower()
-
     orders_qs = (
         Order.objects
         .select_related("customer", "shipment")
@@ -3572,15 +3739,10 @@ def admin_desk_shiprocket(request):
         .order_by("-created_at")[:150]
     )
 
-    rows = []
-    pending_dispatch = 0
-    in_transit = 0
-    delivered = 0
-    failed_or_rto = 0
+    counts = {"all": 0, "verify_cod": 0, "in_shiprocket": 0, "transit": 0, "delivered": 0, "rto": 0}
     total_freight = ZERO
     freight_count = 0
-
-    in_transit_statuses = {"PICKUP_PENDING", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY"}
+    rows = []
 
     for order in orders_qs:
         try:
@@ -3594,76 +3756,101 @@ def admin_desk_shiprocket(request):
         sr_order_id = (sh.shiprocket_order_id if sh else "") or ""
         tracking_url = (sh.tracking_url if sh else "") or ""
         error_msg = (sh.error_message if sh else "") or ""
-        label = (sh.current_status_label if sh and sh.current_status_label else sh_status.replace("_", " ").title())
-        edd = (sh.estimated_delivery_date if sh else "") or ""
+
+        # Compute packed weight & chargeable 0.5kg slab from order items
+        dead_w = Decimal("0.000")
+        vol_w = Decimal("0.000")
+        for it in order.items.all():
+            pr = it.product
+            qty = int(it.quantity or 1)
+            w = Decimal(str(getattr(pr, "weight", "0.500") or "0.500"))
+            l = Decimal(str(getattr(pr, "length", "20.00") or "20.00"))
+            b = Decimal(str(getattr(pr, "breadth", "15.00") or "15.00"))
+            h = Decimal(str(getattr(pr, "height", "10.00") or "10.00"))
+            dead_w += w * qty
+            vol_w += ((l * b * h) / Decimal("5000")) * qty
+        chg_w = max(dead_w, vol_w, Decimal("0.500"))
+        import math
+        slab_kg = math.ceil(float(chg_w) * 2.0) / 2.0
+        packed_specs = f"{float(dead_w):.3f}kg · {slab_kg:.1f}kg slab"
+
+        pay_method = (order.payment_method or "PREPAID").upper()
+        ord_status = (order.status or "PENDING").upper()
+
+        # Normalize bucket matching Desk 06 workflow
+        if ord_status == "CANCELLED":
+            bucket = "rto"
+            status_badge = "CANCELLED (FAKE COD)" if pay_method == "COD" else "CANCELLED"
+            badge_tone = "danger"
+        elif pay_method == "COD" and ord_status == "PENDING":
+            bucket = "verify_cod"
+            status_badge = "BLOCKED (VERIFY COD)"
+            badge_tone = "warn"
+        elif sh_status in {"RTO", "FAILED"} or bool(error_msg):
+            bucket = "rto"
+            status_badge = "FAILED / RTO"
+            badge_tone = "danger"
+        elif sh_status == "DELIVERED" or ord_status == "DELIVERED":
+            bucket = "delivered"
+            status_badge = "DELIVERED"
+            badge_tone = "forest"
+        elif awb:
+            bucket = "transit"
+            status_badge = (sh.current_status_label or sh_status.replace("_", " ")).upper()
+            badge_tone = "forest"
+        else:
+            bucket = "in_shiprocket"
+            status_badge = "IN SHIPROCKET (CHOOSE COURIER)"
+            badge_tone = "forest"
 
         freight = _extract_shiprocket_freight(order)
         if freight > 0:
             total_freight += freight
             freight_count += 1
 
-        is_pending_dispatch = (
-            (order.status or "").upper() == "CONFIRMED"
-            and (sh is None or sh_status in {"NOT_CREATED", "CREATED", "FAILED"} or not awb)
-        )
-        is_in_transit = sh_status in in_transit_statuses
-        is_delivered = sh_status == "DELIVERED"
-        is_problem = sh_status in {"FAILED", "RTO"} or bool(error_msg)
+        counts["all"] += 1
+        counts[bucket] += 1
 
-        if is_pending_dispatch:
-            pending_dispatch += 1
-        if is_in_transit:
-            in_transit += 1
-        if is_delivered:
-            delivered += 1
-        if is_problem:
-            failed_or_rto += 1
+        if status_filter != "all" and status_filter != bucket:
+            if not (status_filter == "pending" and bucket in ("verify_cod", "in_shiprocket")) and not (status_filter == "failed" and bucket == "rto"):
+                continue
 
-        if status_filter == "pending" and not is_pending_dispatch:
-            continue
-        if status_filter == "transit" and not is_in_transit:
-            continue
-        if status_filter == "delivered" and not is_delivered:
-            continue
-        if status_filter == "failed" and not is_problem:
-            continue
-
-        state = _state_from_shipping_address(order.shipping_address)
         rows.append({
             "order_id": order.id,
             "order_number": order.order_number,
-            "order_status": order.status,
-            "payment_method": order.payment_method,
-            "payment_status": order.payment_status,
+            "order_status": ord_status,
+            "payment_method": pay_method,
             "customer": getattr(order.customer, "name", "") if order.customer else "",
-            "state": state,
+            "state": _state_from_shipping_address(order.shipping_address),
             "amount": _f(order.total_amount or ZERO),
             "shiprocket_order_id": sr_order_id,
             "awb": awb,
-            "courier": courier or "Unassigned",
-            "shipment_status": sh_status,
-            "label": label,
-            "edd": edd or "—",
+            "courier": courier or "Not chosen yet",
+            "packed_specs": packed_specs,
+            "bucket": bucket,
+            "status_badge": status_badge,
+            "badge_tone": badge_tone,
             "freight": _f(freight),
             "tracking_url": tracking_url,
             "error_message": error_msg,
-            "can_retry": (order.status or "").upper() == "CONFIRMED" and (not sr_order_id or sh_status in {"NOT_CREATED", "FAILED"}),
             "created_at": timezone.localtime(order.created_at).strftime("%d %b %Y"),
         })
 
     avg_freight = _f(total_freight / freight_count) if freight_count else 0.0
     return JsonResponse({
+        "counts": counts,
         "metrics": {
-            "total_orders": len(orders_qs),
-            "pending_dispatch": pending_dispatch,
-            "in_transit": in_transit,
-            "delivered": delivered,
-            "failed_or_rto": failed_or_rto,
+            "total_orders": counts["all"],
+            "verify_cod": counts["verify_cod"],
+            "in_shiprocket": counts["in_shiprocket"],
+            "in_transit": counts["transit"],
+            "delivered": counts["delivered"],
+            "failed_or_rto": counts["rto"],
             "total_freight": _f(total_freight),
             "avg_freight": avg_freight,
         },
         "shipments": rows,
-        "message": "Live Shiprocket fulfillment desk. Use 'Retry' on confirmed orders missing a Shiprocket ID or marked Failed.",
+        "message": "Live Shiprocket Desk · Prepaid orders push to New Orders; COD stays blocked until verified. Pick courier in Shiprocket, then click Sync Chosen Courier / Sync Live AWB.",
     })
 
 
@@ -4079,7 +4266,7 @@ def admin_desk_expenses(request):
 
     cat_filter = (request.GET.get("category") or "all").lower()
     try:
-        all_qs = OperatingExpense.objects.all().order_by("-expense_date", "-id")
+        all_qs = OperatingExpense.objects.filter(is_voided=False).order_by("-expense_date", "-id")
         total_amt = all_qs.aggregate(v=Sum("amount"))["v"] or ZERO
         total_gst = all_qs.aggregate(v=Sum("gst_amount"))["v"] or ZERO
         ads_amt = all_qs.filter(category="ads").aggregate(v=Sum("amount"))["v"] or ZERO
@@ -4178,15 +4365,921 @@ def admin_expense_create(request):
 
 
 @require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+@erp_finance_required
 def admin_expense_delete(request):
-    """Delete an OperatingExpense row from PostgreSQL."""
-    denied = _admin_or_401(request)
-    if denied:
-        return denied
+    """Void an OperatingExpense row (append-only ledger; never hard-deleted)."""
     try:
         body = json.loads(request.body.decode("utf-8") or "{}")
         exp = get_object_or_404(OperatingExpense, pk=body.get("id"))
-        exp.delete()
-        return JsonResponse({"success": True, "message": "Expense deleted from database."})
+        reason = (body.get("reason") or "Voided via expense action").strip()
+        exp.is_voided = True
+        exp.voided_by = request.admin_profile.email
+        exp.voided_at = timezone.now()
+        exp.void_reason = reason[:255]
+        exp.save(update_fields=["is_voided", "voided_by", "voided_at", "void_reason"])
+        log_admin_action(request, "VOID", f"OperatingExpense #{exp.id} ({reason})")
+        return JsonResponse({"success": True, "message": f"Expense #{exp.id} voided in ledger."})
     except Exception as exc:
         return JsonResponse({"success": False, "message": str(exc)}, status=400)
+
+# =============================================================================
+# 14. ERP SECURITY, RBAC, TOTP 2FA, B2B VAULT & DPDP VIEWS (Merged into views.py)
+# =============================================================================
+
+
+
+def _resolve_admin_profile(request):
+    """Resolve (or auto-provision) AdminProfile from session (supports both email string and legacy Admin id)."""
+    from django.contrib.auth.hashers import make_password
+    ident = request.session.get("admin")
+    if not ident:
+        return None
+    if isinstance(ident, int) or (isinstance(ident, str) and ident.isdigit()):
+        leg = Admin.objects.filter(pk=int(ident)).first()
+        if leg:
+            prof, _ = AdminProfile.objects.get_or_create(
+                email=leg.email,
+                defaults={
+                    "full_name": leg.email.split("@")[0].replace(".", " ").title(),
+                    "password_hash": make_password(leg.password),
+                    "role": "OPS_STAFF",
+                    "is_active": True,
+                },
+            )
+            if prof.is_active:
+                request.admin_profile = prof
+                return prof
+            return None
+    prof = AdminProfile.objects.filter(email=str(ident), is_active=True).first()
+    request.admin_profile = prof
+    return prof
+
+
+@require_POST
+def verify_finance_totp(request):
+    admin = _resolve_admin_profile(request)
+    if not admin:
+        return JsonResponse({"success": False, "message": "Admin session required."}, status=401)
+    if admin.role not in ("OWNER", "FINANCE_ADMIN"):
+        log_admin_action(request, "403_FORBIDDEN", "verify_finance_totp", status_code=403)
+        return JsonResponse({"success": False, "message": "Role not permitted."}, status=403)
+    if admin.finance_locked_until and timezone.now() < admin.finance_locked_until:
+        return JsonResponse({"success": False, "message": "Finance unlock temporarily locked for 15 minutes."}, status=429)
+
+    body = {}
+    if "application/json" in (request.content_type or ""):
+        try:
+            body = json.loads(request.body.decode("utf-8") or "{}")
+        except Exception:
+            body = {}
+    code = str(request.POST.get("code") or body.get("code") or request.POST.get("password") or body.get("password") or "").strip()
+
+    verified = False
+    mode = "TOTP"
+    if admin.totp_enabled and admin.totp_secret:
+        verified = verify_totp_or_backup(admin, code)
+    if not verified:
+        correct_pw = str(getattr(settings, "FINANCE_ACCESS_PASSWORD", "") or "")
+        if correct_pw and code and secrets.compare_digest(code.encode("utf-8"), correct_pw.encode("utf-8")):
+            verified = True
+            mode = "FINANCE_PASSWORD"
+
+    if verified:
+        admin.finance_failed_attempts = 0
+        admin.finance_locked_until = None
+        admin.save(update_fields=["finance_failed_attempts", "finance_locked_until"])
+        request.session["finance_access_until"] = timezone.now().timestamp() + FINANCE_UNLOCK_SECONDS
+        log_admin_action(request, "UNLOCK", f"Finance Desks unlocked via {mode} (15:00)")
+        return JsonResponse({"success": True, "ttl_seconds": FINANCE_UNLOCK_SECONDS, "mode": mode})
+
+    locked, msg = check_and_record_failure(admin, is_finance=True)
+    log_admin_action(request, "TOTP_FAIL", msg, status_code=403)
+    return JsonResponse({"success": False, "locked": locked, "message": msg}, status=403)
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def lock_finance_now(request):
+    request.session["finance_access_until"] = 0
+    log_admin_action(request, "LOCK", "Finance Desks manually locked")
+    return JsonResponse({"success": True, "unlocked": False, "remaining_seconds": 0})
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN", "OPS_STAFF", "VIEW_ONLY")
+def finance_lock_status(request):
+    until_ts = float(request.session.get("finance_access_until", 0))
+    remaining = max(0, int(until_ts - timezone.now().timestamp()))
+    return JsonResponse({
+        "success": True,
+        "role": request.admin_profile.role,
+        "unlocked": remaining > 0,
+        "remaining_seconds": remaining,
+    })
+
+
+@require_POST
+@role_required("OWNER")
+def update_staff_role(request, staff_id):
+    data = json.loads(request.body.decode("utf-8"))
+    staff = get_object_or_404(AdminProfile, pk=staff_id)
+    if staff.email == request.admin_profile.email:
+        return JsonResponse({"success": False, "message": "OWNER cannot demote their own active account."}, status=400)
+    new_role = data.get("role", staff.role)
+    valid_roles = {r[0] for r in AdminProfile.ROLE_CHOICES}
+    if new_role not in valid_roles:
+        return JsonResponse({"success": False, "message": "Invalid role."}, status=400)
+    staff.role = new_role
+    if "is_active" in data:
+        staff.is_active = bool(data["is_active"])
+    staff.save(update_fields=["role", "is_active"])
+    log_admin_action(request, "ROLE_CHANGE", f"{staff.email} -> role={staff.role}, active={staff.is_active}")
+    return JsonResponse({"success": True, "email": staff.email, "role": staff.role, "is_active": staff.is_active})
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+@erp_finance_required
+def expense_void(request):
+    data = json.loads(request.body.decode("utf-8"))
+    exp = get_object_or_404(OperatingExpense, pk=data.get("id"))
+    reason = (data.get("reason") or "Correction / Duplicate").strip()
+    exp.is_voided = True
+    exp.voided_by = request.admin_profile.email
+    exp.voided_at = timezone.now()
+    exp.void_reason = reason[:255]
+    exp.save(update_fields=["is_voided", "voided_by", "voided_at", "void_reason"])
+    log_admin_action(request, "VOID", f"OperatingExpense #{exp.id} ({reason})")
+    return JsonResponse({"success": True, "message": f"Expense #{exp.id} voided."})
+
+
+@require_POST
+@role_required("OWNER", "OPS_STAFF")
+def approve_cod_and_push_shiprocket(request, order_id=None):
+    if order_id is None:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        order_id = body.get("order_id")
+    order = get_object_or_404(Order, pk=order_id)
+    if (order.payment_method or "").upper() != "COD":
+        return JsonResponse({"success": False, "message": "Order is not COD."}, status=400)
+
+    try:
+        sr_res = push_order_to_shiprocket_adhoc(order)
+    except Exception as exc:
+        logger.exception("Shiprocket adhoc push failed for %s", order.order_number)
+        return JsonResponse({"success": False, "message": f"Shiprocket push failed: {exc}"}, status=502)
+
+    with transaction.atomic():
+        ShiprocketShipment.objects.update_or_create(
+            order=order,
+            defaults={
+                "shiprocket_order_id": str(sr_res.get("order_id") or ""),
+                "shipment_id": str(sr_res.get("shipment_id") or ""),
+                "status": "CREATED",
+                "current_status_label": "IN SHIPROCKET (CHOOSE COURIER)",
+                "response_data": sr_res,
+                "error_message": "",
+            },
+        )
+        order.status = "CONFIRMED"
+        order.save(update_fields=["status"])
+        _sync_edition_serials_for_order(order)
+        log_admin_action(request, "SHIPROCKET_PUSH", f"Verified COD {order.order_number} -> Shiprocket New Orders")
+    return JsonResponse({"success": True, "shiprocket": sr_res, "message": f"COD {order.order_number} verified & pushed to Shiprocket New Orders."})
+
+
+@require_POST
+@role_required("OWNER", "OPS_STAFF")
+def cancel_fake_cod(request, order_id=None):
+    if order_id is None:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        order_id = body.get("order_id")
+    order = get_object_or_404(Order, pk=order_id)
+    with transaction.atomic():
+        if (order.status or "").upper() == "CONFIRMED":
+            for it in order.items.all():
+                if it.product_id and it.quantity:
+                    Product.objects.filter(pk=it.product_id).update(stock=F("stock") + it.quantity)
+        order.status = "CANCELLED"
+        order.save(update_fields=["status"])
+        _sync_return_and_release_editions(order, reason="Fake / Unverified COD cancelled")
+    log_admin_action(request, "COD_CANCEL", f"Cancelled fake COD {order.order_number}")
+    return JsonResponse({"success": True, "message": f"Cancelled COD {order.order_number}."})
+
+
+@require_POST
+@role_required("OWNER", "OPS_STAFF")
+def sync_shiprocket_awb(request):
+    """Sync chosen courier & AWB from Shiprocket order, or pull live tracking status for an existing AWB."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    order = get_object_or_404(Order.objects.select_related("shipment"), pk=body.get("order_id"))
+    sh = getattr(order, "shipment", None)
+    if not sh:
+        return JsonResponse({"success": False, "message": "No Shiprocket shipment exists for this order yet."}, status=400)
+
+    try:
+        if not sh.awb_code:
+            if not sh.shiprocket_order_id:
+                return JsonResponse({"success": False, "message": "Order has no Shiprocket Order ID yet."}, status=400)
+            info = fetch_shiprocket_order_details(sh.shiprocket_order_id)
+            awb = info.get("awb_code") or ""
+            courier = info.get("courier_name") or ""
+            if not awb:
+                return JsonResponse({"success": False, "message": "No courier/AWB assigned in Shiprocket yet. Open Shiprocket and pick a courier first."}, status=400)
+            sh.awb_code = awb
+            if courier:
+                sh.courier_name = courier
+            if info.get("shipment_id"):
+                sh.shipment_id = info["shipment_id"]
+            sh.status = "PICKUP_PENDING"
+            sh.current_status_label = "IN TRANSIT"
+            sh.response_data = info.get("raw") or sh.response_data
+            sh.save()
+            if order.status == "CONFIRMED":
+                order.status = "SHIPPED"
+                order.save(update_fields=["status"])
+            log_admin_action(request, "SHIPROCKET_SYNC_COURIER", f"{order.order_number} -> {courier} ({awb})")
+            return JsonResponse({"success": True, "awb": awb, "courier": courier, "message": f"Synced {courier} · AWB {awb}."})
+
+        track = track_shiprocket_awb(sh.awb_code)
+        cur = (track.get("current_status") or "").strip()
+        cur_up = cur.upper()
+        if "DELIVERED" in cur_up and "UNDELIVERED" not in cur_up:
+            sh.status = "DELIVERED"
+            order.status = "DELIVERED"
+            order.save(update_fields=["status"])
+        elif "RTO" in cur_up:
+            sh.status = "RTO"
+        elif "OUT FOR DELIVERY" in cur_up:
+            sh.status = "OUT_FOR_DELIVERY"
+        elif cur_up:
+            sh.status = "IN_TRANSIT"
+            if order.status == "CONFIRMED":
+                order.status = "SHIPPED"
+                order.save(update_fields=["status"])
+
+        sh.current_status_label = cur or sh.current_status_label
+        if track.get("courier_name"):
+            sh.courier_name = track["courier_name"]
+        if track.get("edd"):
+            sh.estimated_delivery_date = str(track["edd"])
+        if track.get("tracking_url"):
+            sh.tracking_url = track["tracking_url"]
+        if track.get("activities"):
+            sh.tracking_history = track["activities"]
+        sh.response_data = track.get("raw") or sh.response_data
+        sh.save()
+        log_admin_action(request, "SHIPROCKET_SYNC_AWB", f"{order.order_number} ({sh.awb_code}) -> {sh.status}")
+        return JsonResponse({"success": True, "status": sh.status, "label": sh.current_status_label, "message": f"Synced AWB {sh.awb_code}: {sh.current_status_label or sh.status}."})
+    except Exception as exc:
+        logger.exception("Shiprocket live sync failed for %s", order.order_number)
+        return JsonResponse({"success": False, "message": f"Shiprocket sync error: {exc}"}, status=502)
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+@erp_finance_required
+def upload_encrypted_b2b_pdf(request):
+    pdf = request.FILES.get("attachment")
+    if not pdf:
+        return JsonResponse({"success": False, "message": "PDF file required."}, status=400)
+    raw_bytes = pdf.read()
+    enc_bytes, sha256_hex = encrypt_bytes(raw_bytes)
+    enc_name = pdf.name if pdf.name.endswith(".enc") else f"{pdf.name}.enc"
+    folder = (request.POST.get("folder") or "Leather_Suppliers").strip()
+
+    record = EncryptedB2BInvoiceFile.objects.create(
+        provider=request.POST.get("provider") or "Google Drive (Encrypted)",
+        folder_name=folder,
+        original_filename=pdf.name,
+        encrypted_filename=enc_name,
+        supplier_name=request.POST.get("supplier_name") or "Supplier",
+        bill_number=request.POST.get("bill_number") or "",
+        invoice_number=request.POST.get("invoice_number") or "",
+        amount=r2(request.POST.get("amount", 0)),
+        gst_total=r2(request.POST.get("gst_total", 0)),
+        sha256_checksum=sha256_hex,
+        uploaded_by=request.admin_profile.email,
+    )
+    record.encrypted_file.save(enc_name, ContentFile(enc_bytes), save=True)
+    sup_id = request.POST.get("supplier_id")
+    inv_no = (request.POST.get("invoice_number") or "").strip()
+    if sup_id and inv_no:
+        sup = Supplier.objects.filter(pk=sup_id).first()
+        if sup and not VendorBill.objects.filter(supplier=sup, supplier_invoice_number=inv_no).exists():
+            tot = r2(request.POST.get("amount", 0))
+            gst_t = r2(request.POST.get("gst_total", 0))
+            vb = VendorBill.objects.create(
+                bill_number=_temp_number("TEMPBILL"),
+                supplier=sup,
+                supplier_invoice_number=inv_no,
+                invoice_date=timezone.localdate(),
+                accounting_date=timezone.localdate(),
+                status=VendorBill.Status.POSTED,
+                subtotal=max(ZERO, tot - gst_t),
+                taxable_amount=max(ZERO, tot - gst_t),
+                igst_amount=gst_t,
+                grand_total=tot,
+                amount_due=tot,
+                created_by=request.admin_profile.email,
+            )
+            _finish_number(vb, "UNBILL", "bill_number")
+            record.bill_number = vb.bill_number
+            record.supplier_name = sup.company_name
+            record.save(update_fields=["bill_number", "supplier_name"])
+    log_admin_action(request, "UPLOAD_ENCRYPTED_PDF", f"{enc_name} -> /{folder}/ (SHA256:{sha256_hex[:12]})")
+    return JsonResponse({"success": True, "id": record.id, "encrypted_filename": enc_name, "sha256": sha256_hex, "bill_number": record.bill_number})
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN")
+@erp_finance_required
+def decrypt_b2b_pdf(request, file_id):
+    rec = get_object_or_404(EncryptedB2BInvoiceFile, pk=file_id)
+    with rec.encrypted_file.open("rb") as f:
+        plain_pdf = decrypt_bytes(f.read())
+    log_admin_action(request, "DECRYPT_VIEW", f"Decrypted {rec.encrypted_filename}")
+    resp = HttpResponse(plain_pdf, content_type="application/pdf")
+    resp["Content-Disposition"] = f'inline; filename="{rec.original_filename}"'
+    return resp
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def dpdp_erase_customer(request, customer_id):
+    data = json.loads(request.body.decode("utf-8"))
+    channel = data.get("consent_channel")
+    ref = (data.get("consent_reference") or "").strip()
+    valid_channels = {c[0] for c in CustomerErasureRecord.CONSENT_CHANNELS}
+    if channel not in valid_channels or not ref:
+        return JsonResponse({"success": False, "message": "Valid consent channel and reference required."}, status=400)
+
+    customer = get_object_or_404(Customer, pk=customer_id)
+    with transaction.atomic():
+        customer.name = f"Erased Customer #{customer.id}"
+        customer.email = f"erased_{customer.id}@dpdp.redacted"
+        customer.username = f"erased_{customer.id}"
+        customer.phone = "—"
+        customer.save(update_fields=["name", "email", "username", "phone"])
+
+        rec = CustomerErasureRecord.objects.create(
+            customer_id=customer.id,
+            consent_channel=channel,
+            consent_reference=ref,
+            erased_by=f"{request.admin_profile.email} ({request.admin_profile.role})",
+        )
+        log_admin_action(request, "DPDP_ERASE_CUSTOMER", f"Customer #{customer.id} ({channel} · {ref})")
+    return JsonResponse({"success": True, "erasure_id": rec.id, "message": f"Customer #{customer.id} PII erased."})
+
+
+@require_GET
+@role_required("OWNER")
+def audit_log_list(request):
+    logs = list(AdminAuditLog.objects.values("timestamp", "actor_email", "actor_role", "action", "target", "ip_address", "status_code")[:200])
+    return JsonResponse({"success": True, "logs": logs})
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN", "OPS_STAFF", "VIEW_ONLY")
+def admin_desk_editions(request):
+    serials = list(EditionSerial.objects.values(
+        "id", "serial_code", "product_name", "order_number", "owner_name", "certificate_status", "status"
+    )[:100])
+    return JsonResponse({"success": True, "serials": serials})
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN", "OPS_STAFF", "VIEW_ONLY")
+def admin_desk_returns(request):
+    """Desk 11: Returns, QC & Razorpay Refund Desk with live payment/refund linkage."""
+    ret_qs = ReturnRequest.objects.all().order_by("-created_at")[:100]
+    order_nums = [r.order_number for r in ret_qs if r.order_number]
+    pay_map = {}
+    for p in Payment.objects.select_related("order").filter(order__order_number__in=order_nums).order_by("-id"):
+        pay_map.setdefault(p.order.order_number, p)
+
+    rows = []
+    for r in ret_qs:
+        p = pay_map.get(r.order_number)
+        rows.append({
+            "id": r.id,
+            "order_number": r.order_number,
+            "customer_name": r.customer_name,
+            "item_name": r.item_name,
+            "refund_amount": _f(r.refund_amount),
+            "gst_rate": float(r.gst_rate or 18),
+            "reason": r.reason,
+            "qc_status": r.qc_status,
+            "refund_status": p.refund_status if (p and p.refund_status != "NONE") else r.refund_status,
+            "credit_note_number": r.credit_note_number or "—",
+            "razorpay_payment_id": p.razorpay_payment_id if p else "",
+            "razorpay_refund_id": p.razorpay_refund_id if p else "",
+            "payment_status": p.status if p else "—",
+            "can_refund": bool(p and p.status == "PAID" and p.refund_status in ("NONE", "FAILED")),
+            "created_at": timezone.localtime(r.created_at).strftime("%d %b %Y, %H:%M"),
+        })
+
+    rzp_payments = []
+    for p in Payment.objects.select_related("order", "order__customer").exclude(refund_status="NONE").order_by("-updated_at")[:50]:
+        rzp_payments.append({
+            "order_number": p.order.order_number,
+            "customer": getattr(p.order.customer, "name", "") if p.order.customer else "",
+            "amount": _f(p.amount),
+            "razorpay_payment_id": p.razorpay_payment_id or "—",
+            "razorpay_refund_id": p.razorpay_refund_id or "—",
+            "refund_status": p.refund_status,
+            "updated_at": timezone.localtime(p.updated_at).strftime("%d %b %Y, %H:%M"),
+        })
+
+    return JsonResponse({
+        "success": True,
+        "can_refund": request.admin_profile.role in ("OWNER", "FINANCE_ADMIN"),
+        "returns": rows,
+        "razorpay_refunds": rzp_payments,
+    })
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def admin_returns_sync_razorpay(request):
+    """Pull live refund statuses from Razorpay API and sync Payment & ReturnRequest records."""
+    try:
+        client = get_razorpay_client()
+        rzp_resp = client.refund.all({"count": 50})
+        items = rzp_resp.get("items") or []
+        synced = 0
+        for rf in items:
+            pid = rf.get("payment_id") or ""
+            rf_id = rf.get("id") or ""
+            rf_status = (rf.get("status") or "").upper()
+            mapped = "PROCESSED" if rf_status == "PROCESSED" else ("FAILED" if rf_status == "FAILED" else "PENDING")
+            pay = Payment.objects.select_related("order", "order__customer").filter(razorpay_payment_id=pid).first()
+            if pay:
+                pay.razorpay_refund_id = rf_id
+                pay.refund_status = mapped
+                pay.save(update_fields=["razorpay_refund_id", "refund_status", "updated_at"])
+                ReturnRequest.objects.update_or_create(
+                    order_number=pay.order.order_number,
+                    defaults={
+                        "customer_name": getattr(pay.order.customer, "name", "") or "Customer",
+                        "item_name": f"Order {pay.order.order_number}",
+                        "refund_amount": money(Decimal(str(rf.get("amount") or 0)) / Decimal("100")),
+                        "reason": (rf.get("notes") or {}).get("reason", "Razorpay Refund"),
+                        "qc_status": "Synced from Razorpay",
+                        "refund_status": mapped,
+                        "credit_note_number": f"CN-{pay.order.id}",
+                    },
+                )
+                synced += 1
+        log_admin_action(request, "RAZORPAY_REFUND_SYNC", f"Synced {synced} refunds from Razorpay API")
+        return JsonResponse({"success": True, "synced": synced, "total_fetched": len(items), "message": f"Synced {synced} Razorpay refund(s) into Desk 11."})
+    except Exception as exc:
+        logger.exception("Razorpay refund sync failed")
+        return JsonResponse({"success": False, "message": f"Razorpay sync error: {exc}"}, status=502)
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def admin_return_issue_refund(request):
+    """Trigger live Razorpay refund for a ReturnRequest directly from Desk 11."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    ret = get_object_or_404(ReturnRequest, pk=body.get("id"))
+    order = Order.objects.filter(order_number=ret.order_number).first()
+    if not order:
+        return JsonResponse({"success": False, "message": "Matching order not found."}, status=404)
+    ok, msg = refund_paid_prepaid_order(order)
+    if ok:
+        ret.refund_status = "PROCESSED"
+        ret.qc_status = "Approved & Refunded"
+        if not ret.credit_note_number:
+            ret.credit_note_number = f"CN-{order.id}"
+        ret.save(update_fields=["refund_status", "qc_status", "credit_note_number"])
+        log_admin_action(request, "RAZORPAY_REFUND_ISSUED", f"{order.order_number} · ₹{ret.refund_amount}")
+        return JsonResponse({"success": True, "message": msg})
+    return JsonResponse({"success": False, "message": msg}, status=400)
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN", "VIEW_ONLY")
+@erp_finance_required
+def b2b_vault_list(request):
+    """List AES-256-GCM encrypted B2B vendor invoice PDFs by folder."""
+    folder = (request.GET.get("folder") or "all").strip()
+    qs = EncryptedB2BInvoiceFile.objects.all().order_by("-uploaded_at")
+    all_folders = list(qs.values("folder_name").annotate(count=Count("id")).order_by("folder_name"))
+    if folder and folder.lower() != "all":
+        qs = qs.filter(folder_name=folder)
+    files = [{
+        "id": f.id,
+        "folder_name": f.folder_name,
+        "encrypted_filename": f.encrypted_filename,
+        "original_filename": f.original_filename,
+        "supplier_name": f.supplier_name,
+        "bill_number": f.bill_number or "—",
+        "invoice_number": f.invoice_number or "—",
+        "amount": _f(f.amount),
+        "gst_total": _f(f.gst_total),
+        "sha256": f.sha256_checksum[:12],
+        "uploaded_at": timezone.localtime(f.uploaded_at).strftime("%d %b %Y"),
+    } for f in qs[:100]]
+    return JsonResponse({"success": True, "files": files, "folders": all_folders, "total": EncryptedB2BInvoiceFile.objects.count()})
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+@erp_finance_required
+def b2b_quick_receipt(request):
+    """Quick Goods Receipt from B2B Purchasing Desk Tab 4: atomically increments Product.stock & logs audit."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    prod = get_object_or_404(Product, pk=body.get("product_id"))
+    qty = int(body.get("accepted_qty") or 0)
+    if qty <= 0:
+        return JsonResponse({"success": False, "message": "Accepted quantity must be greater than zero."}, status=400)
+    Product.objects.filter(pk=prod.pk).update(stock=F("stock") + qty)
+    prod.refresh_from_db()
+    log_admin_action(request, "B2B_GOODS_RECEIPT", f"+{qty} units -> {prod.product_name} (Stock now {prod.stock})")
+    return JsonResponse({"success": True, "stock": prod.stock, "message": f"Added +{qty} units to {prod.product_name} (Stock: {prod.stock})."})
+
+
+@require_GET
+@role_required("OWNER")
+def admin_staff_list(request):
+    staff = list(AdminProfile.objects.values("id", "email", "full_name", "role", "is_active", "totp_enabled").order_by("id"))
+    return JsonResponse({"success": True, "staff": staff})
+
+
+# =============================================================================
+# 15. CROSS-DESK WORKFLOW SYNC HELPERS & DESK 13 (COUPONS & DISCOUNTS)
+# =============================================================================
+
+def _sync_edition_serials_for_order(order):
+    """Allocate/create 1-of-100 EditionSerial (Desk 10) for rare/limited items on order confirmation."""
+    buyer = getattr(order.customer, "name", "") or getattr(order.customer, "email", "") or "Customer"
+    for item in order.items.select_related("product").all():
+        prod = item.product
+        if not (getattr(prod, "is_rare", False) or getattr(prod, "is_limited", False)):
+            continue
+        existing = EditionSerial.objects.filter(order_number=order.order_number, product_name=prod.product_name).count()
+        need = max(0, int(item.quantity or 1) - existing)
+        for _ in range(need):
+            avail = EditionSerial.objects.filter(product_name=prod.product_name, status="AVAILABLE").order_by("id").first()
+            if avail:
+                avail.order_number = order.order_number
+                avail.owner_name = buyer
+                avail.status = "ALLOCATED"
+                avail.certificate_status = "Issued"
+                avail.save(update_fields=["order_number", "owner_name", "status", "certificate_status", "updated_at"])
+            else:
+                next_no = EditionSerial.objects.filter(product_name=prod.product_name).count() + 1
+                code = f"{prod.id:02d}-{next_no:03d}/100"
+                EditionSerial.objects.get_or_create(
+                    serial_code=code,
+                    defaults={
+                        "product_name": prod.product_name,
+                        "order_number": order.order_number,
+                        "owner_name": buyer,
+                        "certificate_status": "Issued",
+                        "status": "ALLOCATED",
+                    },
+                )
+
+
+def _sync_return_and_release_editions(order, reason: str = "Cancelled"):
+    """Release Desk 10 serials and record Desk 11 ReturnRequest + Credit Note ref for Desk 02."""
+    EditionSerial.objects.filter(order_number=order.order_number).update(
+        status="RETURNED", certificate_status="Revoked"
+    )
+    if (order.payment_status or "").upper() == "PAID" and not ReturnRequest.objects.filter(order_number=order.order_number).exists():
+        first_item = order.items.select_related("product").first()
+        ReturnRequest.objects.create(
+            order_number=order.order_number,
+            customer_name=getattr(order.customer, "name", "") or "Customer",
+            item_name=first_item.product.product_name if first_item else f"Order {order.order_number}",
+            refund_amount=order.total_amount or ZERO,
+            gst_rate=getattr(first_item.product, "gst_rate", Decimal("18.00")) if first_item and first_item.product.gst_rate is not None else Decimal("18.00"),
+            reason=reason,
+            qc_status="Auto-Cancelled",
+            refund_status="Initiated" if order.payment_method == "PREPAID" else "N/A (COD)",
+            credit_note_number=f"CN-{order.id}",
+        )
+
+
+@require_GET
+@role_required("OWNER", "FINANCE_ADMIN", "OPS_STAFF", "VIEW_ONLY")
+
+def _eligible_past_buyer_customers():
+    """Return distinct Customer queryset for customers with >= 1 non-cancelled paid/confirmed/shipped/delivered order."""
+    purchased_ids = (
+        Order.objects.filter(
+            Q(status__in=["CONFIRMED", "SHIPPED", "DELIVERED"]) | Q(payment_status="PAID")
+        )
+        .exclude(status="CANCELLED")
+        .values_list("customer_id", flat=True)
+        .distinct()
+    )
+    return Customer.objects.filter(id__in=purchased_ids).order_by("id")
+
+
+def _is_valid_broadcast_email(email: str) -> bool:
+    em = (email or "").strip().lower()
+    if not em or "@" not in em or "." not in em.split("@", 1)[-1]:
+        return False
+    blocked_markers = (".invalid", "erased@", "deleted@", "anonymized@", "dpdp_erased")
+    return not any(m in em for m in blocked_markers)
+
+
+def _broadcast_coupon_to_past_buyers(coupon: Coupon) -> dict:
+    """Send an individual luxury-formatted coupon email to each previously purchased customer."""
+    customers = list(_eligible_past_buyer_customers())
+    seen_emails = set()
+    recipients = []
+    for cust in customers:
+        em = (cust.email or "").strip()
+        em_low = em.lower()
+        if not _is_valid_broadcast_email(em) or em_low in seen_emails:
+            continue
+        seen_emails.add(em_low)
+        recipients.append((cust.name or "Valued Patron", em))
+
+    if not recipients:
+        return {"total_recipients": 0, "sent": 0, "failed": 0}
+
+    if coupon.discount_type == Coupon.DiscountType.PERCENT:
+        offer_line = f"{coupon.discount_value.normalize():f}% OFF"
+        if coupon.max_discount_amount:
+            offer_line += f" (up to ₹{coupon.max_discount_amount:,.0f})"
+    else:
+        offer_line = f"₹{coupon.discount_value:,.0f} FLAT OFF"
+
+    min_order_line = (
+        f"Valid on orders above ₹{coupon.min_order_amount:,.0f}."
+        if coupon.min_order_amount and coupon.min_order_amount > ZERO
+        else "Valid on all orders with no minimum spend."
+    )
+    expiry_line = (
+        f"Expires on {timezone.localtime(coupon.valid_until).strftime('%d %b %Y')}."
+        if coupon.valid_until
+        else "Limited-time house privilege."
+    )
+    campaign_note = (coupon.description or "").strip()
+    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", None) or "noreply@uncommen.in"
+    site_url = getattr(settings, "SITE_URL", "https://uncommen.in").rstrip("/")
+
+    sent = 0
+    failed = 0
+    for name, email in recipients:
+        subject = f"UNCOMMEN Private Offer: {offer_line} with code {coupon.code}"
+        text_body = (
+            f"Dear {name},\n\n"
+            f"Thank you for being a valued UNCOMMEN patron. As a gesture of appreciation for your previous order, "
+            f"here is your exclusive privilege code:\n\n"
+            f"    COUPON CODE: {coupon.code}\n"
+            f"    OFFER: {offer_line}\n"
+            f"    {min_order_line}\n"
+            f"    {expiry_line}\n"
+            + (f"    Note: {campaign_note}\n" if campaign_note else "")
+            + f"\nApply code {coupon.code} at checkout on {site_url}.\n\n"
+            f"Warm regards,\nUNCOMMEN — The House\n"
+        )
+        html_body = f"""
+        <div style="font-family:Georgia,serif;background:#F6F2E9;color:#231F1A;padding:32px 20px;">
+          <div style="max-width:520px;margin:0 auto;background:#FCFBF8;border:1px solid #DFD7C6;border-radius:16px;padding:28px;">
+            <div style="font-family:monospace;font-size:11px;letter-spacing:0.18em;color:#6F6350;text-transform:uppercase;">UNCOMMEN · PRIVATE CLIENT PRIVILEGE</div>
+            <h2 style="margin:10px 0 12px;font-size:22px;font-weight:600;color:#213327;">An Exclusive Offer for You</h2>
+            <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#453E35;">Dear {name},<br>Thank you for your previous purchase with UNCOMMEN. Enjoy <strong>{offer_line}</strong> on your next order with the code below:</p>
+            <div style="margin:20px 0;padding:16px;text-align:center;background:#EFEBE1;border:1px dashed #213327;border-radius:12px;">
+              <div style="font-family:monospace;font-size:11px;letter-spacing:0.14em;color:#6F6350;">CHECKOUT CODE</div>
+              <div style="font-family:monospace;font-size:26px;font-weight:700;letter-spacing:0.16em;color:#213327;margin-top:4px;">{coupon.code}</div>
+              <div style="font-family:Arial,sans-serif;font-size:13px;color:#3E362B;margin-top:6px;">{offer_line}</div>
+            </div>
+            <p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#6F6350;margin:0 0 18px;">
+              {min_order_line}<br>{expiry_line}{('<br>' + campaign_note) if campaign_note else ''}
+            </p>
+            <a href="{site_url}" style="display:inline-block;background:#213327;color:#F6F2E9;text-decoration:none;font-family:monospace;font-size:12px;letter-spacing:0.12em;padding:12px 20px;border-radius:999px;">SHOP UNCOMMEN ↗</a>
+          </div>
+        </div>
+        """
+        try:
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_body,
+                from_email=from_email,
+                to=[email],
+            )
+            msg.attach_alternative(html_body, "text/html")
+            msg.send(fail_silently=False)
+            sent += 1
+        except Exception:
+            logger.exception("Coupon broadcast email failed for %s (%s)", email, coupon.code)
+            failed += 1
+
+    return {"total_recipients": len(recipients), "sent": sent, "failed": failed}
+
+
+def admin_desk_coupons(request):
+    """Desk 13: Live Coupon & Discount Desk synced to Desk 01 P&L, Desk 05 ROAS & Desk 12 Audit Log."""
+    admin = getattr(request, "admin_profile", None) or _resolve_admin_profile(request)
+    can_write = bool(admin and admin.role in ("OWNER", "FINANCE_ADMIN"))
+    try:
+        eligible_past_buyers = sum(
+            1 for c in _eligible_past_buyer_customers().only("email")
+            if _is_valid_broadcast_email(c.email)
+        )
+    except Exception:
+        eligible_past_buyers = 0
+    try:
+        period = (request.GET.get("period") or "monthly").strip().lower()
+        days_map = {"weekly": 7, "monthly": 30, "quarterly": 90}
+        days = days_map.get(period, 30)
+        since = timezone.now() - timedelta(days=days)
+
+        coupons_qs = Coupon.objects.all().order_by("-is_active", "-created_at")
+        redemptions_qs = CouponRedemption.objects.select_related("coupon").filter(
+            created_at__gte=since
+        ).order_by("-created_at")
+
+        active_count = coupons_qs.filter(is_active=True).count()
+        total_redemptions = redemptions_qs.count()
+        total_discount = redemptions_qs.aggregate(v=Sum("discount_amount"))["v"] or ZERO
+        avg_discount = (total_discount / total_redemptions).quantize(CENT) if total_redemptions else ZERO
+
+        now = timezone.now()
+        coupons = []
+        for c in coupons_qs[:200]:
+            expired = bool(c.valid_until and now > c.valid_until)
+            exhausted = bool(c.usage_limit is not None and c.used_count >= c.usage_limit)
+            status = "EXPIRED" if expired else ("EXHAUSTED" if exhausted else ("ACTIVE" if c.is_active else "PAUSED"))
+            coupons.append({
+                "id": c.id,
+                "code": c.code,
+                "description": c.description or "—",
+                "discount_type": c.discount_type,
+                "discount_value": _f(c.discount_value),
+                "min_order_amount": _f(c.min_order_amount),
+                "max_discount_amount": _f(c.max_discount_amount) if c.max_discount_amount is not None else None,
+                "used_count": c.used_count,
+                "usage_limit": c.usage_limit,
+                "valid_until": c.valid_until.strftime("%d %b %Y") if c.valid_until else "No Expiry",
+                "is_active": c.is_active,
+                "status": status,
+            })
+
+        redemptions = [{
+            "id": r.id,
+            "code": r.coupon.code,
+            "order_number": r.order_number,
+            "customer": r.customer_label or "—",
+            "discount_amount": _f(r.discount_amount),
+            "order_total": _f(r.order_total),
+            "created_at": timezone.localtime(r.created_at).strftime("%d %b %Y, %H:%M"),
+        } for r in redemptions_qs[:100]]
+
+        return JsonResponse({
+            "success": True,
+            "period": period if period in days_map else "monthly",
+            "can_write": can_write,
+            "metrics": {
+                "active_coupons": active_count,
+                "total_redemptions": total_redemptions,
+                "total_discount_given": _f(total_discount),
+                "avg_discount_per_order": _f(avg_discount),
+                "eligible_past_buyers": eligible_past_buyers,
+            },
+            "coupons": coupons,
+            "redemptions": redemptions,
+        })
+    except Exception as exc:
+        return JsonResponse({
+            "success": False,
+            "can_write": can_write,
+            "metrics": {
+                "active_coupons": 0,
+                "total_redemptions": 0,
+                "total_discount_given": 0,
+                "avg_discount_per_order": 0,
+                "eligible_past_buyers": eligible_past_buyers,
+            },
+            "coupons": [],
+            "redemptions": [],
+            "message": f"Run makemigrations & migrate for Coupon tables. ({exc})",
+        })
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def admin_coupon_create(request):
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        code = str(body.get("code") or "").strip().upper()
+        if not code or len(code) < 3:
+            return JsonResponse({"success": False, "message": "Coupon code must be at least 3 characters."}, status=400)
+        if Coupon.objects.filter(code=code).exists():
+            return JsonResponse({"success": False, "message": f"Coupon code '{code}' already exists."}, status=400)
+
+        dtype = str(body.get("discount_type") or "PERCENT").strip().upper()
+        if dtype not in (Coupon.DiscountType.PERCENT, Coupon.DiscountType.FLAT):
+            return JsonResponse({"success": False, "message": "Discount type must be PERCENT or FLAT."}, status=400)
+
+        dval = money(dec(body.get("discount_value"), "discount value"))
+        if dval <= 0:
+            return JsonResponse({"success": False, "message": "Discount value must be greater than zero."}, status=400)
+        if dtype == Coupon.DiscountType.PERCENT and dval > Decimal("100.00"):
+            return JsonResponse({"success": False, "message": "Percentage discount cannot exceed 100%."}, status=400)
+
+        min_order = max(ZERO, money(dec(body.get("min_order_amount") or "0", "minimum order", "0")))
+        max_cap_raw = str(body.get("max_discount_amount") or "").strip()
+        max_cap = max(ZERO, money(dec(max_cap_raw, "max discount cap"))) if max_cap_raw else None
+
+        limit_raw = str(body.get("usage_limit") or "").strip()
+        usage_limit = int(limit_raw) if limit_raw else None
+        if usage_limit is not None and usage_limit <= 0:
+            return JsonResponse({"success": False, "message": "Usage limit must be positive."}, status=400)
+
+        valid_until = None
+        expiry_raw = str(body.get("valid_until") or "").strip()
+        if expiry_raw:
+            dt = datetime.strptime(expiry_raw[:10], "%Y-%m-%d")
+            valid_until = timezone.make_aware(datetime.combine(dt.date(), time(23, 59, 59)))
+
+        coupon = Coupon.objects.create(
+            code=code,
+            description=str(body.get("description") or "").strip()[:220],
+            discount_type=dtype,
+            discount_value=dval,
+            min_order_amount=min_order,
+            max_discount_amount=max_cap,
+            usage_limit=usage_limit,
+            valid_until=valid_until,
+            is_active=True,
+            created_by=request.admin_profile.email,
+        )
+        log_admin_action(request, "COUPON_CREATE", f"Coupon#{coupon.code} ({dtype} {dval})")
+
+        raw_send = body.get("send_to_customers", True)
+        send_to_customers = str(raw_send).strip().lower() not in ("false", "0", "no", "off")
+        email_delivery = {"total_recipients": 0, "sent": 0, "failed": 0, "requested": send_to_customers}
+        if send_to_customers:
+            delivery = _broadcast_coupon_to_past_buyers(coupon)
+            email_delivery.update(delivery)
+            log_admin_action(
+                request,
+                "COUPON_EMAIL_BROADCAST",
+                f"Coupon#{coupon.code} emailed to {delivery['sent']}/{delivery['total_recipients']} past buyers (failed={delivery['failed']})",
+            )
+            if delivery["total_recipients"] == 0:
+                msg_text = f"Coupon {coupon.code} created. No previously purchased customers with valid emails found yet."
+            elif delivery["failed"] == 0:
+                msg_text = f"Coupon {coupon.code} created & emailed to {delivery['sent']} previously purchased customer(s)."
+            else:
+                msg_text = f"Coupon {coupon.code} created. Emailed {delivery['sent']}/{delivery['total_recipients']} past buyers ({delivery['failed']} failed — check SMTP settings)."
+        else:
+            msg_text = f"Coupon {coupon.code} created and activated (email broadcast skipped)."
+
+        return JsonResponse({
+            "success": True,
+            "id": coupon.id,
+            "code": coupon.code,
+            "email_delivery": email_delivery,
+            "message": msg_text,
+        })
+    except Exception as exc:
+        return JsonResponse({"success": False, "message": str(exc)}, status=400)
+
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def admin_coupon_toggle(request):
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    coupon = Coupon.objects.filter(pk=body.get("id")).first()
+    if not coupon:
+        return JsonResponse({"success": False, "message": "Coupon not found."}, status=404)
+    coupon.is_active = not coupon.is_active
+    coupon.save(update_fields=["is_active"])
+    state = "ACTIVE" if coupon.is_active else "PAUSED"
+    log_admin_action(request, "COUPON_TOGGLE", f"Coupon#{coupon.code} -> {state}")
+    return JsonResponse({"success": True, "is_active": coupon.is_active, "message": f"Coupon {coupon.code} is now {state}."})
+
+@require_POST
+@role_required("OWNER", "FINANCE_ADMIN")
+def admin_coupon_broadcast(request):
+    """Send an existing active coupon to all previously purchased customers via email."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    coupon = Coupon.objects.filter(pk=body.get("id")).first()
+    if not coupon:
+        return JsonResponse({"success": False, "message": "Coupon not found."}, status=404)
+    if not coupon.is_active:
+        return JsonResponse({"success": False, "message": f"Activate {coupon.code} before emailing customers."}, status=400)
+    delivery = _broadcast_coupon_to_past_buyers(coupon)
+    log_admin_action(
+        request,
+        "COUPON_EMAIL_BROADCAST",
+        f"Coupon#{coupon.code} manual broadcast to {delivery['sent']}/{delivery['total_recipients']} past buyers (failed={delivery['failed']})",
+    )
+    if delivery["total_recipients"] == 0:
+        msg = f"No previously purchased customers with valid emails found for {coupon.code}."
+    elif delivery["failed"] == 0:
+        msg = f"Sent {coupon.code} to {delivery['sent']} previously purchased customer(s)."
+    else:
+        msg = f"Sent {coupon.code} to {delivery['sent']}/{delivery['total_recipients']} past buyers ({delivery['failed']} failed)."
+    return JsonResponse({"success": True, "email_delivery": delivery, "message": msg})

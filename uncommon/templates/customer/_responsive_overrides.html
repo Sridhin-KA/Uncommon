@@ -1,0 +1,102 @@
+<style>
+  /* Shared safeguards for customer and admin pages on narrow screens. */
+  html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  iframe,
+  canvas {
+    max-width: 100%;
+  }
+
+  :where(main, section, article, aside, nav, header, footer, form, fieldset) {
+    min-width: 0;
+  }
+
+  :where(input, select, textarea, button) {
+    max-width: 100%;
+  }
+
+  :where(pre, code, .order-number, .customer-email, .admin-email) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 760px) {
+    body > header .nav-wrap {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    body > header .nav-wrap > .brand {
+      width: auto !important;
+      min-width: 0 !important;
+      height: auto;
+      flex: 0 1 auto !important;
+    }
+
+    body > header .nav-wrap > .nav-links {
+      width: 100%;
+      flex: 1 0 100%;
+      justify-content: center;
+    }
+
+    :where(.page, .container, .wrap, .content-wrap) {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    :where(.layout, .checkout-layout, .product-layout, .hundred-layout, .profile-layout) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    :where(.form-grid, .address-form-grid) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    :where(.page-header, .section-heading, .toolbar, .filter-row, .modal-header, .form-actions) {
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    table:not([data-no-mobile-scroll]) {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    :where([class*="table-wrap"], [class*="table-scroll"], [class*="table-container"], [class*="table-responsive"]) {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    :where(dialog, .modal-content, .modal-card, .dialog-content, .legal-dialog, .share-modal, .popup-card, .room-dossier-dialog, .reserve-dialog) {
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+    :where(input, select, textarea) {
+      min-width: 0;
+      font-size: 16px;
+    }
+
+    :where(.page, .container, .wrap, .content-wrap) {
+      padding-inline: 14px;
+    }
+  }
+</style>

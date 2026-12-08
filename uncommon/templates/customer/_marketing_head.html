@@ -1,0 +1,34 @@
+{% if marketing.X_HANDLE %}
+    <meta name="twitter:site" content="{{ marketing.X_HANDLE }}">
+{% endif %}
+{% if marketing.GA4_MEASUREMENT_ID or marketing.GOOGLE_ADS_ID %}
+    <!-- Google Analytics 4 & Google Ads (active only when IDs are configured) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ marketing.GA4_MEASUREMENT_ID|default:marketing.GOOGLE_ADS_ID }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        {% if marketing.GA4_MEASUREMENT_ID %}
+        gtag('config', '{{ marketing.GA4_MEASUREMENT_ID|escapejs }}', { anonymize_ip: true });
+        {% endif %}
+        {% if marketing.GOOGLE_ADS_ID %}
+        gtag('config', '{{ marketing.GOOGLE_ADS_ID|escapejs }}');
+        {% endif %}
+    </script>
+{% endif %}
+{% if marketing.META_PIXEL_ID %}
+    <!-- Meta Pixel (Instagram & Facebook Ads — active only when META_PIXEL_ID is configured) -->
+    <script>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ marketing.META_PIXEL_ID|escapejs }}');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none" alt=""
+             src="https://www.facebook.com/tr?id={{ marketing.META_PIXEL_ID|urlencode }}&ev=PageView&noscript=1">
+    </noscript>
+{% endif %}

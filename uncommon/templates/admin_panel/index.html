@@ -1095,6 +1095,7 @@ body.is-loading { overflow: hidden; }
 }
 
 </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
@@ -1202,15 +1203,23 @@ body.is-loading { overflow: hidden; }
             </span>
 
 
+                        <!-- Live 15-Min Finance Lock / Unlock Pill -->
+            <span id="liveFinLockPill" style="display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:600;background:#f3e8d2;border:1px solid #d6ba84;color:#9A702E;">
+                <span id="liveFinLockText">Finance: Locked</span>
+                <button type="button" id="liveFinLockBtn" class="btn" style="padding:4px 9px;font-size:9px;border-radius:8px;">Unlock</button>
+            </span>
+
             <!-- Product shortcut -->
 
-            <a
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
                 href="{% url 'view_products' %}"
                 class="btn btn-forest">
 
                 + Inventory Desk
 
             </a>
+{% endif %}
 
 
             <!-- Logout -->
@@ -1322,30 +1331,40 @@ body.is-loading { overflow: hidden; }
                 <span class="tag-badge">Live</span>
             </a>
 
-            <a href="{% url 'view_products' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_products' %}" class="drawer-link">
                 <span>Products</span>
                 <span class="tag-badge ghost">{{ total_products|default:0 }}</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_categories' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_categories' %}" class="drawer-link">
                 <span>Categories</span>
                 <span class="tag-badge ghost">{{ total_categories|default:0 }}</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_customers' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}" class="drawer-link">
                 <span>Customers</span>
                 <span class="tag-badge ghost">{{ total_customers|default:0 }}</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_orders' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_orders' %}" class="drawer-link">
                 <span>Orders</span>
                 <span class="tag-badge ghost">{{ active_orders|default:0 }}</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'admin_feedback' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'admin_feedback' %}" class="drawer-link">
                 <span>Feedback</span>
                 <span class="tag-badge ghost">{{ total_feedback|default:0 }}</span>
             </a>
+{% endif %}
 
         </nav>
 
@@ -1386,6 +1405,15 @@ body.is-loading { overflow: hidden; }
     ========================== -->
 
     <main>
+        {% if messages %}
+        <div style="margin-bottom:18px;display:grid;gap:8px;" role="status" aria-live="polite">
+            {% for message in messages %}
+            <div style="padding:12px 16px;border-radius:12px;font-family:var(--font-mono);font-size:11px;border:1px solid {% if message.tags == 'error' %}#e4c4bb;background:#f2dfd9;color:#91483d{% else %}#bfd1b9;background:#dce8d8;color:#355a43{% endif %};">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <!-- DASHBOARD HEADER -->
 
@@ -1506,78 +1534,132 @@ body.is-loading { overflow: hidden; }
             <div class="erp-desk-heading">
                 <div>
                     <span class="erp-eyebrow">FINANCE OPERATIONS</span>
-                    <h2 id="erpDeskTitle">Operations &amp; Financial ERP · Nine Desks</h2>
-                    <p>One control centre for revenue, tax, settlements, returns, ROAS, Shiprocket logistics, Titan grievance support, waitlist drops and operating expenses.</p>
+                    <h2 id="erpDeskTitle">Operations &amp; Financial ERP · 13 Desks</h2>
+                    <p>One operating system for finance, fulfilment, customer care, purchasing, inventory and governance. Desk access and actions follow your assigned role.</p>
                 </div>
                 <span class="erp-live-label">CONNECTED TO ADMIN</span>
             </div>
 
             <div class="erp-desk-grid">
-                <article class="erp-desk-card">
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">01</span>
                     <div class="erp-desk-icon">₹</div>
                     <h3>Financial Desk</h3>
                     <p>Revenue, COGS, gross profit, net profit and margins.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="financial">Open financial report <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">02</span>
                     <div class="erp-desk-icon">▤</div>
                     <h3>Tax Desk</h3>
                     <p>GST collected, tax position, HSN and financial-year ledger.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="tax">Open GST & tax report <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">03</span>
                     <div class="erp-desk-icon">⇄</div>
                     <h3>Settlement Desk</h3>
                     <p>B2C Razorpay &amp; COD payouts, B2B manufacturer payables (MSME 45d) &amp; Cloud Invoice Vault.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="settlement">Open settlement desk <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">04</span>
                     <div class="erp-desk-icon">↩</div>
                     <h3>RTO & Returns</h3>
                     <p>Cancelled orders, return exposure and COD return-rate indicators.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="rto">Open return analysis <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">05</span>
                     <div class="erp-desk-icon">⌁</div>
                     <h3>Sales & Break-even ROAS</h3>
                     <p>Sales performance, advertising spend, ROAS and break-even targets.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="sales">Open sales analysis <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">06</span>
                     <div class="erp-desk-icon">✈</div>
                     <h3>Shiprocket Desk</h3>
                     <p>Pending dispatch, AWB codes, courier tracking, freight audit and failed-shipment retry.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="shiprocket">Open Shiprocket desk <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">07</span>
                     <div class="erp-desk-icon">✉</div>
                     <h3>Grievance Desk · Titan</h3>
                     <p>Auto-sorted Titan Mail inbox with 48h Indian e-commerce SLA flags and instant reply.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="grievance">Open grievance inbox <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">08</span>
                     <div class="erp-desk-icon">★</div>
                     <h3>Waitlist &amp; Reservations</h3>
                     <p>Upcoming drop signups, interest demand breakdown and one-click CSV export.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="waitlist">Open waitlist desk <span>↗</span></button>
                 </article>
-                <article class="erp-desk-card">
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
                     <span class="erp-desk-no">09</span>
                     <div class="erp-desk-icon">₹</div>
                     <h3>Operating Expenses &amp; Ads</h3>
                     <p>Database-backed ad spend, freight, packaging and fixed OpEx unlocking live Actual ROAS.</p>
                     <button type="button" class="erp-desk-action" data-fin-open data-fin-desk="expenses">Open expense ledger <span>↗</span></button>
                 </article>
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
+                    <span class="erp-desk-no">10 · NEW</span>
+                    <div class="erp-desk-icon">№</div>
+                    <h3>Edition &amp; Serials</h3>
+                    <p>1-of-100 luxury piece serial register, owner allocations &amp; authenticity certificates.</p>
+                    <button type="button" class="erp-desk-action" onclick="openExtraDesk('editions')">Open edition register <span>↗</span></button>
+                </article>
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+<article class="erp-desk-card">
+                    <span class="erp-desk-no">11 · NEW</span>
+                    <div class="erp-desk-icon">↺</div>
+                    <h3>Returns &amp; Refunds</h3>
+                    <p>Return QC queue, Razorpay refund tracking &amp; GST credit notes synced to Desk 02.</p>
+                    <button type="button" class="erp-desk-action" onclick="openExtraDesk('returns')">Open returns queue <span>↗</span></button>
+                </article>
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' %}
+<article class="erp-desk-card">
+                    <span class="erp-desk-no">12 · OWNER</span>
+                    <div class="erp-desk-icon">⛨</div>
+                    <h3>Security, Audit &amp; DPDP</h3>
+                    <p>Append-only AdminAuditLog stream, Staff Role Manager &amp; 15-min Finance Lock guard.</p>
+                    <button type="button" class="erp-desk-action" onclick="openExtraDesk('security')">Open security &amp; audit <span>↗</span></button>
+                </article>
+{% endif %}
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' or request.admin_profile.role == 'OPS_STAFF' or request.admin_profile.role == 'VIEW_ONLY' %}
+                <article class="erp-desk-card">
+                    <span class="erp-desk-no">13 · SYNCED</span>
+                    <div class="erp-desk-icon">％</div>
+                    <h3>Coupons &amp; Discounts</h3>
+                    <p>Promo code creation, %/flat caps &amp; redemption ledger synced live to Desk 01 P&amp;L, Desk 05 ROAS &amp; Desk 12 Audit.</p>
+                    <button type="button" class="erp-desk-action" onclick="openExtraDesk('coupons')">Open coupons &amp; discounts <span>↗</span></button>
+                </article>
+                {% endif %}
             </div>
-            <p class="erp-data-note">Data integrity: desks that need settlement records, advertising expenses or batch-level stock costing will remain unavailable until those records are connected. No demo figures are displayed.</p>
+            <p class="erp-data-note">Live figures are loaded from the connected Django endpoints. Desks without a backing model or operation are identified explicitly; no preview records or sample metrics are presented as live business data.</p>
         </section>
 
         <!-- =========================
@@ -1608,13 +1690,15 @@ body.is-loading { overflow: hidden; }
                     </div>
 
 
-                    <a
+                    {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
                         href="{% url 'view_products' %}"
                         class="btn">
 
                         Open Full Catalog
 
                     </a>
+{% endif %}
 
                 </div>
 
@@ -1744,7 +1828,7 @@ body.is-loading { overflow: hidden; }
     <footer>
 
         <span>
-            © 2026 UNCOMMON Atelier Desk · Internal Register Only
+            © 2026 UNCOMMEN Atelier Desk · Internal Register Only
         </span>
 
         <span>
@@ -2014,6 +2098,17 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
         <div class="fx-rto-heading"><div><h4>All RTO shipments</h4><p>Every shipment currently marked RTO in Shiprocket</p></div><span class="fx-rto-live" id="fxRtoCount">0 records</span></div>
         <div class="fx-rto-table-wrap"><table class="fx-rto-table" id="fxRtoAll"><thead><tr><th>Order</th><th>Customer</th><th>State</th><th>AWB</th><th>Updated</th><th>Amount</th><th>Tracking</th></tr></thead><tbody><tr><td colspan="7">Loading RTO shipments…</td></tr></tbody></table></div>
       </div></div>
+    <div class="fx-p" data-fin-panel="financial" id="fxWcRatiosCard" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h4 style="margin:0">Working Capital &amp; Efficiency Ratios (#13 · #16 · #17)</h4>
+        <span style="font:10px var(--font-mono,monospace);color:var(--och);">LIVE · STOCK COST &amp; VENDOR AP</span>
+      </div>
+      <div class="fx-k" style="margin-bottom:0;">
+        <div class="fx-c"><small>#13 Inventory Turnover</small><b id="fxRatioInvTurn">—</b><span class="fx-d" id="fxRatioInvVal">Stock Value: —</span></div>
+        <div class="fx-c"><small>#16 Days Inventory (DIO)</small><b id="fxRatioDio">—</b><span class="fx-d">365 ÷ Inventory Turnover</span></div>
+        <div class="fx-c"><small>#17 Days Payables (DPO)</small><b id="fxRatioDpo">—</b><span class="fx-d" id="fxRatioApVal">Vendor AP: —</span></div>
+      </div>
+    </div>
     <div class="fx-r e"><div class="fx-p" data-fin-panel="financial"><h4 id="fxT5">Profit and loss</h4><table id="fxPl"></table></div>
       <div class="fx-p" data-fin-panel="financial"><h4>All periods</h4><div class="fx-sc"><table id="fxTb"></table></div></div></div>
     <section class="fx-tax-desk" data-fin-panel="tax" aria-labelledby="fxTaxTitle">
@@ -2137,11 +2232,12 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
         </div>
       </div>
       <div class="fx-tax-tabs" id="fxShipTabs" role="tablist">
-        <button type="button" data-srfilter="all" aria-selected="true">All Shipments</button>
-        <button type="button" data-srfilter="pending" aria-selected="false">Pending Dispatch (No AWB)</button>
-        <button type="button" data-srfilter="transit" aria-selected="false">In Transit / OFD</button>
-        <button type="button" data-srfilter="delivered" aria-selected="false">Delivered</button>
-        <button type="button" data-srfilter="failed" aria-selected="false">Failed / RTO / Errors</button>
+        <button type="button" data-srfilter="all" aria-selected="true">All Shipments (<span id="srCntAll">0</span>)</button>
+        <button type="button" data-srfilter="verify_cod" aria-selected="false">Verify COD / Hold (<span id="srCntCod">0</span>)</button>
+        <button type="button" data-srfilter="in_shiprocket" aria-selected="false">In Shiprocket · Choose Courier (<span id="srCntSr">0</span>)</button>
+        <button type="button" data-srfilter="transit" aria-selected="false">In Transit (<span id="srCntTr">0</span>)</button>
+        <button type="button" data-srfilter="delivered" aria-selected="false">Delivered (<span id="srCntDel">0</span>)</button>
+        <button type="button" data-srfilter="rto" aria-selected="false">Failed / RTO (<span id="srCntRto">0</span>)</button>
       </div>
       <div class="fx-note" id="fxShipNote"></div>
       <div class="fx-k" id="fxShipKpis"></div>
@@ -2299,10 +2395,10 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
 <div class="secure-gate" id="secureGate" aria-hidden="true">
   <section class="secure-card" role="dialog" aria-modal="true" aria-labelledby="secureGateTitle">
     <div class="secure-icon">⌑</div>
-    <p class="secure-eyebrow">UNCOMMON · RESTRICTED AREA</p>
+    <p class="secure-eyebrow">UNCOMMEN · RESTRICTED AREA</p>
     <h2 id="secureGateTitle">Additional verification</h2>
     <p class="secure-copy">Enter the finance access password to continue.</p>
-    <form id="secureGateForm">
+    <form id="secureGateForm" data-no-page-loader>
       {% csrf_token %}
       <label for="secureGatePassword">Access password</label>
       <input id="secureGatePassword" type="password" autocomplete="current-password" required placeholder="Enter access password">
@@ -2329,6 +2425,10 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
     return m?decodeURIComponent(m[1]):'';
   }
   window.requestFinanceAccess=function(purpose,callback){
+    if(typeof window.isFinanceUnlocked==='function'&&window.isFinanceUnlocked()){
+      if(typeof callback==='function')callback();
+      return;
+    }
     nextAction=callback; gate.classList.add('show');gate.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';pass.value='';error.textContent='';
     document.getElementById('secureGateTitle').textContent=({financial:'Unlock Financial Desk',tax:'Unlock Tax Desk',rto:'Unlock RTO & Returns Desk',settlement:'Unlock Settlement Desk',sales:'Unlock Sales Desk',shiprocket:'Unlock Shiprocket Desk',grievance:'Unlock Grievance Desk (Titan)',waitlist:'Unlock Waitlist Desk',expenses:'Unlock Operating Expenses & Ad Spend',purchase_view:'Unlock Purchase Orders',purchase_add:'Unlock Add Purchase Order'})[purpose]||'Unlock Restricted Area';
@@ -2349,6 +2449,7 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok||data.success!==true)throw new Error(data.message||'Incorrect password. Please try again.');
+      if(typeof window.setFinanceUnlocked==='function')window.setFinanceUnlocked(data.ttl_seconds||900);
       const action=nextAction;close();if(action)action();
     }catch(err){error.textContent=err.message||'Verification failed. Please try again.';pass.select();}
     finally{submit.disabled=false;submit.textContent='Verify & Continue'}
@@ -2404,7 +2505,8 @@ var host=document.querySelector('.topbar-right,.top-right');
 if(host){var lg=host.querySelector('form,.logout-link');lg?host.insertBefore(btn,lg):host.appendChild(btn)}else{btn.classList.add('float');document.body.appendChild(btn)}
 
 /* data */
-function load(){return fetch(API,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){ERR='';var a=j.weeks||[];LIVE=a.length>0;return a.map(function(x){var o={start:new Date(x.start+'T00:00:00')};F.forEach(function(f){o[f]=+x[f]||0});return o})}).catch(function(e){ERR=typeof e==='number'?'The finance data returned an error ('+e+').':'The finance data could not be reached. Check that the finance app is installed and that you are logged in as staff.';LIVE=false;return[]})}
+function load(){return fetch(API,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){ERR='';var a=j.weeks||[];LIVE=a.length>0;
+if(j.working_capital_ratios){var wc=j.working_capital_ratios;var t=$('#fxRatioInvTurn'),v=$('#fxRatioInvVal'),di=$('#fxRatioDio'),dp=$('#fxRatioDpo'),ap=$('#fxRatioApVal');if(t)t.textContent=wc.inventory_turnover!=null?(wc.inventory_turnover+'×'):'—';if(v)v.textContent='Stock Value: '+inr(wc.inventory_value||0);if(di)di.textContent=wc.dio_days!=null?(wc.dio_days+' days'):'—';if(dp)dp.textContent=wc.dpo_days!=null?(wc.dpo_days+' days'):'—';if(ap)ap.textContent='Vendor AP: '+inr(wc.accounts_payable||0);}return a.map(function(x){var o={start:new Date(x.start+'T00:00:00')};F.forEach(function(f){o[f]=+x[f]||0});return o})}).catch(function(e){ERR=typeof e==='number'?'The finance data returned an error ('+e+').':'The finance data could not be reached. Check that the finance app is installed and that you are logged in as staff.';LIVE=false;return[]})}
 
 /* grouping */
 function fyq(d){var m=d.getMonth(),y=d.getFullYear(),f=m>=3?y:y-1;return'FY'+String(f).slice(2)+'-'+String(f+1).slice(2)+' Q'+(Math.floor(((m+9)%12)/3)+1)}
@@ -2825,10 +2927,10 @@ function loadSettlement(){
     .catch(function(err){$('#fxSettleStatus').textContent='Error';$('#fxSettleNote').textContent=err.message});
 }
 
-/* Desk 06: Shiprocket Fulfillment Desk */
+/* Desk 06: Shiprocket Fulfillment Desk (Direct Live Shiprocket Sync) */
 var SR_FILTER='all';
 function loadShiprocket(){
-  $('#fxShipStatus').textContent='Refreshing…';
+  $('#fxShipStatus').textContent='Syncing…';
   if(!$('#fxShipTabs').dataset.bound){
     $('#fxShipTabs').addEventListener('click',function(e){
       var b=e.target.closest('button[data-srfilter]');if(!b)return;
@@ -2838,48 +2940,68 @@ function loadShiprocket(){
     });
     $('#fxShipRefreshBtn').addEventListener('click',loadShiprocket);
     $('#fxShipTable').addEventListener('click',function(e){
-      var rb=e.target.closest('button[data-sr-retry]');if(!rb)return;
-      rb.disabled=true;rb.textContent='Retrying…';
-      var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'';
-      fetch('/admin_panel/api/admin/shiprocket/retry/',{
+      var csrf=decodeURIComponent((document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||'');
+      var btn=e.target.closest('button[data-sr-action]');if(!btn)return;
+      var act=btn.dataset.srAction,oid=btn.dataset.oid;
+      var ep=act==='confirm'?'/admin_panel/api/admin/shiprocket/confirm-cod/':act==='fake'?'/admin_panel/api/admin/shiprocket/cancel-cod/':'/admin_panel/api/admin/shiprocket/sync-awb/';
+      btn.disabled=true;var origTxt=btn.textContent;btn.textContent='Working…';
+      fetch(ep,{
         method:'POST',credentials:'same-origin',
-        headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},
-        body:JSON.stringify({order_id:rb.dataset.srRetry})
+        headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+        body:JSON.stringify({order_id:oid})
       }).then(function(r){return r.json()}).then(function(d){
-        $('#fxShipNote').textContent=d.message||(d.success?'Shiprocket order created.':'Retry failed.');
+        $('#fxShipNote').textContent=d.message||(d.success?'Updated.':'Action failed.');
         loadShiprocket();
-      }).catch(function(err){$('#fxShipNote').textContent='Retry error: '+err.message;rb.disabled=false;rb.textContent='Retry'});
+      }).catch(function(err){$('#fxShipNote').textContent='Error: '+err.message;btn.disabled=false;btn.textContent=origTxt});
     });
     $('#fxShipTabs').dataset.bound='1';
   }
   fetch('/admin_panel/api/admin/desks/shiprocket/?filter='+encodeURIComponent(SR_FILTER),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
     .then(function(r){if(!r.ok)throw new Error('Shiprocket API returned '+r.status);return r.json()})
     .then(function(d){
-      var m=d.metrics||{};
-      $('#fxShipStatus').textContent='Live database data';
+      var m=d.metrics||{},c=d.counts||{};
+      $('#fxShipStatus').textContent='LIVE SYNCED DATA';
       $('#fxShipNote').textContent=d.message||'Live Shiprocket shipments loaded.';
+      if($('#srCntAll'))$('#srCntAll').textContent=c.all||0;
+      if($('#srCntCod'))$('#srCntCod').textContent=c.verify_cod||0;
+      if($('#srCntSr'))$('#srCntSr').textContent=c.in_shiprocket||0;
+      if($('#srCntTr'))$('#srCntTr').textContent=c.transit||0;
+      if($('#srCntDel'))$('#srCntDel').textContent=c.delivered||0;
+      if($('#srCntRto'))$('#srCntRto').textContent=c.rto||0;
       cards('#fxShipKpis',[
-        ['Pending dispatch (No AWB)',String(m.pending_dispatch||0)],
-        ['In transit / OFD',String(m.in_transit||0)],
-        ['Delivered',String(m.delivered||0)],
-        ['Failed / RTO / Errors',String(m.failed_or_rto||0)],
-        ['Logged freight total',inr(m.total_freight||0),'<span class="fx-d">Avg '+inr(m.avg_freight||0)+' / order</span>']
+        ['Verify COD (Hold)',String(m.verify_cod||0)],
+        ['In Shiprocket (Choose)',String(m.in_shiprocket||0)],
+        ['In Transit / Delivered',String((m.in_transit||0)+(m.delivered||0))],
+        ['Failed / RTO',String(m.failed_or_rto||0)]
       ]);
       var rows=d.shipments||[];
-      $('#fxShipTable').innerHTML='<thead><tr><th>Order</th><th>Customer / State</th><th>Pay</th><th>Courier &amp; AWB</th><th>Status</th><th>Freight</th><th>Action</th></tr></thead><tbody>'+
+      $('#fxShipTable').innerHTML='<thead><tr><th>Order &amp; Pay</th><th>Customer</th><th>Courier &amp; AWB</th><th>Packed Specs</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
         (rows.length?rows.map(function(x){
-          var act=[];
-          if(x.tracking_url)act.push('<a href="'+salesSafe(x.tracking_url)+'" target="_blank" rel="noopener">Track ↗</a>');
-          if(x.can_retry)act.push('<button type="button" class="fx-btn" data-sr-retry="'+x.order_id+'" style="padding:4px 8px;font-size:10px">Retry</button>');
-          var errHtml=x.error_message?'<div style="color:#9c3b2a;font-size:10px;max-width:220px;white-space:normal">'+salesSafe(x.error_message)+'</div>':'';
-          return '<tr><td><b>'+salesSafe(x.order_number)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.created_at)+'</div></td>'
-            +'<td>'+salesSafe(x.customer)+'<div style="font-size:10px;color:var(--mu)">'+salesSafe(x.state)+'</div></td>'
-            +'<td>'+salesSafe(x.payment_method)+'<div style="font-size:10px;color:var(--mu)">'+inr(x.amount)+'</div></td>'
-            +'<td>'+salesSafe(x.courier)+'<div style="font-size:10px;color:var(--mu)">'+(x.awb?('AWB: '+salesSafe(x.awb)):'No AWB')+'</div></td>'
-            +'<td><b>'+salesSafe(x.label)+'</b>'+errHtml+'</td>'
-            +'<td>'+(x.freight?inr(x.freight):'—')+'</td>'
-            +'<td>'+(act.join(' ')||'—')+'</td></tr>';
-        }).join(''):'<tr><td colspan="7">No shipments match this filter.</td></tr>')+'</tbody>';
+          var payBg=x.payment_method==='COD'?'background:#f3e5c2;color:#7a5618':'background:#dff0e3;color:#275835';
+          var stStyle=x.badge_tone==='danger'?'background:#9b2c2c;color:#fff':x.badge_tone==='warn'?'background:#eedfb9;color:#6e4b15':'background:#232e22;color:#fbf8f1';
+          var acts='';
+          if(x.bucket==='verify_cod'){
+            acts='<button type="button" class="fx-btn" data-sr-action="confirm" data-oid="'+x.order_id+'" style="background:#232e22!important;color:#fff!important;padding:6px 10px;font-size:10px;margin-right:6px;">CONFIRM &amp; PUSH</button>'
+              +'<button type="button" class="fx-btn" data-sr-action="fake" data-oid="'+x.order_id+'" style="background:#fff!important;color:#9b2c2c!important;border:1px solid #d49b9b!important;padding:6px 10px;font-size:10px;">FAKE COD</button>';
+          }else if(x.bucket==='in_shiprocket'){
+            acts='<a href="https://app.shiprocket.in/seller/orders/new" target="_blank" rel="noopener" class="fx-btn" style="text-decoration:none;padding:6px 10px;font-size:10px;margin-right:6px;">OPEN SHIPROCKET ↗</a>'
+              +'<button type="button" class="fx-btn" data-sr-action="sync" data-oid="'+x.order_id+'" style="background:#a0763a!important;color:#fff!important;padding:6px 10px;font-size:10px;">↻ SYNC CHOSEN COURIER</button>';
+          }else if(x.bucket==='transit'){
+            acts='<button type="button" class="fx-btn" data-sr-action="sync" data-oid="'+x.order_id+'" style="background:#232e22!important;color:#fff!important;padding:6px 10px;font-size:10px;">↻ SYNC LIVE AWB</button>';
+          }else if(x.tracking_url){
+            acts='<a href="'+salesSafe(x.tracking_url)+'" target="_blank" rel="noopener" class="fx-btn" style="text-decoration:none;padding:6px 10px;font-size:10px;">TRACK ↗</a>';
+          }else{
+            acts='—';
+          }
+          return '<tr>'
+            +'<td><b>'+salesSafe(x.order_number)+'</b><div style="margin-top:4px"><span style="display:inline-block;padding:2px 7px;border-radius:6px;font-size:9px;font-weight:700;'+payBg+'">'+salesSafe(x.payment_method)+'</span></div></td>'
+            +'<td><b>'+salesSafe(x.customer)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.state)+'</div></td>'
+            +'<td>'+salesSafe(x.courier)+'<div style="font-size:10px;color:var(--mu)">AWB: '+(x.awb?salesSafe(x.awb):'—')+'</div></td>'
+            +'<td style="font-family:var(--font-mono);font-size:11px">'+salesSafe(x.packed_specs)+'</td>'
+            +'<td><span style="display:inline-block;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em;'+stStyle+'">'+salesSafe(x.status_badge)+'</span></td>'
+            +'<td style="white-space:nowrap">'+acts+'</td>'
+            +'</tr>';
+        }).join(''):'<tr><td colspan="6">No shipments match this filter.</td></tr>')+'</tbody>';
     })
     .catch(function(err){$('#fxShipStatus').textContent='Error';$('#fxShipNote').textContent=err.message});
 }
@@ -3082,7 +3204,7 @@ function loadExpenses(){
       var rows=d.expenses||[];
       $('#fxOpTable').innerHTML='<thead><tr><th>Date</th><th>Category</th><th>Title &amp; Vendor</th><th>Base (₹)</th><th>GST ITC</th><th>Total (₹)</th><th>Ref</th><th></th></tr></thead><tbody>'+
         (rows.length?rows.map(function(x){
-          return '<tr><td>'+salesSafe(x.date)+'</td><td>'+salesSafe(x.category_label)+'</td><td><b>'+salesSafe(x.title)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.vendor)+'</div></td><td>'+inr(x.base_amount)+'</td><td>'+inr(x.gst_amount)+'</td><td><b>'+inr(x.amount)+'</b></td><td>'+salesSafe(x.reference)+'</td><td><button type="button" class="fx-btn" data-op-del="'+x.id+'" style="padding:4px 8px;font-size:10px;color:#9c3b2a">Delete</button></td></tr>';
+          return '<tr><td>'+salesSafe(x.date)+'</td><td>'+salesSafe(x.category_label)+'</td><td><b>'+salesSafe(x.title)+'</b><div style="font-size:10px;color:var(--mu)">'+salesSafe(x.vendor)+'</div></td><td>'+inr(x.base_amount)+'</td><td>'+inr(x.gst_amount)+'</td><td><b>'+inr(x.amount)+'</b></td><td>'+salesSafe(x.reference)+'</td><td><button type="button" class="fx-btn" data-op-del="'+x.id+'" style="padding:4px 8px;font-size:10px;color:#9c3b2a">Void</button></td></tr>';
         }).join(''):'<tr><td colspan="8">'+(d.migrated?'No operating expenses logged yet. Add your first ad spend or OpEx above.':'Run makemigrations & migrate first.')+'</td></tr>')+'</tbody>';
     })
     .catch(function(err){$('#fxOpexStatus').textContent='Error';$('#fxOpexNote').textContent=err.message});
@@ -3155,7 +3277,7 @@ if(location.hash==='#financials')open_();
 
 
 <style>
-/* Purchase Order modal — UNCOMMON admin theme */
+/* Purchase Order modal — UNCOMMEN admin theme */
 .po-scrim{position:fixed;inset:0;z-index:300;background:rgba(36,30,20,.62);display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto;backdrop-filter:blur(4px)}
 .po-scrim.open{display:flex}.po-modal{width:min(1180px,100%);max-height:94vh;overflow:auto;background:var(--beige-bg,#EFEBE1);color:var(--text-primary,#241E14);border:1px solid var(--beige-border,#D6CCB5);border-radius:24px;box-shadow:0 24px 80px #0003}
 .po-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;background:rgba(239,235,225,.97);border-bottom:1px solid var(--beige-border,#D6CCB5);backdrop-filter:blur(8px)}
@@ -3174,8 +3296,9 @@ if(location.hash==='#financials')open_();
 <!-- Add Supplier modal -->
 <div class="po-scrim" id="addSupplierScrim" aria-hidden="true" style="z-index:10020">
   <section class="po-modal" role="dialog" aria-modal="true" aria-labelledby="addSupplierTitle" style="max-width:760px">
-    <header class="po-head"><div><div class="po-kicker">UNCOMMON · Vendor master</div><h2 id="addSupplierTitle">Add new supplier</h2></div><button type="button" class="po-close" id="closeAddSupplier" aria-label="Close add supplier">&times;</button></header>
-    <form method="post" action="{% url 'supplier_create' %}">
+    <header class="po-head"><div><div class="po-kicker">UNCOMMEN · Vendor master</div><h2 id="addSupplierTitle">Add new supplier</h2></div><button type="button" class="po-close" id="closeAddSupplier" aria-label="Close add supplier">&times;</button></header>
+    {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<form method="post" action="{% url 'supplier_create' %}">
       {% csrf_token %}
       <div class="po-body">
         <section class="po-section"><h3>Supplier details</h3><div class="po-grid">
@@ -3214,6 +3337,7 @@ if(location.hash==='#financials')open_();
         <p class="po-help">The supplier is saved as a separate record. After saving, the page refreshes and the new supplier will appear in the Purchase Order dropdown.</p>
       </div>
     </form>
+{% endif %}
   </section>
 </div>
 
@@ -3221,10 +3345,11 @@ if(location.hash==='#financials')open_();
 <div class="po-scrim" id="purchaseOrderScrim" aria-hidden="true">
   <section class="po-modal" role="dialog" aria-modal="true" aria-labelledby="purchaseOrderTitle">
     <header class="po-head">
-      <div><div class="po-kicker">UNCOMMON · Procurement</div><h2 id="purchaseOrderTitle">New Purchase Order</h2></div>
+      <div><div class="po-kicker">UNCOMMEN · Procurement</div><h2 id="purchaseOrderTitle">New Purchase Order</h2></div>
       <button type="button" class="po-close" id="purchaseOrderClose" aria-label="Close purchase order">&times;</button>
     </header>
-    <form id="purchaseOrderForm" method="post" action="{% url 'purchase_order_create' %}">
+    {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<form id="purchaseOrderForm" method="post" action="{% url 'purchase_order_create' %}">
       {% csrf_token %}
       <div class="po-body">
         <section class="po-section"><h3>Order details</h3><div class="po-grid">
@@ -3265,6 +3390,7 @@ if(location.hash==='#financials')open_();
         <p class="po-help">Supplier and product choices come from your database. PO number is generated automatically by Django.</p>
       </div>
     </form>
+{% endif %}
   </section>
 </div>
 <script>
@@ -3293,9 +3419,10 @@ if(location.hash==='#financials')open_();
     const logout=host.querySelector('form,.logout-link');
     const dropdown=document.createElement('div');
     dropdown.className='topbar-more-dropdown';
-    dropdown.innerHTML='<button type="button" class="topbar-more-trigger" aria-expanded="false">OTHER <span class="topbar-more-chevron">▾</span></button><div class="topbar-more-menu" hidden></div>';
+    dropdown.innerHTML='<button type="button" class="topbar-more-trigger" aria-expanded="false">⇄ B2B Purchasing Desk <span class="topbar-more-chevron">▾</span></button><div class="topbar-more-menu" hidden></div>';
     const menu=dropdown.querySelector('.topbar-more-menu');
-    [...financeButtons,supplierBtn,openBtn,viewBtn].forEach(button=>menu.appendChild(button));
+    [supplierBtn,openBtn,viewBtn].forEach(button=>menu.appendChild(button));
+    financeButtons.forEach(b=>b.remove());
     if(inventoryLink) inventoryLink.insertAdjacentElement('afterend',dropdown);
     else if(logout) host.insertBefore(dropdown,logout);
     else host.appendChild(dropdown);
@@ -3370,7 +3497,7 @@ if(location.hash==='#financials')open_();
   function exportExcel(){
     calculate();
     const rows=[
-      ['UNCOMMON - PURCHASE ORDER'],
+      ['UNCOMMEN - PURCHASE ORDER'],
       ['Purchase order number',document.getElementById('po_number').value],
       ['Order date',document.getElementById('po_order_date').value],
       ['Expected delivery',document.getElementById('po_delivery_date').value],
@@ -3598,6 +3725,24 @@ tbody tr:hover { background: rgba(198, 156, 92, .12); }
 @media(max-width:900px){.erp-desk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.erp-desk-section{padding:17px}.erp-desk-heading{align-items:flex-start;flex-direction:column}.erp-desk-grid{grid-template-columns:1fr}.erp-desk-card p{min-height:0}}
 
+/* UNCOMMEN editorial admin system — shared treatment for every desk */
+.erp-desk-section{background:#FBF8F1;border:1px solid #D6CCB5;border-radius:5px;box-shadow:0 14px 34px rgba(36,30,20,.055);padding:clamp(20px,2.5vw,30px)}
+.erp-desk-heading h2{font-family:'Libre Caslon Text',serif;font-weight:400;letter-spacing:-.025em}
+.erp-desk-heading p{max-width:720px;color:#6F6350;line-height:1.75}
+.erp-live-label{border-radius:2px;background:#232E22;color:#FBF8F1;border-color:#232E22;letter-spacing:.13em}
+.erp-desk-grid{gap:12px}
+.erp-desk-card{border-radius:4px;background:#F7F4EC;border-color:#D6CCB5;padding:20px;box-shadow:none}
+.erp-desk-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(36,30,20,.07);border-color:#A0763A}
+.erp-desk-no{font-size:9px;letter-spacing:.12em;color:#6F6350}
+.erp-desk-icon{border-radius:3px;background:#E9E0CD;color:#A0763A}
+.erp-desk-card h3{font-family:'Libre Caslon Text',serif;font-size:18px;font-weight:400;letter-spacing:-.01em;color:#241E14}
+.erp-desk-card p{color:#6F6350;font-size:11px;line-height:1.75}
+.erp-desk-action{color:#A0763A;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.035em;text-transform:uppercase}
+.erp-desk-status{border-radius:2px;background:#E9E0CD;color:#6F6350;font-weight:500;letter-spacing:.06em}
+.erp-desk-pending{background:#F1EDE4;border-style:dashed;box-shadow:none}
+.erp-desk-pending:hover{transform:none;box-shadow:none;border-color:#D6CCB5}
+.erp-data-note{color:#6F6350;font:9px/1.8 'IBM Plex Mono',monospace;letter-spacing:.025em}
+
 </style>
 
 <script>
@@ -3606,7 +3751,7 @@ tbody tr:hover { background: rgba(198, 156, 92, .12); }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -3627,7 +3772,7 @@ tbody tr:hover { background: rgba(198, 156, 92, .12); }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);
@@ -3673,5 +3818,605 @@ tbody tr:hover { background: rgba(198, 156, 92, .12); }
 #fxSalesRoas{line-height:1.6}
 @media(max-width:700px){.fx-sales-desk{padding:16px}}
 </style>
+
+<!-- DESKS 10, 11 & 12 MODAL -->
+<div id="extraDeskModal" style="position:fixed;inset:0;z-index:260;background:rgba(36,30,20,0.56);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto;">
+  <div style="width:min(880px,100%);max-height:86vh;overflow:auto;background:#FBF8F1;border:1px solid #D6CCB5;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #D6CCB5;padding-bottom:12px;margin-bottom:16px;">
+      <div>
+        <div id="extraDeskEyebrow" style="font-family:var(--font-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#A0763A;">UNCOMMEN ERP</div>
+        <h2 id="extraDeskTitle" style="font-family:var(--font-serif);font-size:22px;font-weight:500;margin-top:2px;">Desk</h2>
+      </div>
+      <button type="button" onclick="document.getElementById('extraDeskModal').style.display='none'" style="border:1px solid #D6CCB5;background:transparent;width:34px;height:34px;border-radius:10px;font-size:20px;cursor:pointer;">&times;</button>
+    </div>
+    <div id="extraDeskBody" style="font-size:13px;color:#241E14;">Loading...</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const getCsrf = () => decodeURIComponent((document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || '');
+  const pill = document.getElementById('liveFinLockPill');
+  const pillText = document.getElementById('liveFinLockText');
+  const pillBtn = document.getElementById('liveFinLockBtn');
+  let finRemaining = 0;
+  window.isFinanceUnlocked = function() { return finRemaining > 0; };
+  window.setFinanceUnlocked = function(ttl) { finRemaining = Math.max(0, Number(ttl || 900)); renderFinPill(); };
+
+  function renderFinPill() {
+    if (!pill) return;
+    if (finRemaining > 0) {
+      const m = String(Math.floor(finRemaining / 60)).padStart(2, '0');
+      const s = String(finRemaining % 60).padStart(2, '0');
+      pill.style.background = '#e3ece2';
+      pill.style.borderColor = '#9ec09a';
+      pill.style.color = '#315A3A';
+      pillText.textContent = 'Finance: Unlocked ' + m + ':' + s;
+      pillBtn.textContent = 'Lock';
+    } else {
+      pill.style.background = '#f3e8d2';
+      pill.style.borderColor = '#d6ba84';
+      pill.style.color = '#9A702E';
+      pillText.textContent = 'Finance: Locked';
+      pillBtn.textContent = 'Unlock';
+    }
+  }
+
+  async function syncFinPill() {
+    try {
+      const r = await fetch('/admin_panel/api/admin/finance-lock-status/', { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.success) {
+        finRemaining = d.remaining_seconds || 0;
+        renderFinPill();
+      }
+    } catch (e) {}
+  }
+
+  window.syncFinPill = syncFinPill;
+  setInterval(() => { if (finRemaining > 0) { finRemaining--; renderFinPill(); } }, 1000);
+  setInterval(syncFinPill, 15000);
+
+  if (pillBtn) {
+    pillBtn.addEventListener('click', async () => {
+      if (finRemaining > 0) {
+        await fetch('/admin_panel/api/admin/lock-finance/', {
+          method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCsrf() }
+        });
+        finRemaining = 0;
+        renderFinPill();
+      } else if (typeof window.requestFinanceAccess === 'function') {
+        window.requestFinanceAccess('topbar_unlock', () => { finRemaining = 900; renderFinPill(); syncFinPill(); });
+      } else {
+        const trigger = document.querySelector('[data-fin-open]');
+        if (trigger) trigger.click();
+      }
+    });
+  }
+
+  // Re-sync pill whenever finance password form succeeds
+  document.addEventListener('submit', () => { setTimeout(syncFinPill, 900); }, true);
+  syncFinPill();
+
+  window.openExtraDesk = async function(kind) {
+    const modal = document.getElementById('extraDeskModal');
+    const title = document.getElementById('extraDeskTitle');
+    const eyebrow = document.getElementById('extraDeskEyebrow');
+    const body = document.getElementById('extraDeskBody');
+    modal.style.display = 'flex';
+    body.innerHTML = '<p style="font-family:var(--font-mono);font-size:11px;color:#6F6350;">Loading live PostgreSQL records...</p>';
+
+    try {
+      if (kind === 'editions') {
+        eyebrow.textContent = 'DESK 10 · 1-OF-100 EDITION REGISTER';
+        title.textContent = 'Edition & Serials';
+        const r = await fetch('/admin_panel/api/admin/desks/editions/', { credentials: 'same-origin' });
+        const d = await r.json();
+        const rows = d.serials || [];
+        body.innerHTML = rows.length
+          ? '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:10px;">Serial</th><th style="padding:10px;">Piece</th><th style="padding:10px;">Order #</th><th style="padding:10px;">Owner</th><th style="padding:10px;">Status</th></tr></thead><tbody>' +
+            rows.map(x => `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:10px;font-family:var(--font-mono);font-weight:600;">${x.serial_code}</td><td style="padding:10px;">${x.product_name}</td><td style="padding:10px;font-family:var(--font-mono);">${x.order_number || '—'}</td><td style="padding:10px;">${x.owner_name}</td><td style="padding:10px;font-family:var(--font-mono);">${x.status}</td></tr>`).join('') + '</tbody></table>'
+          : '<p style="padding:16px;background:#EFEBE1;border-radius:12px;">No edition serials registered yet. Add 1-of-100 serials in Django Admin or PostgreSQL <code>EditionSerial</code>.</p>';
+      } else if (kind === 'returns') {
+        eyebrow.textContent = 'DESK 11 · RETURNS, QC & RAZORPAY REFUND SYNC';
+        title.textContent = 'Returns & Refunds (Razorpay Synced)';
+        const r = await fetch('/admin_panel/api/admin/desks/returns/', { credentials: 'same-origin' });
+        const d = await r.json();
+        const rows = d.returns || [];
+        const rzp = d.razorpay_refunds || [];
+        const syncBar = d.can_refund
+          ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#EFEBE1;border-radius:12px;">
+               <span id="rzpSyncMsg" style="font-family:var(--font-mono);font-size:11px;color:#6F6350;">Live Razorpay account refund sync &amp; GST Credit Notes (Desk 02).</span>
+               <button type="button" id="rzpSyncBtn" class="fx-btn" style="padding:7px 12px;font-size:10px;">↻ Sync Razorpay Refunds</button>
+             </div>` : '';
+        body.innerHTML = syncBar +
+          '<h3 style="font-family:var(--font-serif);font-size:15px;margin-bottom:8px;">Return Requests &amp; Credit Notes</h3>' +
+          (rows.length
+            ? '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:9px;">Order #</th><th style="padding:9px;">Customer &amp; Item</th><th style="padding:9px;">Refund / CN</th><th style="padding:9px;">Razorpay IDs</th><th style="padding:9px;">Status</th><th style="padding:9px;">Action</th></tr></thead><tbody>' +
+              rows.map(x => `<tr style="border-bottom:1px solid #D6CCB5;">
+                <td style="padding:9px;font-family:var(--font-mono);font-weight:600;">${x.order_number}</td>
+                <td style="padding:9px;"><strong>${x.customer_name}</strong><div style="font-size:11px;color:#6F6350;">${x.item_name}</div></td>
+                <td style="padding:9px;font-family:var(--font-mono);">₹${x.refund_amount}<div style="font-size:10px;color:#A0763A;">${x.credit_note_number}</div></td>
+                <td style="padding:9px;font-family:var(--font-mono);font-size:10px;">Pay: ${x.razorpay_payment_id || '—'}<br>Ref: ${x.razorpay_refund_id || '—'}</td>
+                <td style="padding:9px;font-family:var(--font-mono);font-size:10px;">${x.qc_status}<br><strong>${x.refund_status}</strong></td>
+                <td style="padding:9px;">${(d.can_refund && x.can_refund) ? `<button type="button" class="fx-btn" data-rzp-issue="${x.id}" style="padding:5px 9px;font-size:10px;">Issue Refund</button>` : '—'}</td>
+              </tr>`).join('') + '</tbody></table>'
+            : '<p style="padding:14px;background:#EFEBE1;border-radius:12px;margin-bottom:14px;">No return requests logged yet.</p>') +
+          '<h3 style="font-family:var(--font-serif);font-size:15px;margin-bottom:8px;">Razorpay Refund Ledger (Synced Payments)</h3>' +
+          (rzp.length
+            ? '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:8px;">Order #</th><th style="padding:8px;">Customer</th><th style="padding:8px;">Amount</th><th style="padding:8px;">Payment ID</th><th style="padding:8px;">Refund ID</th><th style="padding:8px;">Status</th></tr></thead><tbody>' +
+              rzp.map(p => `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:8px;font-family:var(--font-mono);">${p.order_number}</td><td style="padding:8px;">${p.customer}</td><td style="padding:8px;font-family:var(--font-mono);">₹${p.amount}</td><td style="padding:8px;font-family:var(--font-mono);font-size:10px;">${p.razorpay_payment_id}</td><td style="padding:8px;font-family:var(--font-mono);font-size:10px;">${p.razorpay_refund_id}</td><td style="padding:8px;font-family:var(--font-mono);font-weight:600;">${p.refund_status}</td></tr>`).join('') + '</tbody></table>'
+            : '<p style="padding:14px;background:#EFEBE1;border-radius:12px;">No Razorpay refunds recorded yet. Click <strong>Sync Razorpay Refunds</strong> above to pull from your Razorpay account.</p>');
+
+        const syncBtn = document.getElementById('rzpSyncBtn');
+        if (syncBtn) {
+          syncBtn.addEventListener('click', async () => {
+            syncBtn.disabled = true; syncBtn.textContent = 'Syncing…';
+            const sr = await fetch('/admin_panel/api/admin/returns/sync-razorpay/', {
+              method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCsrf() }
+            });
+            const sd = await sr.json().catch(() => ({}));
+            const mEl = document.getElementById('rzpSyncMsg');
+            if (mEl) mEl.textContent = sd.message || 'Sync complete.';
+            syncBtn.disabled = false; syncBtn.textContent = '↻ Sync Razorpay Refunds';
+            if (sd.success) setTimeout(() => openExtraDesk('returns'), 500);
+          });
+        }
+        body.querySelectorAll('[data-rzp-issue]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true; btn.textContent = 'Refunding…';
+            const ir = await fetch('/admin_panel/api/admin/returns/issue-refund/', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+              body: JSON.stringify({ id: btn.getAttribute('data-rzp-issue') })
+            });
+            const idata = await ir.json().catch(() => ({}));
+            const mEl = document.getElementById('rzpSyncMsg');
+            if (mEl) mEl.textContent = idata.message || '';
+            openExtraDesk('returns');
+          });
+        });
+      } else if (kind === 'security') {
+        eyebrow.textContent = 'DESK 12 · OWNER SECURITY, AUDIT & RBAC';
+        title.textContent = 'Security, Audit Log & Staff Roles';
+        const [lr, sr] = await Promise.all([
+          fetch('/admin_panel/api/admin/audit-logs/', { credentials: 'same-origin' }),
+          fetch('/admin_panel/api/admin/staff/', { credentials: 'same-origin' })
+        ]);
+        const ld = await lr.json().catch(() => ({}));
+        const sd = await sr.json().catch(() => ({}));
+        const staffRows = (sd.staff || []).map(st =>
+          `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:9px;font-family:var(--font-mono);">${st.email}</td><td style="padding:9px;font-family:var(--font-mono);font-weight:600;">${st.role}</td><td style="padding:9px;">${st.is_active ? 'Active' : 'Disabled'}</td><td style="padding:9px;">${st.totp_enabled ? '2FA Enabled' : 'Password Mode'}</td></tr>`
+        ).join('');
+        const logRows = (ld.logs || []).slice(0, 25).map(l =>
+          `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:8px;font-family:var(--font-mono);font-size:10px;">${(l.timestamp || '').slice(0, 19).replace('T', ' ')}</td><td style="padding:8px;font-family:var(--font-mono);font-weight:600;color:#A0763A;">${l.action}</td><td style="padding:8px;font-family:var(--font-mono);font-size:11px;">${l.actor_email} (${l.actor_role})</td><td style="padding:8px;font-size:11px;">${l.target}</td></tr>`
+        ).join('');
+        body.innerHTML =
+          '<h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:8px;">Staff RBAC Accounts</h3>' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:18px;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:9px;">Email</th><th style="padding:9px;">Role</th><th style="padding:9px;">Status</th><th style="padding:9px;">2FA</th></tr></thead><tbody>' +
+          (staffRows || '<tr><td colspan="4" style="padding:10px;">No staff profiles yet.</td></tr>') + '</tbody></table>' +
+          '<h3 style="font-family:var(--font-serif);font-size:16px;margin-bottom:8px;">Append-Only AdminAuditLog (Latest 25)</h3>' +
+          '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:8px;">Time</th><th style="padding:8px;">Action</th><th style="padding:8px;">Actor</th><th style="padding:8px;">Target</th></tr></thead><tbody>' +
+          (logRows || '<tr><td colspan="4" style="padding:10px;">No audit events recorded yet.</td></tr>') + '</tbody></table>';
+      } else if (kind === 'coupons') {
+        const period = window._couponPeriod || 'monthly';
+        eyebrow.textContent = 'DESK 13 · SYNCED · DESKS 01 / 05 / 12';
+        title.textContent = 'Coupon & Discount Desk';
+        const r = await fetch(`/admin_panel/api/admin/desks/coupons/?period=${encodeURIComponent(period)}`, { credentials: 'same-origin' });
+        const d = await r.json();
+        const m = d.metrics || {};
+        const coupons = d.coupons || [];
+        const redemptions = d.redemptions || [];
+        const pastBuyers = Number(m.eligible_past_buyers || 0);
+        const canWriteCoupons = (d.can_write !== undefined) ? Boolean(d.can_write) : {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}true{% else %}false{% endif %};
+        const errorBanner = (!d.success && d.message)
+          ? `<div style="background:#FFF3CD;border:1px solid #D9B45A;color:#5C4200;padding:10px 14px;border-radius:10px;font-family:var(--font-mono);font-size:11px;margin-bottom:12px;">⚠ ${d.message}</div>`
+          : '';
+        const topActionBtn = canWriteCoupons
+          ? `<button type="button" id="ecScrollCreateBtn" style="border:none;border-radius:999px;padding:8px 14px;background:#213327;color:#F6F2E9;font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;cursor:pointer;">+ CREATE COUPON</button>`
+          : '';
+        const periodBar = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#5D5446;">Promo code governance &amp; redemption ledger · Synced live to Desk 01 (Financial P&amp;L Discounts), Desk 05 (Sales &amp; ROAS), and Desk 12 (Audit Log)</div>
+              <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:#6F6350;margin-top:4px;">SYNCED · DESKS 01 / 05 / 12 · ${pastBuyers} PAST BUYER(S) ELIGIBLE FOR EMAIL</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              ${topActionBtn}
+              <div style="display:inline-flex;gap:6px;background:#EFEBE1;padding:4px;border-radius:999px;">
+                ${['weekly', 'monthly', 'quarterly'].map(p => `<button type="button" data-ec-period="${p}" style="border:none;border-radius:999px;padding:6px 12px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;cursor:pointer;background:${period === p ? '#213327' : 'transparent'};color:${period === p ? '#F6F2E9' : '#3E362B'};">${p.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+          </div>`;
+        const createForm = canWriteCoupons ? `
+          <div id="ecCreateCard" style="background:#EFEBE1;padding:16px;border-radius:14px;margin-bottom:16px;border:1px solid #DFD7C6;">
+            <h3 style="font-family:var(--font-serif);font-size:16px;margin:0 0 12px;">Create New Coupon Code</h3>
+            <form id="extraCouponForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;">
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Code *</label><input id="ecCode" required placeholder="E.G. UNCOMMEN15" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;text-transform:uppercase;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Type</label><select id="ecType" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"><option value="PERCENT">Percentage (%)</option><option value="FLAT">Flat (₹)</option></select></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Value *</label><input id="ecVal" type="number" step="0.01" min="0.01" required placeholder="10" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Min Order (₹)</label><input id="ecMin" type="number" step="0.01" min="0" value="0" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Max Cap (₹)</label><input id="ecCap" type="number" step="0.01" min="0" placeholder="Optional" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Usage Limit</label><input id="ecLimit" type="number" min="1" placeholder="Unlimited" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Expiry Date</label><input id="ecExp" type="date" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div><label style="display:block;font-size:11px;margin-bottom:4px;">Note / Campaign</label><input id="ecDesc" type="text" placeholder="Launch drop / VIP" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #D6CCB5;background:#F7F4EC;"></div>
+              <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid #DDD4C1;">
+                <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#2E2A24;cursor:pointer;">
+                  <input id="ecSendMail" type="checkbox" checked style="width:16px;height:16px;accent-color:#213327;">
+                  <span>Email this coupon to all previously purchased customers (<strong>${pastBuyers}</strong> eligible)</span>
+                </label>
+                <button type="submit" id="ecSubmitBtn" style="border:none;border-radius:999px;padding:10px 20px;background:#213327;color:#F6F2E9;font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;cursor:pointer;">+ CREATE &amp; EMAIL COUPON</button>
+              </div>
+            </form>
+            <div id="ecMsg" style="font-family:var(--font-mono);font-size:11px;margin-top:10px;color:#315A3A;">${window._lastCouponMsg || ''}</div>
+          </div>` : '';
+        window._lastCouponMsg = '';
+        body.innerHTML =
+          errorBanner +
+          periodBar +
+          `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;">
+            <div style="background:#EFEBE1;padding:12px;border-radius:12px;"><div style="font-size:11px;color:#6F6350;">Active Coupons</div><strong style="font-size:19px;">${m.active_coupons || 0}</strong></div>
+            <div style="background:#EFEBE1;padding:12px;border-radius:12px;"><div style="font-size:11px;color:#6F6350;">Total Redemptions</div><strong style="font-size:19px;">${m.total_redemptions || 0}</strong></div>
+            <div style="background:#EFEBE1;padding:12px;border-radius:12px;"><div style="font-size:11px;color:#6F6350;">Total Discount Given</div><strong style="font-size:19px;">₹${Number(m.total_discount_given || 0).toLocaleString('en-IN')}</strong></div>
+            <div style="background:#EFEBE1;padding:12px;border-radius:12px;"><div style="font-size:11px;color:#6F6350;">Avg Discount / Order</div><strong style="font-size:19px;">₹${Number(m.avg_discount_per_order || 0).toLocaleString('en-IN')}</strong></div>
+          </div>` +
+          createForm +
+          `<h3 style="font-family:var(--font-serif);font-size:16px;margin:0 0 8px;">Active &amp; Archived Coupons</h3>
+          <div style="overflow-x:auto;margin-bottom:16px;">
+          <table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:8px;">CODE</th><th style="padding:8px;">OFFER</th><th style="padding:8px;">MIN ORDER</th><th style="padding:8px;">USAGE</th><th style="padding:8px;">EXPIRY</th><th style="padding:8px;">STATUS</th><th style="padding:8px;">ACTION</th></tr></thead><tbody>` +
+          (coupons.length ? coupons.map(c => {
+            const offerTxt = c.discount_type === 'PERCENT'
+              ? `${c.discount_value}%${c.max_discount_amount ? ' (cap ₹' + Number(c.max_discount_amount).toLocaleString('en-IN') + ')' : ''}`
+              : `₹${Number(c.discount_value).toLocaleString('en-IN')} OFF`;
+            const noteSub = (c.description && c.description !== '—') ? `<div style="font-family:var(--font-sans);font-size:11px;font-weight:400;color:#6F6350;">${c.description}</div>` : '';
+            const actionBtns = canWriteCoupons
+              ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button type="button" class="fx-btn" data-ec-toggle="${c.id}" style="padding:4px 8px;font-size:10px;">${c.is_active ? 'Pause' : 'Activate'}</button>
+                  ${c.is_active ? `<button type="button" class="fx-btn" data-ec-mail="${c.id}" data-ec-code="${c.code}" style="padding:4px 8px;font-size:10px;background:#213327;color:#F6F2E9;">Mail Buyers</button>` : ''}
+                </div>`
+              : 'Read-Only';
+            return `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:8px;font-family:var(--font-mono);font-weight:600;">${c.code}${noteSub}</td><td style="padding:8px;font-family:var(--font-mono);">${offerTxt}</td><td style="padding:8px;">₹${Number(c.min_order_amount || 0).toLocaleString('en-IN')}</td><td style="padding:8px;">${c.used_count}${c.usage_limit ? ' / ' + c.usage_limit : ' / ∞'}</td><td style="padding:8px;font-size:11px;">${c.valid_until}</td><td style="padding:8px;font-family:var(--font-mono);">${c.status}</td><td style="padding:8px;">${actionBtns}</td></tr>`;
+          }).join('') : '<tr><td colspan="7" style="padding:10px;">No coupons created yet.</td></tr>') +
+          `</tbody></table></div>
+          <h3 style="font-family:var(--font-serif);font-size:16px;margin:0 0 8px;">Recent Redemptions (Synced to Desk 01 P&amp;L &amp; Desk 05 ROAS)</h3>
+          <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#E9E0CD;text-align:left;font-family:var(--font-mono);font-size:10px;"><th style="padding:8px;">DATE</th><th style="padding:8px;">CODE</th><th style="padding:8px;">ORDER</th><th style="padding:8px;">CUSTOMER</th><th style="padding:8px;">DISCOUNT</th></tr></thead><tbody>` +
+          (redemptions.length ? redemptions.map(x => `<tr style="border-bottom:1px solid #D6CCB5;"><td style="padding:8px;font-size:12px;">${x.created_at}</td><td style="padding:8px;font-family:var(--font-mono);font-weight:600;">${x.code}</td><td style="padding:8px;font-family:var(--font-mono);">${x.order_number}</td><td style="padding:8px;">${x.customer}</td><td style="padding:8px;font-family:var(--font-mono);color:#8C2D2D;">-₹${Number(x.discount_amount || 0).toLocaleString('en-IN')}</td></tr>`).join('') : '<tr><td colspan="5" style="padding:10px;">No coupon redemptions in this period yet.</td></tr>') +
+          '</tbody></table></div>';
+
+        const scrollBtn = document.getElementById('ecScrollCreateBtn');
+        if (scrollBtn) {
+          scrollBtn.addEventListener('click', () => {
+            const card = document.getElementById('ecCreateCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = document.getElementById('ecCode');
+            if (inp) inp.focus();
+          });
+        }
+        const sendChk = document.getElementById('ecSendMail');
+        const subBtn = document.getElementById('ecSubmitBtn');
+        if (sendChk && subBtn) {
+          sendChk.addEventListener('change', () => {
+            subBtn.textContent = sendChk.checked ? '+ CREATE & EMAIL COUPON' : '+ CREATE COUPON';
+          });
+        }
+        body.querySelectorAll('[data-ec-period]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            window._couponPeriod = btn.getAttribute('data-ec-period');
+            openExtraDesk('coupons');
+          });
+        });
+        const ecForm = document.getElementById('extraCouponForm');
+        if (ecForm) {
+          ecForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const btn = document.getElementById('ecSubmitBtn');
+            const msgEl = document.getElementById('ecMsg');
+            const sendMail = document.getElementById('ecSendMail') ? document.getElementById('ecSendMail').checked : true;
+            if (btn) { btn.disabled = true; btn.textContent = sendMail ? 'CREATING & EMAILING...' : 'CREATING...'; }
+            const payload = {
+              code: (document.getElementById('ecCode').value || '').trim().toUpperCase(),
+              discount_type: document.getElementById('ecType').value,
+              discount_value: document.getElementById('ecVal').value,
+              min_order_amount: document.getElementById('ecMin').value || '0',
+              max_discount_amount: document.getElementById('ecCap').value || null,
+              usage_limit: document.getElementById('ecLimit').value || null,
+              valid_until: document.getElementById('ecExp').value || null,
+              description: (document.getElementById('ecDesc').value || '').trim(),
+              send_to_customers: sendMail,
+            };
+            const cr = await fetch('/admin_panel/api/admin/coupons/create/', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [,''])[1] },
+              body: JSON.stringify(payload),
+            });
+            const cd = await cr.json();
+            if (cd.success) {
+              window._lastCouponMsg = cd.message || 'Coupon created.';
+              openExtraDesk('coupons');
+            } else {
+              if (btn) { btn.disabled = false; btn.textContent = sendMail ? '+ CREATE & EMAIL COUPON' : '+ CREATE COUPON'; }
+              if (msgEl) { msgEl.style.color = '#8C2D2D'; msgEl.textContent = cd.message || 'Could not create coupon.'; }
+            }
+          });
+        }
+        body.querySelectorAll('[data-ec-toggle]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const cid = Number(btn.getAttribute('data-ec-toggle'));
+            const tr = await fetch('/admin_panel/api/admin/coupons/toggle/', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [,''])[1] },
+              body: JSON.stringify({ id: cid }),
+            });
+            const td = await tr.json();
+            window._lastCouponMsg = td.message || 'Coupon updated.';
+            openExtraDesk('coupons');
+          });
+        });
+        body.querySelectorAll('[data-ec-mail]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const cid = Number(btn.getAttribute('data-ec-mail'));
+            const code = btn.getAttribute('data-ec-code') || '';
+            if (!confirm(`Email coupon ${code} to all previously purchased customers?`)) return;
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            const mr = await fetch('/admin_panel/api/admin/coupons/broadcast/', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [,''])[1] },
+              body: JSON.stringify({ id: cid }),
+            });
+            const md = await mr.json();
+            window._lastCouponMsg = md.message || 'Broadcast complete.';
+            openExtraDesk('coupons');
+          });
+        });
+      }
+    } catch (err) {
+      body.innerHTML = '<p style="color:#8A3027;font-family:var(--font-mono);font-size:11px;">Error loading desk: ' + err.message + '</p>';
+    }
+  };
+})();
+</script>
+
+<!-- UNIFIED 4-TAB B2B PURCHASING & AES-256-GCM CLOUD VAULT DESK -->
+<div class="po-scrim" id="b2bDeskScrim" aria-hidden="true" style="z-index:10030;">
+  <section class="po-modal" role="dialog" aria-modal="true" style="max-width:960px;">
+    <header class="po-head">
+      <div>
+        <div class="po-kicker">UNCOMMEN · PROCUREMENT, VENDOR MASTER &amp; ENCRYPTED CLOUD VAULT</div>
+        <h2>B2B Purchasing Desk</h2>
+      </div>
+      <button type="button" class="po-close" id="closeB2bDesk" aria-label="Close B2B Desk">&times;</button>
+    </header>
+    <div class="po-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" id="b2bDeskTabs">
+        <button type="button" class="po-btn" data-b2b-pane="registry">Purchase Registry ({{ purchase_orders|length|default:0 }})</button>
+        <button type="button" class="po-btn" data-b2b-pane="newpo">+ New Purchase Order</button>
+        <button type="button" class="po-btn" data-b2b-pane="supplier">+ Add Supplier ({{ suppliers|length|default:0 }})</button>
+        <button type="button" class="po-btn primary" data-b2b-pane="vault">Goods Receipt, Bills &amp; Cloud Vault (<span id="b2bVaultCount">0</span> PDFs)</button>
+      </div>
+
+      <!-- Pane 1: Registry -->
+      <div data-b2b-section="registry" hidden>
+        <section class="po-section">
+          <h3>Purchase Order Registry</h3>
+          <div class="po-table-wrap">
+            <table class="po-table">
+              <thead><tr><th>PO #</th><th>Supplier</th><th>Date</th><th>Total (₹)</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for po in purchase_orders %}
+                <tr><td><strong>{{ po.po_number }}</strong></td><td>{{ po.supplier.company_name }}</td><td>{{ po.order_date }}</td><td>₹{{ po.grand_total }}</td><td>{{ po.get_status_display }}</td></tr>
+                {% empty %}
+                <tr><td colspan="5">No purchase orders recorded yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pane 2: New PO shortcut -->
+      <div data-b2b-section="newpo" hidden>
+        <section class="po-section">
+          <h3>Create New Purchase Order</h3>
+          <p class="po-help" style="margin-bottom:12px;">Launch the full multi-line Purchase Order builder with GST &amp; Excel export.</p>
+          <button type="button" class="po-btn primary" id="b2bOpenFullPoBtn">Open Full Purchase Order Builder ↗</button>
+        </section>
+      </div>
+
+      <!-- Pane 3: Supplier Directory & Quick Add -->
+      <div data-b2b-section="supplier" hidden>
+        <section class="po-section">
+          <h3>Supplier Directory ({{ suppliers|length|default:0 }})</h3>
+          <p class="po-help" style="margin-bottom:10px;">Bank account numbers are encrypted at rest with AES-256-GCM. Saved suppliers appear immediately in Purchase Orders, Vendor Bills &amp; Desk 03.</p>
+          <button type="button" class="po-btn primary" id="b2bOpenAddSupBtn" style="margin-bottom:14px;">+ Add New Supplier</button>
+          <div class="po-table-wrap">
+            <table class="po-table">
+              <thead><tr><th>Code</th><th>Company &amp; Contact</th><th>Registration &amp; Terms</th><th>GSTIN</th></tr></thead>
+              <tbody>
+                {% for s in suppliers %}
+                <tr>
+                  <td><strong>{{ s.supplier_code }}</strong></td>
+                  <td><strong>{{ s.company_name }}</strong><div style="font-size:11px;color:#6F6350;">{{ s.contact_person }} · {{ s.phone }}</div></td>
+                  <td>{{ s.get_tax_registration_type_display }}<div style="font-size:11px;color:#6F6350;">{{ s.payment_terms_days }}d · Limit ₹{{ s.credit_limit }}</div></td>
+                  <td>{{ s.gstin|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No suppliers added yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pane 4: Goods Receipt, Vendor Bills & AES-256-GCM Encrypted Cloud Vault -->
+      <div data-b2b-section="vault">
+        <section class="po-section">
+          <h3>1. Record Goods Receipt (Updates Stock)</h3>
+          <form id="b2bQuickGrForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;">
+            <div class="po-field">
+              <label>Product Received</label>
+              <select id="b2bGrProduct" required>
+                {% for p in procurement_products %}<option value="{{ p.id }}">{{ p.name }} (Stock: {{ p.stock|default:0 }})</option>{% endfor %}
+              </select>
+            </div>
+            <div class="po-field">
+              <label>Accepted Qty</label>
+              <input id="b2bGrQty" type="number" min="1" value="5" required>
+            </div>
+            <div class="po-field">
+              <button type="submit" class="po-btn primary">POST GOODS RECEIPT &amp; UPDATE STOCK</button>
+            </div>
+          </form>
+          <p class="po-help" id="b2bGrMsg"></p>
+        </section>
+
+        <section class="po-section">
+          <h3>2. Post Vendor Bill &amp; Encrypt PDF to Cloud</h3>
+          <form id="b2bVaultUploadForm" enctype="multipart/form-data" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+            <div class="po-field">
+              <label>Supplier</label>
+              <select id="b2bBillSupplier" name="supplier_id" required>
+                {% for s in suppliers %}<option value="{{ s.pk }}">{{ s.company_name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="po-field"><label>Supplier Invoice #</label><input name="invoice_number" id="b2bBillInv" placeholder="INV/26-27/042" required></div>
+            <div class="po-field"><label>Total (₹)</label><input name="amount" id="b2bBillAmt" type="number" step="0.01" value="5900" required></div>
+            <div class="po-field"><label>GST ITC (₹)</label><input name="gst_total" id="b2bBillGst" type="number" step="0.01" value="900"></div>
+            <div class="po-field"><label>Attach B2B Invoice PDF (AES-256-GCM)</label><input name="attachment" id="b2bBillFile" type="file" accept="application/pdf" required></div>
+            <div class="po-field">
+              <label>Encrypted Cloud Folder</label>
+              <select name="folder" id="b2bBillFolder">
+                <option value="Leather_Suppliers">/Leather_Suppliers/</option>
+                <option value="Packaging_Boxes">/Packaging_Boxes/</option>
+                <option value="Freight_Customs">/Freight_Customs/</option>
+              </select>
+            </div>
+            <div class="po-field" style="grid-column:1/-1;"><button type="submit" class="po-btn primary" style="width:100%;">POST BILL &amp; ENCRYPT PDF</button></div>
+          </form>
+          <p class="po-help" id="b2bBillMsg"></p>
+        </section>
+
+        <section class="po-section">
+          <h3>3. Cloud Drive Encrypted Vault — B2B Invoice PDFs</h3>
+          <div style="padding:8px 12px;border-radius:10px;background:#e3ece2;color:#275835;font-family:var(--font-mono);font-size:10px;margin-bottom:10px;">🔒 AES-256-GCM · KEY_V1 · GOOGLE DRIVE (ENCRYPTED)</div>
+          <div id="b2bFolderPills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;max-width:340px;">
+            <input id="b2bNewFolderInput" placeholder="New folder..." style="flex:1;padding:8px 10px;">
+            <button type="button" id="b2bAddFolderBtn" class="po-btn primary">+ FOLDER</button>
+          </div>
+          <div class="po-table-wrap">
+            <table class="po-table" id="b2bVaultTable">
+              <thead><tr><th>Encrypted PDF</th><th>Folder</th><th>Supplier &amp; Bill</th><th>Amount</th><th>Action</th></tr></thead>
+              <tbody><tr><td colspan="5">Loading encrypted vault...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  const scrim = document.getElementById('b2bDeskScrim');
+  if (!scrim) return;
+  const getCsrf = () => decodeURIComponent((document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || '');
+  let activeFolder = 'all';
+
+  function showPane(name) {
+    document.querySelectorAll('#b2bDeskTabs [data-b2b-pane]').forEach(b => {
+      b.classList.toggle('primary', b.dataset.b2bPane === name);
+    });
+    document.querySelectorAll('[data-b2b-section]').forEach(s => {
+      s.hidden = s.dataset.b2bSection !== name;
+    });
+    if (name === 'vault') loadVault();
+  }
+
+  async function loadVault() {
+    try {
+      const r = await fetch('/admin_panel/api/admin/b2b-vault/?folder=' + encodeURIComponent(activeFolder), { credentials: 'same-origin' });
+      const d = await r.json();
+      if (!r.ok) return;
+      document.getElementById('b2bVaultCount').textContent = d.total || 0;
+      const pillsEl = document.getElementById('b2bFolderPills');
+      const folders = d.folders || [];
+      pillsEl.innerHTML = `<button type="button" class="po-btn ${activeFolder==='all'?'primary':''}" data-vf="all">ALL (${d.total||0})</button>` +
+        folders.map(f => `<button type="button" class="po-btn ${activeFolder===f.folder_name?'primary':''}" data-vf="${f.folder_name}">📁 ${f.folder_name.toUpperCase()} (${f.count})</button>`).join('');
+      const rows = d.files || [];
+      document.querySelector('#b2bVaultTable tbody').innerHTML = rows.length ? rows.map(f => `
+        <tr>
+          <td><strong>🔒 ${f.encrypted_filename}</strong><div style="font-size:10px;color:#6F6350;">SHA256: ${f.sha256}</div></td>
+          <td>/${f.folder_name}/</td>
+          <td>${f.supplier_name}<div style="font-size:10px;color:#6F6350;">${f.bill_number} · ${f.invoice_number}</div></td>
+          <td>₹${f.amount}</td>
+          <td><a href="/admin_panel/api/admin/b2b-vault/${f.id}/decrypt/" target="_blank" class="po-btn" style="text-decoration:none;padding:6px 10px;font-size:10px;">DECRYPT PDF ↗</a></td>
+        </tr>`).join('') : '<tr><td colspan="5">No encrypted PDFs in this folder yet.</td></tr>';
+    } catch (e) {}
+  }
+
+  window.openB2bVaultDesk = function(pane) {
+    window.requestFinanceAccess('purchase_view', () => {
+      scrim.classList.add('open');
+      scrim.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      showPane(pane || 'vault');
+    });
+  };
+
+  document.getElementById('closeB2bDesk')?.addEventListener('click', () => { scrim.classList.remove('open'); document.body.style.overflow = ''; });
+  document.getElementById('b2bDeskTabs')?.addEventListener('click', e => { const b = e.target.closest('[data-b2b-pane]'); if (b) showPane(b.dataset.b2bPane); });
+  document.getElementById('b2bFolderPills')?.addEventListener('click', e => { const b = e.target.closest('[data-vf]'); if (b) { activeFolder = b.dataset.vf; loadVault(); } });
+  document.getElementById('b2bAddFolderBtn')?.addEventListener('click', () => {
+    const val = (document.getElementById('b2bNewFolderInput').value || '').trim().replace(/[^A-Za-z0-9_-]/g, '_');
+    if (!val) return;
+    const sel = document.getElementById('b2bBillFolder');
+    const opt = document.createElement('option'); opt.value = val; opt.textContent = '/' + val + '/';
+    sel.appendChild(opt); sel.value = val;
+    document.getElementById('b2bNewFolderInput').value = '';
+  });
+  document.getElementById('b2bOpenFullPoBtn')?.addEventListener('click', () => { scrim.classList.remove('open'); document.querySelector('[data-purchase-open]')?.click(); });
+  document.getElementById('b2bOpenAddSupBtn')?.addEventListener('click', () => { scrim.classList.remove('open'); document.getElementById('addSupplierScrim')?.classList.add('open'); });
+
+  document.getElementById('b2bQuickGrForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await fetch('/admin_panel/api/admin/b2b/quick-receipt/', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+      body: JSON.stringify({ product_id: document.getElementById('b2bGrProduct').value, accepted_qty: document.getElementById('b2bGrQty').value })
+    });
+    const d = await r.json().catch(() => ({}));
+    document.getElementById('b2bGrMsg').textContent = d.message || '';
+  });
+
+  document.getElementById('b2bVaultUploadForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const sel = document.getElementById('b2bBillSupplier');
+    if (sel && sel.selectedOptions[0]) fd.set('supplier_name', sel.selectedOptions[0].textContent);
+    const r = await fetch('/admin_panel/api/admin/b2b-vault/upload/', {
+      method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCsrf() }, body: fd
+    });
+    const d = await r.json().catch(() => ({}));
+    document.getElementById('b2bBillMsg').textContent = d.success ? ('Encrypted & posted: ' + d.encrypted_filename + (d.bill_number ? ' (' + d.bill_number + ')' : '')) : (d.message || 'Upload failed.');
+    if (d.success) { e.target.reset(); loadVault(); }
+  });
+
+  // Add "Goods Receipt, Bills & Cloud Vault" button directly into the B2B Purchasing Desk dropdown menu
+  setTimeout(() => {
+    const menu = document.querySelector('.topbar-more-menu');
+    if (menu && !document.getElementById('openB2bVaultMenuBtn')) {
+      const vb = document.createElement('button');
+      vb.id = 'openB2bVaultMenuBtn';
+      vb.type = 'button';
+      vb.className = 'fx-btn';
+      vb.textContent = '🔒 Goods Receipt, Bills & Cloud Vault';
+      vb.addEventListener('click', () => window.openB2bVaultDesk('vault'));
+      menu.appendChild(vb);
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>

@@ -773,7 +773,7 @@ select {
     }
 }
 
-/* Exact UNCOMMON homepage loading animation */
+/* Exact UNCOMMEN homepage loading animation */
 .site-loader { gap:0; }
 .site-loader .preloader-content { display:flex; flex-direction:column; align-items:center; gap:24px; }
 .site-loader .preloader-logo { display:block; width:min(360px,84vw); height:auto; overflow:visible; }
@@ -802,11 +802,12 @@ select {
 }
 
 </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
 
-<div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading UNCOMMON">
+<div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading UNCOMMEN">
     <div class="preloader-content">
         <svg viewBox="115 42 282 200" class="preloader-logo" aria-label="UNCOMMEN">
       <!-- 1. Large C + Lower Swash -->
@@ -846,7 +847,7 @@ select {
     <div class="auth-header">
         <a href="{% url 'customer_home' %}"
            class="brand-logo"
-           aria-label="UNCOMMON home">
+           aria-label="UNCOMMEN home">
             <svg viewBox="115 42 282 200" class="brand-inline-logo" aria-label="UNCOMMEN">
       <!-- 1. Large C + Lower Swash -->
       <g class="uc-group-c uc-monogram-shadow">
@@ -1026,14 +1027,14 @@ select {
     </div>
 </div>
 
-<!-- UNCOMMON SITE FOOTER -->
+<!-- UNCOMMEN SITE FOOTER -->
 <footer class="site-footer">
     <div class="footer-main">
 
         <div class="footer-brand-block">
             <a class="footer-brand-logo"
                href="{% url 'customer_home' %}"
-               aria-label="UNCOMMON home">
+               aria-label="UNCOMMEN home">
                 <svg viewBox="115 42 282 200" class="footer-inline-logo" aria-label="UNCOMMEN">
       <!-- 1. Large C + Lower Swash -->
       <g class="uc-group-c uc-monogram-shadow">
@@ -1309,7 +1310,7 @@ document.addEventListener('keydown', event => {
     let hideTimer;
     let loaderStartTime = Date.now();
 
-    const MIN_LOADING_TIME = 2500;
+    const MIN_LOADING_TIME = 0;
     const MAX_LOADING_TIME = 12000;
 
     let isTransitioning = false;
@@ -1382,7 +1383,7 @@ document.addEventListener('keydown', event => {
         }, MAX_LOADING_TIME);
     }
 
-    window.addEventListener('load', hideLoader);
+    document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
 
     window.addEventListener('pageshow', event => {
         if (event.persisted) {

@@ -1,3 +1,5 @@
+from decimal import Decimal
+from django.core.exceptions import PermissionDenied
 from django.db import models
 
 # Create your models here.
@@ -77,6 +79,20 @@ class Product(models.Model):
         blank=True,
         default="",
         help_text="HSN or SAC code for GST reporting"
+    )
+
+    packaging_cost = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("120.00"),
+        help_text="Internal packaging cost per unit (Admin only)"
+    )
+
+    est_shiprocket_cost = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("85.00"),
+        help_text="Estimated Shiprocket freight cost per unit (Admin only)"
     )
 
     stock = models.PositiveIntegerField(default=0)
@@ -847,6 +863,11 @@ class VendorPaymentAllocation(models.Model):
         return f"{self.payment.payment_number} → {self.bill.bill_number}"
 
 
+class VoidOnlyQuerySet(models.QuerySet):
+    def delete(self):
+        raise PermissionDenied("OperatingExpense cannot be bulk-deleted. Use is_voided=True.")
+
+
 class OperatingExpense(models.Model):
     """Database-backed operating expenses & ad spend feeding Financial Desk (01) and ROAS (05)."""
 
@@ -884,10 +905,30 @@ class OperatingExpense(models.Model):
     reference = models.CharField(max_length=100, blank=True)
     notes = models.TextField(blank=True)
     created_by = models.CharField(max_length=150, blank=True)
+    is_voided = models.BooleanField(default=False, db_index=True)
+    voided_by = models.CharField(max_length=180, blank=True, default="")
+    voided_at = models.DateTimeField(null=True, blank=True)
+    void_reason = models.CharField(max_length=255, blank=True, default="")
+    # Future-proof Meta Marketing API / Google Ads API daily sync columns
+    source = models.CharField(
+        max_length=20,
+        choices=[("MANUAL", "Manual Entry"), ("META_ADS", "Meta Ads API"), ("GOOGLE_ADS", "Google Ads API")],
+        default="MANUAL",
+        db_index=True,
+    )
+    external_sync_key = models.CharField(max_length=120, unique=True, null=True, blank=True)
+    campaign_id = models.CharField(max_length=80, blank=True, default="")
+    ad_clicks = models.PositiveIntegerField(default=0)
+    ad_impressions = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = VoidOnlyQuerySet.as_manager()
 
     class Meta:
         ordering = ["-expense_date", "-id"]
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("OperatingExpense cannot be deleted. Use is_voided=True.")
 
     @property
     def base_amount(self):
@@ -908,3 +949,198 @@ class OperatingExpense(models.Model):
 
     def __str__(self):
         return f"{self.expense_date} · {self.get_category_display()} · ₹{self.amount}"
+
+# =============================================================================
+# ERP SECURITY, RBAC, AUDIT, B2B VAULT & DPDP MODELS (Merged)
+# =============================================================================
+
+class AdminProfile(models.Model):
+    ROLE_CHOICES = [
+        ("OWNER", "Owner / Founder"),
+        ("FINANCE_ADMIN", "Finance Admin"),
+        ("OPS_STAFF", "Operations Staff"),
+        ("VIEW_ONLY", "View-Only Auditor"),
+    ]
+    email = models.EmailField(unique=True)
+    full_name = models.CharField(max_length=120, blank=True)
+    password_hash = models.CharField(max_length=256)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="OPS_STAFF")
+    is_active = models.BooleanField(default=True)
+    totp_secret = models.TextField(blank=True, default="")
+    totp_enabled = models.BooleanField(default=False)
+    failed_login_attempts = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+    finance_failed_attempts = models.PositiveSmallIntegerField(default=0)
+    finance_locked_until = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.email} ({self.role})"
+
+
+class AdminRecoveryCode(models.Model):
+    admin = models.ForeignKey(AdminProfile, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=256)
+    is_used = models.BooleanField(default=False)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+
+class AppendOnlyQuerySet(models.QuerySet):
+    def delete(self):
+        raise PermissionDenied("AdminAuditLog is append-only and cannot be deleted.")
+
+    def update(self, **kwargs):
+        raise PermissionDenied("AdminAuditLog is append-only and cannot be modified.")
+
+
+class AdminAuditLog(models.Model):
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+    actor_email = models.CharField(max_length=180)
+    actor_role = models.CharField(max_length=32)
+    action = models.CharField(max_length=48, db_index=True)
+    target = models.CharField(max_length=255)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    status_code = models.PositiveSmallIntegerField(default=200)
+
+    objects = AppendOnlyQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-timestamp"]
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("AdminAuditLog is append-only and cannot be deleted.")
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise PermissionDenied("AdminAuditLog entries are immutable once created.")
+        super().save(*args, **kwargs)
+
+
+class EncryptedB2BInvoiceFile(models.Model):
+    provider = models.CharField(max_length=64, default="Google Drive (Encrypted)")
+    folder_name = models.CharField(max_length=120, default="Leather_Suppliers")
+    original_filename = models.CharField(max_length=255)
+    encrypted_filename = models.CharField(max_length=255)
+    supplier_name = models.CharField(max_length=180)
+    bill_number = models.CharField(max_length=64, blank=True, default="")
+    invoice_number = models.CharField(max_length=80, blank=True, default="")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    gst_total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    cipher_version = models.CharField(max_length=32, default="AES-256-GCM · v1")
+    sha256_checksum = models.CharField(max_length=64)
+    cloud_url = models.URLField(blank=True, default="")
+    encrypted_file = models.FileField(upload_to="encrypted_b2b_vault/", null=True, blank=True)
+    uploaded_by = models.CharField(max_length=180, blank=True, default="")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+
+class EditionSerial(models.Model):
+    STATUS_CHOICES = [
+        ("AVAILABLE", "Available"),
+        ("ALLOCATED", "Allocated"),
+        ("DISPATCHED", "Dispatched"),
+        ("RETURNED", "Returned"),
+    ]
+    serial_code = models.CharField(max_length=40, unique=True)
+    product_name = models.CharField(max_length=200)
+    order_number = models.CharField(max_length=64, blank=True, default="")
+    owner_name = models.CharField(max_length=160, default="Atelier Vault")
+    certificate_status = models.CharField(max_length=60, default="Ready")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="AVAILABLE")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ReturnRequest(models.Model):
+    order_number = models.CharField(max_length=64, db_index=True)
+    customer_name = models.CharField(max_length=160)
+    item_name = models.CharField(max_length=200)
+    refund_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("18.00"))
+    reason = models.TextField()
+    qc_status = models.CharField(max_length=32, default="Pending QC")
+    refund_status = models.CharField(max_length=32, default="Pending")
+    credit_note_number = models.CharField(max_length=64, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class CustomerErasureRecord(models.Model):
+    CONSENT_CHANNELS = [
+        ("grievance_desk", "Via Grievance Desk (Titan Mail)"),
+        ("dpdp_desk", "Via DPDP Desk (Desk 12)"),
+        ("user_profile", "Via User Profile (Frontend Account)"),
+        ("website_footer", "Via Website Footer (Privacy / Data Request Form)"),
+    ]
+    customer_id = models.PositiveIntegerField(db_index=True)
+    consent_channel = models.CharField(max_length=32, choices=CONSENT_CHANNELS)
+    consent_reference = models.CharField(max_length=120)
+    erased_by = models.CharField(max_length=180)
+    erased_at = models.DateTimeField(auto_now_add=True)
+    retention_note = models.CharField(
+        max_length=255,
+        default="Personal PII purged per DPDP Sec 12(3); anonymized GST tax invoices retained per GST Sec 36.",
+    )
+
+    class Meta:
+        ordering = ["-erased_at"]
+
+
+# =============================================================================
+# DESK 13: COUPONS & DISCOUNTS (Synced to Desk 01 P&L, Desk 05 ROAS & Desk 12 Audit)
+# =============================================================================
+
+class Coupon(models.Model):
+    class DiscountType(models.TextChoices):
+        PERCENT = "PERCENT", "Percentage (%)"
+        FLAT = "FLAT", "Flat Amount (INR)"
+
+    code = models.CharField(max_length=40, unique=True, db_index=True)
+    description = models.CharField(max_length=220, blank=True, default="")
+    discount_type = models.CharField(max_length=12, choices=DiscountType.choices, default=DiscountType.PERCENT)
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO)
+    max_discount_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    used_count = models.PositiveIntegerField(default=0)
+    valid_from = models.DateTimeField(null=True, blank=True)
+    valid_until = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_by = models.CharField(max_length=180, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        self.code = (self.code or "").strip().upper()
+        super().save(*args, **kwargs)
+
+    def compute_discount(self, order_subtotal: Decimal) -> Decimal:
+        amt = Decimal(str(order_subtotal or "0"))
+        if amt < (self.min_order_amount or ZERO):
+            return ZERO
+        if self.discount_type == self.DiscountType.PERCENT:
+            disc = (amt * self.discount_value / Decimal("100")).quantize(Decimal("0.01"))
+            if self.max_discount_amount is not None:
+                disc = min(disc, self.max_discount_amount)
+        else:
+            disc = min(self.discount_value, amt)
+        return max(ZERO, disc.quantize(Decimal("0.01")))
+
+    def __str__(self):
+        unit = "%" if self.discount_type == self.DiscountType.PERCENT else " INR"
+        return f"{self.code} ({self.discount_value}{unit})"
+
+
+class CouponRedemption(models.Model):
+    coupon = models.ForeignKey(Coupon, on_delete=models.PROTECT, related_name="redemptions")
+    order_number = models.CharField(max_length=64, db_index=True)
+    customer_label = models.CharField(max_length=160, blank=True, default="")
+    discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
+    order_total = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.coupon.code} on {self.order_number} (-₹{self.discount_amount})"

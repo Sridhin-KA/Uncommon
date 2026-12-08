@@ -1591,6 +1591,7 @@
         @media(max-width:420px){.header-brand-logo{width:78px;max-height:52px}}
         @media(prefers-reduced-motion:reduce){.site-loader .uc-group-c,.site-loader .uc-group-u,.site-loader .uc-cutout-band,.site-loader .uc-bars,.site-loader .uc-wordmark,.site-loader .preloader-progress{animation:none!important}.site-loader,.site-loader.is-hidden{transition:none}}
     </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 
@@ -1723,7 +1724,8 @@
 
 
         <li class="nav-item">
-            <a href="{% url 'view_customers' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}" class="nav-link">
 
                 <span class="nav-number">
                     01
@@ -1732,11 +1734,13 @@
                 Customers
 
             </a>
+{% endif %}
         </li>
 
 
         <li class="nav-item">
-            <a href="{% url 'view_products' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_products' %}" class="nav-link">
 
                 <span class="nav-number">
                     02
@@ -1745,11 +1749,13 @@
                 Products
 
             </a>
+{% endif %}
         </li>
 
 
         <li class="nav-item">
-            <a href="{% url 'view_categories' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_categories' %}" class="nav-link">
 
                 <span class="nav-number">
                     03
@@ -1758,11 +1764,13 @@
                 Categories
 
             </a>
+{% endif %}
         </li>
 
 
         <li class="nav-item">
-            <a href="{% url 'view_orders' %}" class="nav-link active">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_orders' %}" class="nav-link active">
 
                 <span class="nav-number">
                     04
@@ -1771,12 +1779,14 @@
                 Orders
 
             </a>
+{% endif %}
         </li>
 
 
         <li class="nav-item">
 
-            <a href="{% url 'admin_feedback' %}" class="nav-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'admin_feedback' %}" class="nav-link">
 
                 <span class="nav-number">
                     05
@@ -1785,7 +1795,19 @@
                 Feedback
 
             </a>
+{% endif %}
 
+        </li>
+
+        <li class="nav-item">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="nav-link">
+                <span class="nav-number">06</span>
+                Purchase Orders
+            </a>
+{% endif %}
+{% endif %}
         </li>
 
     </ul>
@@ -1921,6 +1943,14 @@
     </section>
 
 
+
+    <section class="control-panel" style="border-left:4px solid var(--accent-forest);margin-bottom:18px;font-size:12px;color:var(--text-muted);line-height:1.6;">
+        <strong style="color:var(--text-primary);font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;">Shiprocket Fulfillment Rule:</strong>
+        <strong>Prepaid (Razorpay)</strong> orders auto-confirm &amp; push to Shiprocket <em>New Orders</em> (₹0 deducted; choose courier in Shiprocket dashboard).
+        <strong>COD</strong> orders stay held as <em>PENDING (Verify COD)</em> until you verify phone/address and click <strong>Confirm &amp; Push SR</strong> (or flag <strong>Fake COD</strong>).
+        <a href="https://app.shiprocket.in/seller/orders/new" target="_blank" rel="noopener" style="color:var(--accent-ochre);font-weight:600;margin-left:8px;">Open Shiprocket Dashboard ↗</a>
+    </section>
+
     <!-- =====================================
          SEARCH / FILTER
     ====================================== -->
@@ -2005,12 +2035,14 @@
 
             {% if search or status %}
 
-                <a
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
                     href="{% url 'view_orders' %}"
                     class="clear-btn"
                 >
                     Clear
                 </a>
+{% endif %}
 
             {% endif %}
 
@@ -2228,9 +2260,51 @@
                                         </button>
 
 
+
+                                        {% if order.payment_method == 'COD' and order.status == 'PENDING' %}
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
+                                            type="button"
+                                            class="action-btn status-btn"
+                                            style="background:var(--accent-forest);color:#fff;border-color:var(--accent-forest);"
+                                            data-order-id="{{ order.id }}"
+                                            data-order-num="{{ order.order_number }}"
+                                            onclick="confirmAndPushCod(this)"
+                                            title="Verify COD phone/address and push to Shiprocket New Orders"
+                                        >
+                                            Confirm &amp; Push SR
+                                        </button>
+{% endif %}
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
+                                            type="button"
+                                            class="action-btn"
+                                            style="color:var(--danger);border-color:#c7a59e;"
+                                            data-order-id="{{ order.id }}"
+                                            data-order-num="{{ order.order_number }}"
+                                            onclick="cancelFakeCod(this)"
+                                        >
+                                            Fake COD
+                                        </button>
+{% endif %}
+                                        {% elif order.status == 'CONFIRMED' or order.status == 'SHIPPED' %}
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
+                                            type="button"
+                                            class="action-btn view-btn"
+                                            data-order-id="{{ order.id }}"
+                                            onclick="syncOrderShiprocket(this)"
+                                            title="Pull chosen courier, AWB, freight & live tracking from Shiprocket"
+                                        >
+                                            ↻ Sync SR
+                                        </button>
+{% endif %}
+                                        {% endif %}
+
                                         <!-- STATUS -->
 
-                                        <button
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                                             type="button"
                                             class="action-btn status-btn"
 
@@ -2245,6 +2319,7 @@
                                             Status
 
                                         </button>
+{% endif %}
 
 
                                     </div>
@@ -2659,7 +2734,8 @@
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             method="POST"
             id="statusForm"
         >
@@ -2756,17 +2832,20 @@
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-primary"
                 >
                     Update Status
                 </button>
+{% endif %}
 
             </div>
 
 
         </form>
+{% endif %}
 
 
     </div>
@@ -3095,7 +3174,7 @@
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -3116,7 +3195,7 @@
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);
@@ -3140,6 +3219,55 @@
   }, true);
   window.UNCOMMENLoader = { show: showLoader, hide: hideLoader };
 })();
+</script>
+
+
+<script>
+function getCookie(name){const m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]+)'));return m?decodeURIComponent(m[1]):'';}
+async function confirmAndPushCod(btn){
+    if(!confirm('Confirm COD order #' + btn.dataset.orderNum + ' after verifying customer phone & address, and push to Shiprocket New Orders?')) return;
+    btn.disabled=true; btn.textContent='Pushing...';
+    try{
+        const res=await fetch('/admin_panel/api/admin/shiprocket/confirm-cod/',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+            body:JSON.stringify({order_id:btn.dataset.orderId})
+        });
+        const d=await res.json().catch(()=>({}));
+        alert(d.message||(d.success?'Order confirmed and pushed to Shiprocket New Orders. Pick courier in Shiprocket.':'Failed to push.'));
+        if(d.success) window.location.reload();
+        else { btn.disabled=false; btn.textContent='Confirm & Push SR'; }
+    }catch(e){ alert('Error: '+e.message); btn.disabled=false; btn.textContent='Confirm & Push SR'; }
+}
+async function cancelFakeCod(btn){
+    if(!confirm('Cancel COD order #' + btn.dataset.orderNum + ' as Fake / Unverified COD? (Logged to Desk 04 & Desk 12)')) return;
+    btn.disabled=true; btn.textContent='Cancelling...';
+    try{
+        const res=await fetch('/admin_panel/api/admin/shiprocket/cancel-cod/',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+            body:JSON.stringify({order_id:btn.dataset.orderId,reason:'Fake / Unverified COD address'})
+        });
+        const d=await res.json().catch(()=>({}));
+        alert(d.message||(d.success?'COD order cancelled and logged.':'Cancel failed.'));
+        if(d.success) window.location.reload();
+        else { btn.disabled=false; btn.textContent='Fake COD'; }
+    }catch(e){ alert('Error: '+e.message); btn.disabled=false; btn.textContent='Fake COD'; }
+}
+async function syncOrderShiprocket(btn){
+    btn.disabled=true; btn.textContent='Syncing...';
+    try{
+        const res=await fetch('/admin_panel/api/admin/shiprocket/sync-awb/',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+            body:JSON.stringify({order_id:btn.dataset.orderId})
+        });
+        const d=await res.json().catch(()=>({}));
+        alert(d.message||(d.success?'Synced courier, AWB & tracking from Shiprocket.':'No AWB assigned in Shiprocket yet.'));
+        if(d.success) window.location.reload();
+        else { btn.disabled=false; btn.textContent='↻ Sync SR'; }
+    }catch(e){ alert('Error: '+e.message); btn.disabled=false; btn.textContent='↻ Sync SR'; }
+}
 </script>
 
 </body>

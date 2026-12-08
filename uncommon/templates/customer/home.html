@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -10,12 +10,76 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#EFEBE1">
-    <title>UNCOMMEN — Crafted Once. Inscribed to One.</title>
-    <meta name="description" content="Singular lifestyle artifacts issued in strictly finite allocations, crafted for an audience of one.">
+<title>UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India</title>
+    <meta name="description" content="UNCOMMEN curates numbered, limited-edition luxury lifestyle artifacts in India. Strictly capped at 100 pieces per design — never restocked.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="{% static 'images/hero-inset.webp' %}" fetchpriority="high">
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India">
+    <meta property="og:description" content="Numbered luxury pieces crafted in India, strictly capped at 100 iterations per design. Once vaulted, never reproduced.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India">
+    <meta name="twitter:description" content="Numbered luxury pieces crafted in India, strictly capped at 100 iterations per design. Once vaulted, never reproduced.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <!-- Structured Data: Organization + WebSite -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.uncommen.in/#organization",
+          "name": "UNCOMMEN",
+          "url": "https://www.uncommen.in/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.uncommen.in{% static 'customer/images/uncommon-logo.png' %}"
+          },
+          "email": "Contact@uncommen.in",
+          "telephone": "+91-7051259897",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "Contact@uncommen.in",
+            "telephone": "+91-7051259897",
+            "areaServed": "IN",
+            "availableLanguage": "en"
+          }{% if marketing.INSTAGRAM_URL or marketing.X_URL %},
+          "sameAs": [
+            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %},
+            {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
+          ]{% endif %}
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.uncommen.in/#website",
+          "url": "https://www.uncommen.in/",
+          "name": "UNCOMMEN",
+          "description": "Limited-edition numbered luxury lifestyle artifacts crafted in India — maximum 100 pieces per design, never restocked.",
+          "inLanguage": "en-IN",
+          "publisher": {
+            "@id": "https://www.uncommen.in/#organization"
+          }
+        }
+      ]
+    }
+    </script>
+    {% include 'customer/_marketing_head.html' %}
+
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg:#EFEBE1; --card:#FBF8F1; --subtle:#E9E0CD; --border:#D6CCB5;
@@ -766,21 +830,21 @@
 .uc-cutout-band {
   fill: #efede0;
   transform-origin: 256px 144px;
-  animation: ucBandSlice 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ucBandSlice 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .uc-group-c {
-  animation: ucSlideC 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ucSlideC 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .uc-group-u {
-  animation: ucSlideU 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ucSlideU 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .uc-bars {
   transform-origin: 256px 144px;
-  animation: ucBarsExpand 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ucBarsExpand 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .uc-wordmark {
   transform-origin: 256px 144px;
-  animation: ucWordmarkReveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ucWordmarkReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes ucSlideC {
   0% { opacity: 0; transform: translateX(36px); }
@@ -2758,6 +2822,8 @@ body.in-room-view .room-landing-view {
       }
     </style>
 
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 <body class="is-loading">
 <!-- Fullscreen UNCOMMEN Preloader -->
@@ -2808,15 +2874,15 @@ body.in-room-view .room-landing-view {
         </nav>
 
         <div class="nav-actions">
-            <a class="wishlist-link" href="{% url 'wishlist_view' %}" aria-label="Private Vault" title="Private Vault">
-                <span class="wishlist-symbol" aria-hidden="true">♡</span><span class="wishlist-label">Private Vault</span>
+            <a class="wishlist-link" href="{% url 'wishlist_view' %}" aria-label="Wishlist" title="Wishlist">
+                <span class="wishlist-symbol" aria-hidden="true">♡</span><span class="wishlist-label">Wishlist</span>
             </a>
             <a class="bag-link" href="{{ bag_url|default:'/bag/' }}" aria-label="Shopping bag">
-                <span>Acquisition</span><span class="bag-count"></span>
+                <span>Bag</span><span class="bag-count" id="bag-count">{{ bag_count|default:0 }}</span>
             </a>
             <div class="nav-dropdown account-dropdown">
                 <button type="button" class="account-trigger" aria-expanded="false" aria-haspopup="true" onclick="toggleDropdown(this)">
-                    {% if customer %}{{ customer.name|truncatechars:12 }}{% else %}Patron Identity{% endif %}
+                    {% if customer %}{{ customer.name|truncatechars:12 }}{% else %}Account{% endif %}
                     <span class="account-chevron" aria-hidden="true">⌄</span>
                 </button>
                 <div class="nav-dropdown-menu account-menu">
@@ -2824,7 +2890,7 @@ body.in-room-view .room-landing-view {
                         <div class="account-menu-heading">Signed in as {{ customer.name }}</div>
                          <a href="{% url 'customer_profile' %}">My Profile<span aria-hidden="true">↗</span></a>
                         <a href="{{ my_orders_url|default:'/my-orders/' }}">My Orders <span aria-hidden="true">↗</span></a>
-                        <a href="{% url 'wishlist_view' %}">Private Vault <span aria-hidden="true">↗</span></a>
+                        <a href="{% url 'wishlist_view' %}">Wishlist <span aria-hidden="true">↗</span></a>
                         <form action="{% url 'customer_logout' %}" method="POST">
                             {% csrf_token %}
                             <button type="submit" class="dropdown-logout">Logout <span aria-hidden="true">↗</span></button>
@@ -2862,31 +2928,18 @@ body.in-room-view .room-landing-view {
             </div>
             <div class="hero-art">
                 <video class="hero-image" autoplay muted loop playsinline preload="metadata"
+                       poster="{% static 'images/hero-inset.webp' %}"
                        aria-label="UCOMMEN editorial hero film">
-                    <source src="{% static 'videos/hero-loop.mp4' %}" type="video/mp4">
+                    <source src="{% static 'videos/hero-loop-optimized.mp4' %}" type="video/mp4">
                     Your browser does not support the video element.
                 </video>
                 <img class="hero-inset"
-                     src="{% static 'images/hero-inset.jpg' %}"
+                     src="{% static 'images/hero-inset.webp' %}"
                      alt="Brushed metal pen and binder clip on a keyboard"
-                     loading="eager">
+                     loading="eager" fetchpriority="high" width="360" height="450" decoding="async">
                 <div class="number-seal"><strong>No. 001</strong><span>Yours alone</span></div>
                 <div class="art-caption">UNCOMMEN — Objects beyond the ordinary</div>
             </div>
-        </div>
-    </section>
-
-    <section class="manifesto">
-        <div class="wrap manifesto-inner">
-            <div class="eyebrow">The UNCOMMEN position</div>
-            <h2>We do not build for demographic trends. We build for an audience of one.</h2>
-            <p>Mass luxury is a contradiction. True distinction cannot be manufactured in volume. We curate the antidote to the expected: essential allocations for men, singular expressions within  for her, or access to The Hundred our registry of strictly finite creations. The pursuit is never consensus. The pursuit is setting self apart from the ordinary.</p>
-            <div class="manifesto-images" aria-label="A glimpse into the collection">
-                <img src="{% static 'images/manifesto-1.jpg' %}" alt="Artisan engraving an intricate copper vessel by hand" loading="lazy">
-                <img src="{% static 'images/manifesto-2.jpg' %}" alt="Traditional metalworking with heated metal in a workshop" loading="lazy">
-                <img src="{% static 'images/manifesto-3.jpg' %}" alt="Handcrafted wooden wristwatch with a natural wood finish" loading="lazy">
-            </div>
-            <div class="manifesto-note">Crafted for those who refuse to be categorized by the market.</div>
         </div>
     </section>
 
@@ -2901,7 +2954,7 @@ body.in-room-view .room-landing-view {
             </div>
             <div class="rooms">
                 <a class="room" href="{% url 'section_products' 'HIM' %}">
-                    <img src="{% static 'images/room-him.jpg' %}" alt="Explore the UCOMMEN collection for him" loading="lazy">
+                    <img src="{% static 'images/room-him.webp' %}" alt="Explore the UNCOMMEN luxury collection for him" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
                         <div class="room-count">Room 01 · {{ him_count }} available</div>
@@ -2911,7 +2964,7 @@ body.in-room-view .room-landing-view {
                     </div>
                 </a>
                 <a class="room" href="{% url 'section_products' 'HER' %}">
-                    <img src="{% static 'images/room-her.jpg' %}" alt="Explore INSOLO for her" loading="lazy">
+                    <img src="{% static 'images/room-her.webp' %}" alt="Explore the UNCOMMEN luxury collection for her" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
                         <div class="room-count">Room 02 · {{ her_count }} available</div>
@@ -2921,7 +2974,7 @@ body.in-room-view .room-landing-view {
                     </div>
                 </a>
                 <a class="room" href="{% url 'section_products' 'RARE' %}">
-                    <img src="{% static 'images/room-hundred.jpg' %}" alt="Explore rare and limited pieces in The 100 Registry" loading="lazy">
+                    <img src="{% static 'images/room-hundred.webp' %}" alt="Explore numbered limited-edition pieces in The Hundred by UNCOMMEN" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
                         <div class="room-count">Room 03 · {{ rare_count }} available</div>
@@ -2934,6 +2987,8 @@ body.in-room-view .room-landing-view {
         </div>
     </section>
 
+
+
     <section class="section" id="beginnings">
         <div class="wrap">
             <div class="section-heading">
@@ -2941,7 +2996,7 @@ body.in-room-view .room-landing-view {
                     <div class="eyebrow">Inscribed in The Ledger</div>
                     <h2>Where lineage begins.</h2>
                 </div>
-                <p>Acquisition is rarely premeditated. Your first numbered piece finds you—quietly waiting among the creations below.</p>
+                <p>Bag is rarely premeditated. Your first numbered piece finds you—quietly waiting among the creations below.</p>
             </div>
             <div class="product-grid">
                 {% for product in featured_products %}
@@ -2949,9 +3004,9 @@ body.in-room-view .room-landing-view {
                         <a href="{% url 'section_products' product.category.section %}" aria-label="Explore {{ product.product_name }}">
                             <div class="product-image-wrap">
                                 {% if product.image %}
-                                    <img class="product-image" src="{{ product.image.url }}" alt="{{ product.product_name }}" loading="lazy">
+                                    <img class="product-image" src="{{ product.image.url }}" alt="{{ product.product_name }}" loading="lazy" width="600" height="750" decoding="async">
                                 {% else %}
-                                    <img class="product-image" src="https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700" alt="{{ product.product_name }}" loading="lazy">
+                                    <img class="product-image" src="{% static 'images/hero-inset.webp' %}" alt="{{ product.product_name }}" loading="lazy" width="600" height="750" decoding="async">
                                 {% endif %}
                                 {% if product.is_rare or product.is_limited %}
                                     <span class="product-flag">Rare / Limited</span>
@@ -2973,6 +3028,20 @@ body.in-room-view .room-landing-view {
                 {% endfor %}
             </div>
             <a href="{% url 'section_products' 'HIM' %}" class="text-link">Browse the full catalogue <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <section class="manifesto">
+        <div class="wrap manifesto-inner">
+            <div class="eyebrow">The UNCOMMEN position</div>
+            <h2>We do not build for demographic trends. We build for an audience of one.</h2>
+            <p>Mass luxury is a contradiction. True distinction cannot be manufactured in volume. We curate the antidote to the expected: essential allocations for men, singular expressions within  for her, or access to The Hundred our registry of strictly finite creations. The pursuit is never consensus. The pursuit is setting self apart from the ordinary.</p>
+            <div class="manifesto-images" aria-label="A glimpse into the collection">
+                <img src="{% static 'images/manifesto-1.webp' %}" alt="Artisan engraving an intricate copper vessel by hand" loading="lazy" width="600" height="750" decoding="async">
+                <img src="{% static 'images/manifesto-2.webp' %}" alt="Traditional metalworking with heated metal in a workshop" loading="lazy" width="600" height="750" decoding="async">
+                <img src="{% static 'images/manifesto-3.webp' %}" alt="Handcrafted wooden wristwatch with a natural wood finish" loading="lazy" width="600" height="750" decoding="async">
+            </div>
+            <div class="manifesto-note">Crafted for those who refuse to be categorized by the market.</div>
         </div>
     </section>
 
@@ -3079,7 +3148,7 @@ body.in-room-view .room-landing-view {
             <div class="wrap room-hero-grid">
                 <div class="room-hero-copy">
                     <div class="room-hero-kicker" id="room-hero-kicker">Room 01 · UNCOMMEN Archive for Him</div>
-                    <h1 class="room-hero-title" id="room-hero-title">Objects with weight, patina, and a point of view.</h1>
+                    <h2 class="room-hero-title" id="room-hero-title">Objects with weight, patina, and a point of view.</h2>
                     <p class="room-hero-desc" id="room-hero-desc">Distinctive objects, considered details, and everyday essentials with a point of view. Priced plainly on every shelf and numbered to one buyer.</p>
                     <div class="room-hero-stats">
                         <div class="room-stat-box">
@@ -3098,7 +3167,7 @@ body.in-room-view .room-landing-view {
                 </div>
                 <div class="room-hero-visual">
                     <div class="room-hero-img-frame">
-                        <img id="room-hero-img" data-room-hero-img="HIM" src="https://picsum.photos/seed/uncommon-him/900/700" alt="Room 01 collection editorial visual">
+                        <img id="room-hero-img" data-room-hero-img="HIM" src="{% static 'images/room-him.webp' %}" alt="Room 01 collection editorial visual" width="900" height="700" decoding="async" loading="lazy">
                     </div>
                     <div class="room-hero-seal">
                         <strong id="room-seal-title">Room 01</strong>
@@ -3151,7 +3220,7 @@ body.in-room-view .room-landing-view {
                 </div>
                 <div class="room-hero-visual">
                     <div class="room-hero-img-frame">
-                        <img data-room-hero-img="HER" src="https://picsum.photos/seed/insolo-her/900/700" alt="Room 02 collection editorial visual" loading="lazy">
+                        <img data-room-hero-img="HER" src="{% static 'images/room-her.webp' %}" alt="Room 02 collection editorial visual" loading="lazy" width="900" height="700" decoding="async">
                     </div>
                     <div class="room-hero-seal">
                         <strong>Room 02</strong>
@@ -3204,7 +3273,7 @@ body.in-room-view .room-landing-view {
                 </div>
                 <div class="room-hero-visual">
                     <div class="room-hero-img-frame">
-                        <img data-room-hero-img="RARE" src="https://picsum.photos/seed/uncommon-hundred/900/700" alt="Room 03 collection editorial visual" loading="lazy">
+                        <img data-room-hero-img="RARE" src="{% static 'images/room-hundred.webp' %}" alt="Room 03 collection editorial visual" loading="lazy" width="900" height="700" decoding="async">
                     </div>
                     <div class="room-hero-seal">
                         <strong>Room 03</strong>
@@ -3255,7 +3324,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="{% if product.is_rare or product.is_limited %}true{% else %}false{% endif %}"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3276,7 +3345,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="{% if product.is_rare or product.is_limited %}true{% else %}false{% endif %}"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3297,7 +3366,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="true"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3318,7 +3387,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="{% if product.is_rare or product.is_limited %}true{% else %}false{% endif %}"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3339,7 +3408,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="{% if product.is_rare or product.is_limited %}true{% else %}false{% endif %}"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3360,7 +3429,7 @@ body.in-room-view .room-landing-view {
              data-price="{{ product.price|floatformat:2 }}"
              data-stock="{{ product.stock|default:0 }}"
              data-is-rare="{% if product.is_rare or product.is_limited %}true{% else %}false{% endif %}"
-             data-image="{% if product.image %}{{ product.image.url }}{% else %}https://picsum.photos/seed/uncommon-product-{{ product.id }}/600/700{% endif %}"
+             data-image="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-inset.webp' %}{% endif %}"
 
              data-image2="{% if product.image2 %}{{ product.image2.url }}{% endif %}"
 
@@ -3376,7 +3445,7 @@ body.in-room-view .room-landing-view {
     <section class="room-dossier-dialog" role="dialog" aria-modal="true" aria-labelledby="dossier-title" tabindex="-1">
         <div class="room-dossier-gallery">
             <div class="room-dossier-media">
-                <img id="dossier-img" src="" alt="Product image">
+                <img id="dossier-img" src="" alt="Product image" width="600" height="750" decoding="async" loading="lazy">
                 <span class="dossier-image-count" id="dossier-image-count">01 / 01</span>
                 <button type="button" class="dossier-gallery-arrow dossier-prev" id="dossier-prev" aria-label="Previous image">‹</button>
                 <button type="button" class="dossier-gallery-arrow dossier-next" id="dossier-next" aria-label="Next image">›</button>
@@ -3403,7 +3472,7 @@ body.in-room-view .room-landing-view {
                 <div class="room-dossier-spec-row"><span>Status</span><strong id="dossier-allocation">Available</strong></div>
             </div>
             <div class="dossier-modal-actions">
-                <a href="#" class="btn btn-dark" id="dossier-view-link">View in Full Catalogue →</a>
+                <a href="{% url 'customer_home' %}#catalogue" class="btn btn-dark" id="dossier-view-link">View in Full Catalogue →</a>
                 <button type="button" class="btn btn-outline" id="dossier-reserve-btn">Reserve Release ↗</button>
             </div>
         </div>
@@ -3462,7 +3531,7 @@ body.in-room-view .room-landing-view {
                     <label for="reservation-interest">What are you waiting for?</label>
                     <select id="reservation-interest" name="interest" required>
                         <option value="" selected disabled>Select an upcoming collection</option>
-                        <option value="The 100 Registry — next rare release">The Hundred — next rare release</option>
+                        <option value="The Hundred — next rare release">The Hundred — next rare release</option>
                         <option value="Limited-edition product">A limited-edition piece</option>
                         <option value="New product launch">A new product launch</option>
                         <option value="Any upcoming release">Any upcoming release</option>
@@ -3480,6 +3549,23 @@ body.in-room-view .room-landing-view {
 </div>
 
 <!-- Success / status alert populated from Django messages -->
+{% if messages %}
+<div id="django-flash" hidden aria-hidden="true">
+    {% for message in messages %}
+        <span data-level="{{ message.tags|default:'info' }}">{{ message }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+<div class="reservation-alert" id="reservation-alert" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="reservation-alert-title" aria-describedby="reservation-alert-text" style="position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(36,30,20,0.45);">
+    <div style="width:min(440px,100%);padding:30px 26px;background:#FBF8F1;border:1px solid #D6CCB5;border-radius:14px;text-align:center;color:#241E14;">
+        <div id="reservation-alert-icon" style="width:46px;height:46px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#EAF2EC;border:1px solid #B7D4BF;color:#245235;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h3 id="reservation-alert-title" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500;margin:0 0 8px;">Request received.</h3>
+        <p id="reservation-alert-text" style="color:#6F6350;font-size:13px;line-height:1.7;margin:0 0 20px;"></p>
+        <button type="button" id="reservation-alert-close" style="padding:11px 22px;border:none;border-radius:8px;background:#241E14;color:#F3EEE4;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">Close</button>
+    </div>
+</div>
 
 
 
@@ -3487,14 +3573,40 @@ body.in-room-view .room-landing-view {
 <div class="legal-modal" id="about-modal" aria-hidden="true"><section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-modal-title"><div class="legal-dialog-head"><div><div class="legal-kicker">The story behind the collection</div><h2 id="about-modal-title">About Uncommen</h2><p class="legal-emphasis">Exclusivity Preserved. Restocks Forbidden.</p></div><button class="legal-close" type="button" data-close-legal aria-label="Close About Uncommen">×</button></div>
 <h3>The Luxury of Being One in 100 Out of Millions</h3><p>In an era governed by ubiquitous mass production, true individuality has become the ultimate luxury. Millions move through life enveloped in uniformity—wearing identical silhouettes, carrying repeated products, and surrounding themselves with choices dictated by the masses.</p><p>We forged Uncommen for the discerning few who refuse to conform.</p><p>Uncommen stands as a manifesto against the ordinary: dedicated to those who embody what is singular, rare, and un-repeatable.</p>
 <h3>Journeys Across India for the Unobtainable</h3><p>To bring this vision to life, our specialized sourcing team travels to remote corners, heritage ateliers, and hidden artisanal hubs across India. They seek out master craftsmen and rare design methodologies that cannot be replicated by modern factories.</p><p>We curate these exceptional, obscure creations under an unyielding mandate: a maximum of 100 individually numbered pieces are ever brought into existence.</p>
-<h3>Our Absolute Promise</h3><p>When you acquire a piece from us, that specific edition number is indelibly reserved for you. Once claimed, it transcends ordinary retail and enters the realm of the permanent vault.</p><p>While a product category or physical item type may eventually return to our store in a new form, a design once vaulted will NEVER be restocked or reproduced.</p><p class="legal-emphasis">No reprints. No duplicates. No exceptions.</p><p>Some things in life—once gone—cannot be bought, regardless of price. By capping our releases so strictly, we guarantee that your acquisition remains a personal archetype, exclusively aligned with your journey.</p><p>We do not merely sell products; we are cultivating an elite community of connoisseurs who value true rarity, deep heritage, and unrepeatable sophistication.</p>
+<h3>Our Absolute Promise</h3><p>When you acquire a piece from us, that specific edition number is indelibly reserved for you. Once claimed, it transcends ordinary retail and enters the realm of the permanent vault.</p><p>While a product category or physical item type may eventually return to our store in a new form, a design once vaulted will NEVER be restocked or reproduced.</p><p class="legal-emphasis">No reprints. No duplicates. No exceptions.</p><p>Some things in life—once gone—cannot be bought, regardless of price. By capping our releases so strictly, we guarantee that your bag remains a personal archetype, exclusively aligned with your journey.</p><p>We do not merely sell products; we are cultivating an elite community of connoisseurs who value true rarity, deep heritage, and unrepeatable sophistication.</p>
 <h3>The Uncommen Ethos</h3><ul><li><strong>The Century Limit:</strong> Every design or artefact we unveil is strictly capped at precisely 100 iterations globally.</li><li><strong>Exclusive Ownership:</strong> The moment your order is sealed, your unique serial number is permanently locked to your identity.</li><li><strong>Vaulted in Perpetuity:</strong> Once the 100th piece of a design is claimed, it is archived forever—preserving your exclusivity for a lifetime.</li></ul></section></div>
 
 <div class="legal-modal" id="contact-modal" aria-hidden="true"><section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title"><div class="legal-dialog-head"><div><div class="legal-kicker">Personal service, considered</div><h2 id="contact-modal-title">Contact Us</h2><p class="legal-emphasis">We Are Here to Assist You</p></div><button class="legal-close" type="button" data-close-legal aria-label="Close Contact Us">×</button></div>
 <p>At Uncommen, we value seamless service as much as we value exclusivity. Whether you have an inquiry regarding your reserved edition, order status, or bespoke sourcing, our dedicated team is at your service. We are always open to suggestions.</p><h3>Get in Touch</h3><p><strong>General Inquiries &amp; Support:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a></p><p><strong>Direct Line / Escalations:</strong> <a href="tel:+917051259897">+91 7051259897</a> (Direct line to the Founder)</p><h3>Grievance Redressal</h3><p>We take pride in our commitment to quality and transparency. If you experience any issues with your order, authentication, or service that require immediate resolution, please feel free to reach out to us directly.</p><p><strong>Grievance Email:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> (Please include your Order ID and Serial Number for priority handling)</p><p><strong>Grievance Officer Contact:</strong> <a href="tel:+917051259897">+91 7051259897</a></p><p>Our team typically responds within 24–48 business hours.</p></section></div>
 
 <div class="legal-modal" id="privacy-modal" aria-hidden="true"><section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title"><div class="legal-dialog-head"><div><div class="legal-kicker">Your information, respected</div><h2 id="privacy-modal-title">Privacy Policy</h2></div><button class="legal-close" type="button" data-close-legal aria-label="Close Privacy Policy">×</button></div>
-<p>Uncommen ("we," "us," or "our"), a sole proprietorship based in Bengaluru, Karnataka, is committed to safeguarding your privacy and personal data. This Privacy Policy outlines how we collect, use, process, and protect your information when you visit our website or purchase our limited-edition creations.</p><h3>1. Information We Collect</h3><p>To fulfill your orders and deliver an exceptional experience, we collect personal information you provide directly to us, including:</p><ul><li><strong>Contact &amp; Identity Information:</strong> Full name, phone number, email address, and delivery address.</li><li><strong>Order &amp; Serial Details:</strong> Purchases made, reserved edition/serial numbers assigned to your identity, and transaction history.</li><li><strong>Payment Processing Data:</strong> Financial transactions are processed securely through our authorized payment partner, Razorpay. We do not store or process your credit/debit card details, UPI PINs, or net banking credentials on our servers.</li></ul><h3>2. How We Use Your Information</h3><p>We utilize your personal information exclusively for operational and service excellence:</p><ul><li>Processing, dispatching, and delivering your reserved limited-edition items.</li><li>Verifying and maintaining your unique serial number allocation.</li><li>Communicating order updates, delivery statuses, and customer support responses.</li><li>Complying with legal, tax, and regulatory obligations within India.</li></ul><h3>3. Data Sharing &amp; Security</h3><p>We value your trust and never sell, rent, or trade your personal data to third parties. Your information is shared only with trusted third-party service providers (such as logistics partners and our payment gateway, Razorpay) strictly to complete your orders. We enforce stringent technical and organizational measures to safeguard your data against unauthorized access, loss, or disclosure.</p><h3>4. Your Rights &amp; Grievances</h3><p>You have the right to request access to, correction of, or deletion of your personal data stored with us. For any privacy concerns, data inquiries, or grievances, please contact us at <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or reach us directly at <a href="tel:+917051259897">+91 7051259897</a>.</p></section></div>
+<p>Uncommen ("we," "us," or "our"), a sole proprietorship based in Bengaluru, Karnataka, is committed to safeguarding your privacy and personal data. This Privacy Policy outlines how we collect, use, process, and protect your information when you visit our website or purchase our limited-edition creations.</p><h3>1. Information We Collect</h3><p>To fulfill your orders and deliver an exceptional experience, we collect personal information you provide directly to us, including:</p><ul><li><strong>Contact &amp; Identity Information:</strong> Full name, phone number, email address, and delivery address.</li><li><strong>Order &amp; Serial Details:</strong> Purchases made, reserved edition/serial numbers assigned to your identity, and transaction history.</li><li><strong>Payment Processing Data:</strong> Financial transactions are processed securely through our authorized payment partner, Razorpay. We do not store or process your credit/debit card details, UPI PINs, or net banking credentials on our servers.</li></ul><h3>2. How We Use Your Information</h3><p>We utilize your personal information exclusively for operational and service excellence:</p><ul><li>Processing, dispatching, and delivering your reserved limited-edition items.</li><li>Verifying and maintaining your unique serial number allocation.</li><li>Communicating order updates, delivery statuses, and customer support responses.</li><li>Complying with legal, tax, and regulatory obligations within India.</li></ul><h3>3. Data Sharing &amp; Security</h3><p>We value your trust and never sell, rent, or trade your personal data to third parties. Your information is shared only with trusted third-party service providers (such as logistics partners and our payment gateway, Razorpay) strictly to complete your orders. We enforce stringent technical and organizational measures to safeguard your data against unauthorized access, loss, or disclosure.</p><h3>4. Your Rights &amp; Grievances</h3><p>You have the right to request access to, correction of, or deletion of your personal data stored with us. For any privacy concerns, data inquiries, or grievances, please contact us at <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or reach us directly at <a href="tel:+917051259897">+91 7051259897</a>.</p>
+
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
+                <p>
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
+                </p>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+</section></div>
 
 <div class="legal-modal" id="terms-modal" aria-hidden="true"><section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title"><div class="legal-dialog-head"><div><div class="legal-kicker">Use of our website and services</div><h2 id="terms-modal-title">Terms of Service</h2></div><button class="legal-close" type="button" data-close-legal aria-label="Close Terms of Service">×</button></div>
 <p>Welcome to Uncommen. By accessing our website, browsing our collections, or purchasing our products, you agree to be bound by the following Terms of Service. Please read them carefully before making a purchase.</p><h3>1. Business Identity &amp; Exclusivity Promise</h3><p>Uncommen is a sole proprietorship registered in Bengaluru, Karnataka, India. All products listed on our platform are strictly capped at 100 individually numbered pieces worldwide. Once a specific design reaches its 100-piece allocation, it is permanently vaulted and will never be reproduced or restocked.</p><h3>2. Pricing &amp; Payments</h3><p>All prices listed on our platform are in Indian Rupees (INR) and are inclusive of applicable taxes unless stated otherwise. Payments can be made via Cash on Delivery (COD), Credit/Debit Cards, Net Banking, and UPI. Transactions are securely processed through our integrated payment gateway, Razorpay. We reserve the right to accept, decline, or cancel any order in the event of pricing discrepancies, technical errors, or inventory limitations.</p><h3>3. Order Cancellations</h3><p>You may cancel your order free of charge at any time before dispatch. Once an item has been dispatched from our facility and handed over to our courier partners, the order cannot be cancelled mid-transit and must follow our standard Return Policy upon delivery.</p><h3>4. Intellectual Property &amp; Designs</h3><p>All content, product designs, artwork, graphics, logos, and copy on this website are the exclusive intellectual property of Uncommen. Reproduction, copying, or imitation of our vaulted designs or branding without written consent is strictly prohibited.</p><h3>5. Limitation of Liability &amp; Governing Law</h3><p>Uncommen shall not be liable for any indirect, incidental, or consequential damages resulting from the use of our services or products. These terms are governed by and construed in accordance with the laws of India, and any legal disputes shall be subject to the exclusive jurisdiction of the courts in Bengaluru, Karnataka.</p></section></div>
@@ -3509,7 +3621,7 @@ body.in-room-view .room-landing-view {
     <div class="wrap">
         <div class="footer-main">
             <div>
-                <a href="{% url 'customer_home' %}" class="footer-brand" aria-label="UNCOMMEN home"><img id="footerLogoImg" src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" loading="lazy"></a>
+                <a href="{% url 'customer_home' %}" class="footer-brand" aria-label="UNCOMMEN home"><img id="footerLogoImg" src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" loading="lazy" width="180" height="56" decoding="async"></a>
                 <div class="footer-tagline">ㅤㅤㅤㅤCrafted Once. Inscribed to One.</div>
             </div>
             <div class="footer-columns">
@@ -3531,26 +3643,27 @@ body.in-room-view .room-landing-view {
                         <span class="muted" style="font-size:12px">Signed in as {{ customer.name }}</span>
                         <a href="{% url 'customer_profile' %}">My Profile</a>
                     {% else %}
-                        <a href="{% url 'login' %}">Sign in</a>
+                        <a href="{% url 'user_login' %}">Sign in</a>
                         <a href="{% url 'customer_register' %}">Create an account</a>
                     {% endif %}
                 </div>
                 <div class="footer-col">
                     <strong>Information</strong>
-                    <a href="javascript:void(0)" data-open-legal="about-modal" aria-haspopup="dialog">About Uncommen</a>
-                    <a href="javascript:void(0)" data-open-legal="contact-modal" aria-haspopup="dialog">Contact Us</a>
-                    <a href="javascript:void(0)" data-open-legal="privacy-modal" aria-haspopup="dialog">Privacy Policy</a>
-                    <a href="javascript:void(0)" data-open-legal="terms-modal" aria-haspopup="dialog">Terms of Service</a>
-                    <a href="javascript:void(0)" data-open-legal="refund-modal" aria-haspopup="dialog">Refund &amp; Return Policy</a>
-                    <a href="javascript:void(0)" data-open-legal="shipping-modal" aria-haspopup="dialog">Shipping &amp; Delivery Policy</a>
+                    <a href="{% url 'about_page' %}" data-open-legal="about-modal" aria-haspopup="dialog">About Uncommen</a>
+                    <a href="{% url 'contact_page' %}" data-open-legal="contact-modal" aria-haspopup="dialog">Contact Us</a>
+                    <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal" aria-haspopup="dialog">Privacy Policy</a>
+                    <a href="{% url 'terms_page' %}" data-open-legal="terms-modal" aria-haspopup="dialog">Terms of Service</a>
+                    <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal" aria-haspopup="dialog">Refund &amp; Return Policy</a>
+                    <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal" aria-haspopup="dialog">Shipping &amp; Delivery Policy</a>
                 </div>
             </div>
         </div>
         <div class="footer-bottom">
             <span>© 2026 UNCOMMEN — Crafted Once. Inscribed to One.</span>
-            <span>Considered objects. Uncommon details.</span>
+            <span>Considered objects. UNCOMMEN details.</span>
         </div>
     </div>
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 <script>
@@ -3571,8 +3684,8 @@ body.in-room-view .room-landing-view {
         let hasPlayedWhileVisible = false;
         let wasViewportHidden = false;
 
-        const ASSEMBLY_DURATION = 2450; // Time for U + C monogram & wordmark assembly (ms)
-        const DOCK_DURATION = 920;      // Duration of smooth flight to top-left corner (ms)
+        const ASSEMBLY_DURATION = 1100; // Time for U + C monogram & wordmark assembly (ms)
+        const DOCK_DURATION = 500;      // Duration of smooth flight to top-left corner (ms)
 
         function buildStaticLogoClone(svgClassName, maskId) {
             if (!preloaderLogo) return null;
@@ -3788,6 +3901,22 @@ body.in-room-view .room-landing-view {
             }
         }
 
+        function dismissPreloaderForRoomTransition() {
+            window.clearTimeout(hideTimer);
+            window.clearTimeout(dockTimer);
+            window.clearTimeout(removeTimer);
+            isDismissing = true;
+            document.body.classList.remove('is-loading');
+            document.body.style.overflow = '';
+            if (preloader) {
+                preloader.classList.remove('is-docking');
+                preloader.classList.add('fade-out');
+                preloader.style.opacity = '0';
+                preloader.style.visibility = 'hidden';
+                preloader.style.pointerEvents = 'none';
+            }
+        }
+
         // Start or replay whenever the Preview viewport becomes visible
         function checkVisibilityAndStart() {
             const visible = isViewportVisible();
@@ -3851,6 +3980,17 @@ body.in-room-view .room-landing-view {
             const href = link.getAttribute('href');
             if (!href || href.startsWith('javascript:') || href === '#') return;
 
+            // Collection links use the room-specific door loader below; dismiss the
+            // general logo loader so the two transitions never stack.
+            if (
+                link.matches('.room') ||
+                link.hasAttribute('data-backend-product-link') ||
+                href.includes('section_products')
+            ) {
+                dismissPreloaderForRoomTransition();
+                return;
+            }
+
             if (href.includes('{%') || href.includes('{{')) {
                 event.preventDefault();
                 showPreloader();
@@ -3878,7 +4018,8 @@ body.in-room-view .room-landing-view {
 
         window.uncommonLoader = {
             show: showPreloader,
-            hide: dockAndDismissPreloader
+            hide: dockAndDismissPreloader,
+            hideImmediately: dismissPreloaderForRoomTransition
         };
 
         // Scroll-triggered animation: smoothly transition navbar background to transparent on scroll
@@ -4154,19 +4295,21 @@ body.in-room-view .room-landing-view {
             if (lastFocus) lastFocus.focus();
         }
         function closeAlertBox() {
+            if (!alertBox) return;
             alertBox.classList.remove('is-open');
+            alertBox.style.display = 'none';
             alertBox.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
         }
         document.querySelectorAll('[data-open-reservation]').forEach(btn => btn.addEventListener('click', openModal));
         document.querySelectorAll('[data-close-reservation]').forEach(btn => btn.addEventListener('click', closeModal));
-        modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-        closeAlert.addEventListener('click', closeAlertBox);
-        alertBox.addEventListener('click', event => { if (event.target === alertBox) closeAlertBox(); });
+        if (modal) modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+        if (closeAlert) closeAlert.addEventListener('click', closeAlertBox);
+        if (alertBox) alertBox.addEventListener('click', event => { if (event.target === alertBox) closeAlertBox(); });
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
-                if (alertBox.classList.contains('is-open')) closeAlertBox();
-                else if (modal.classList.contains('is-open')) closeModal();
+                if (alertBox && alertBox.classList.contains('is-open')) closeAlertBox();
+                else if (modal && modal.classList.contains('is-open')) closeModal();
             }
         });
 
@@ -4185,8 +4328,11 @@ body.in-room-view .room-landing-view {
                 alertIcon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01"/><circle cx="12" cy="12" r="9"/></svg>';
                 closeAlert.textContent = 'Got it';
             }
-            alertBox.classList.add('is-open');
-            alertBox.setAttribute('aria-hidden', 'false');
+            if (alertBox) {
+                alertBox.style.display = 'flex';
+                alertBox.classList.add('is-open');
+                alertBox.setAttribute('aria-hidden', 'false');
+            }
             document.body.style.overflow = 'hidden';
         }
     })();
@@ -4265,7 +4411,7 @@ body.in-room-view .room-landing-view {
             heroKicker: 'Room 01 · UCOMMEN Archive for Him',
             heroTitle: 'Objects with weight, patina, and a point of view.',
             heroDesc: 'Distinctive objects, considered details, and everyday essentials with a point of view. Priced plainly on every shelf and numbered to one name.',
-            heroImg: 'https://picsum.photos/seed/uncommon-him/900/700',
+            heroImg: '{% static 'images/room-him.webp' %}',
             sealTitle: 'Room 01',
             sealSub: 'Him · 1 of 100',
             sectionUrl: getBackendRoomUrl('data-him-url', 'HIM'),
@@ -4285,7 +4431,7 @@ body.in-room-view .room-landing-view {
             heroKicker: 'Room 02 · INSOLO Atelier for Her',
             heroTitle: 'A separate point of view. Chosen with quiet confidence.',
             heroDesc: 'Pieces chosen with individuality and quiet confidence in mind. Every edition is created in a limited run of 100 for the audience of one.',
-            heroImg: 'https://picsum.photos/seed/insolo-her/900/700',
+            heroImg: '{% static 'images/room-her.webp' %}',
             sealTitle: 'Room 02',
             sealSub: 'Her · 1 of 100',
             sectionUrl: getBackendRoomUrl('data-her-url', 'HER'),
@@ -4305,7 +4451,7 @@ body.in-room-view .room-landing-view {
             heroKicker: 'Room 03 · The 100 Registry Permanent Vault',
             heroTitle: 'Not everything is made to stay available.',
             heroDesc: 'Discover products marked rare or limited by the UCOMMEN team. The selection is shaped by what is available, with each piece chosen for the character it brings to the collection.',
-            heroImg: 'https://picsum.photos/seed/uncommon-hundred/900/700',
+            heroImg: '{% static 'images/room-hundred.webp' %}',
             sealTitle: 'Room 03',
             sealSub: 'The 100 Registry',
             sectionUrl: getBackendRoomUrl('data-rare-url', 'RARE'),
@@ -4339,7 +4485,7 @@ body.in-room-view .room-landing-view {
             RARE: ['#172116', '#E3BA7C', '#F5F1E6']
         };
         const [bg, accent, fg] = palettes[roomKey] || palettes.HIM;
-        const safeTitle = (title || 'UCOMMEN').replace(/[<>&"']/g, '');
+        const safeTitle = (title || 'UNCOMMEN').replace(/[<>&"']/g, '');
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700">
             <rect width="600" height="700" fill="${bg}"/>
             <rect x="28" y="28" width="544" height="644" rx="18" fill="none" stroke="${accent}" stroke-opacity="0.38" stroke-width="1.5"/>
@@ -4656,7 +4802,7 @@ body.in-room-view .room-landing-view {
 
             card.innerHTML = `
                 <div class="room-card-media" data-inspect-id="${product.id}">
-                    <img src="${product.image || fallbackUri}" alt="${product.name}" loading="lazy">
+                    <img src="${product.image || fallbackUri}" alt="${product.name}" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-card-badges">
                         ${product.isRare ? '<span class="room-serial-pill">Rare / Limited</span>' : `<span class="room-serial-pill">${product.sectionDisplay || room.portalTitle}</span>`}
                     </div>
@@ -4781,9 +4927,10 @@ body.in-room-view .room-landing-view {
         }
     }, { passive: true });
 
-    function playPortalTransition(roomKey, onMidpoint) {
+    function playPortalTransition(roomKey, onMidpoint, onComplete) {
         if (!portalOverlay || isPortalAnimating) {
             if (onMidpoint) onMidpoint();
+            if (onComplete) onComplete();
             return;
         }
         isPortalAnimating = true;
@@ -4813,6 +4960,7 @@ body.in-room-view .room-landing-view {
             portalOverlay.classList.remove('is-active', 'is-opening');
             portalOverlay.setAttribute('aria-hidden', 'true');
             isPortalAnimating = false;
+            if (onComplete) onComplete();
         }, 1420);
     }
 
@@ -4929,10 +5077,22 @@ body.in-room-view .room-landing-view {
         const link = event.target.closest('a[href]');
         if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-        // Allow direct backend product links inside the room grid/dossier when resolved in Django
-        if (link.hasAttribute('data-backend-product-link') || link.id === 'dossier-view-link') {
+        // Product detail navigation uses the active room's door transition.
+        if (link.hasAttribute('data-backend-product-link')) {
             const linkHref = link.getAttribute('href') || '';
             if (linkHref && !linkHref.includes('{%') && linkHref !== '#') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (window.uncommonLoader && window.uncommonLoader.hideImmediately) {
+                    window.uncommonLoader.hideImmediately();
+                }
+                const roomBlock = link.closest('.room-section-block[data-room-section]');
+                const productRoom = roomBlock
+                    ? (roomBlock.getAttribute('data-room-section') || currentRoom)
+                    : currentRoom;
+                playPortalTransition(productRoom, null, () => {
+                    window.location.href = linkHref;
+                });
                 return;
             }
         }
@@ -4942,8 +5102,14 @@ body.in-room-view .room-landing-view {
         if (roomTarget) {
             event.preventDefault();
             event.stopPropagation();
+            if (window.uncommonLoader && window.uncommonLoader.hideImmediately) {
+                window.uncommonLoader.hideImmediately();
+            }
             if (!USE_INPAGE_ROOM_VIEW && !href.includes('{%')) {
-                playPortalTransition(roomTarget, () => {
+                playPortalTransition(roomTarget, null, () => {
+                    try {
+                        sessionStorage.setItem('uncommen-skip-section-loader', '1');
+                    } catch (error) {}
                     window.location.href = href;
                 });
                 return;
@@ -5018,7 +5184,7 @@ body.in-room-view .room-landing-view {
             dossierImg.src = createFallbackSvgDataUri(
                 dossierTitle ? dossierTitle.textContent : 'Product',
                 currentRoom || 'HIM',
-                'UCOMMEN'
+                'UNCOMMEN'
             );
             dossierImg.classList.remove('is-changing');
         };
@@ -5042,7 +5208,7 @@ body.in-room-view .room-landing-view {
     }
 
     function buildDossierGallery(product, roomKey) {
-        const fallback = createFallbackSvgDataUri(product.name, roomKey, product.isRare ? 'RARE' : 'UCOMMEN');
+        const fallback = createFallbackSvgDataUri(product.name, roomKey, product.isRare ? 'RARE' : 'UNCOMMEN');
         const candidateImages = Array.isArray(product.images) ? product.images : [];
         dossierImages = [...new Set([product.image, ...candidateImages].filter(Boolean))].slice(0, 4);
         if (!dossierImages.length) dossierImages = [fallback];
@@ -5055,7 +5221,7 @@ body.in-room-view .room-landing-view {
                 thumb.type = 'button';
                 thumb.className = `dossier-thumb${index === 0 ? ' is-active' : ''}`;
                 thumb.setAttribute('aria-label', `View product image ${index + 1}`);
-                thumb.innerHTML = `<img src="${imageUrl}" alt="" loading="lazy">`;
+                thumb.innerHTML = `<img src="${imageUrl}" alt="" loading="lazy" width="600" height="750" decoding="async">`;
                 thumb.addEventListener('click', () => renderDossierImage(index));
                 const thumbImg = thumb.querySelector('img');
                 thumbImg.addEventListener('error', () => {
@@ -5284,6 +5450,73 @@ body.in-room-view .room-landing-view {
     } else {
         initUncommenLegalModals();
     }
+})();
+</script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
 })();
 </script>
 

@@ -2014,6 +2014,7 @@ body.is-loading { overflow: hidden; }
 
 </style>
 
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 
@@ -2243,7 +2244,8 @@ body.is-loading { overflow: hidden; }
         </a>
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_customers' %}"
             class="nav-link"
         >
@@ -2255,9 +2257,11 @@ body.is-loading { overflow: hidden; }
                 Customers
             </span>
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_products' %}"
             class="nav-link active"
         >
@@ -2284,9 +2288,11 @@ body.is-loading { overflow: hidden; }
             {% endif %}
 
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_categories' %}"
             class="nav-link"
         >
@@ -2298,9 +2304,11 @@ body.is-loading { overflow: hidden; }
                 Categories
             </span>
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'view_orders' %}"
             class="nav-link"
         >
@@ -2312,9 +2320,11 @@ body.is-loading { overflow: hidden; }
                 Orders
             </span>
         </a>
+{% endif %}
 
 
-        <a
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
             href="{% url 'admin_feedback' %}"
             class="nav-link"
         >
@@ -2326,6 +2336,16 @@ body.is-loading { overflow: hidden; }
                 Feedback
             </span>
         </a>
+{% endif %}
+
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="nav-link">
+            <span>06 Purchase Orders</span>
+            <span class="badge">B2B</span>
+        </a>
+{% endif %}
+{% endif %}
 
     </nav>
 
@@ -2384,13 +2404,15 @@ body.is-loading { overflow: hidden; }
 
         {% if categories %}
 
-            <button
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                 class="btn btn-forest"
                 id="openAddModal"
                 type="button"
             >
                 + Add Product
             </button>
+{% endif %}
 
         {% endif %}
 
@@ -2688,6 +2710,10 @@ body.is-loading { overflow: hidden; }
                             </th>
 
                             <th>
+                                Shiprocket Packed (Admin Only)
+                            </th>
+
+                            <th>
                                 Type
                             </th>
 
@@ -2795,6 +2821,8 @@ body.is-loading { overflow: hidden; }
                                     <span class="price">
                                         ₹{{ product.price }}
                                     </span>
+                                    <div style="font-family:var(--font-mono);font-size:8.5px;color:var(--text-muted);margin-top:3px;">Customer sees: Incl. of GST</div>
+                                    {% if product.hsn_code %}<div style="font-family:var(--font-mono);font-size:8.5px;color:var(--accent-ochre);margin-top:2px;">HSN {{ product.hsn_code }} · {{ product.gst_rate|default:18 }}%</div>{% endif %}
 
                                 </td>
 
@@ -2870,6 +2898,14 @@ body.is-loading { overflow: hidden; }
                                 </td>
 
 
+
+                                <!-- SHIPROCKET PACKED SPECS (HIDDEN FROM CUSTOMER) -->
+                                <td>
+                                    <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-primary);">{{ product.weight|default:"0.500" }} kg</div>
+                                    <div style="font-family:var(--font-mono);font-size:8.5px;color:var(--text-muted);margin-top:2px;">{{ product.length|default:"20" }}×{{ product.breadth|default:"15" }}×{{ product.height|default:"10" }} cm</div>
+                                    <span class="tag" style="margin-top:4px;font-size:7.5px;">🔒 Hidden from Customer</span>
+                                </td>
+
                                 <!-- TYPE -->
 
                                 <td>
@@ -2915,7 +2951,8 @@ body.is-loading { overflow: hidden; }
                                     <div class="actions">
 
 
-                                        <button
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                                             type="button"
                                             class="action-btn edit-btn"
 
@@ -2954,9 +2991,11 @@ body.is-loading { overflow: hidden; }
                                         >
                                             Edit
                                         </button>
+{% endif %}
 
                                         {% if channel == 'B2B' %}
-                                            <button
+                                            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                                                 type="button"
                                                 class="action-btn"
                                                 style="background:var(--accent-forest);color:white;"
@@ -2966,9 +3005,11 @@ body.is-loading { overflow: hidden; }
                                             >
                                                 Move to Inventory
                                             </button>
+{% endif %}
                                         {% endif %}
 
-                                        <button
+                                        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                                             type="button"
                                             class="action-btn delete-btn"
 
@@ -2980,6 +3021,7 @@ body.is-loading { overflow: hidden; }
                                         >
                                             Delete
                                         </button>
+{% endif %}
 
                                     </div>
 
@@ -3113,13 +3155,17 @@ body.is-loading { overflow: hidden; }
 
             <br>
 
-            <a
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a
                 href="{% url 'view_categories' %}"
                 class="btn btn-forest"
                 style="display:inline-block;"
             >
                 Create Category
             </a>
+{% endif %}
+{% endif %}
 
         </div>
 
@@ -3158,7 +3204,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             method="POST"
             action="{% url 'add_product' %}"
             enctype="multipart/form-data"
@@ -3305,9 +3352,37 @@ body.is-loading { overflow: hidden; }
                 </div>
 
                 <div class="form-group">
-                    <label>HSN Code</label>
-                    <input type="text" name="hsn_code" class="form-control" maxlength="20" placeholder="Optional HSN code">
+                    <label>HSN Code (Auto-Detected from Name / Category)</label>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" name="hsn_code" id="addHsnCode" class="form-control" maxlength="20" placeholder="Auto-detected or search below">
+                        <button type="button" class="secondary-btn" id="addHsnAutoBtn" style="white-space:nowrap;">Auto-Detect</button>
+                    </div>
+                    <div id="addHsnHint" style="font-family:var(--font-mono);font-size:9px;color:var(--accent-ochre);margin-top:5px;">Type a product name (e.g. Leather Bag, Wine Cellar, Kansa, Papier-Mâché) to auto-detect HSN &amp; GST %.</div>
                 </div>
+                <div style="padding:10px 12px;border-radius:10px;background:#F3EFE4;border:1px solid var(--beige-border);margin-bottom:14px;">
+                    <div style="font-family:var(--font-mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ochre);margin-bottom:4px;">Storefront Preview (What Customer Sees)</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong id="addStorefrontPrice" style="font-family:var(--font-serif);font-size:17px;">₹0.00 <span style="font-size:11px;font-family:var(--font-sans);font-weight:400;color:var(--text-muted);">(Incl. of GST)</span></strong>
+                        <span style="font-family:var(--font-mono);font-size:8px;color:var(--accent-forest);">🔒 Reverse-GST, Razorpay, Packaging, Shiprocket &amp; L×B×H Hidden</span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Packaging Cost (₹ · Admin Only)</label>
+                        <input type="number" name="packaging_cost" id="addPackCost" class="form-control" step="0.01" min="0" value="120">
+                    </div>
+                    <div class="form-group">
+                        <label>Est. Shiprocket Freight (₹ · Admin Only)</label>
+                        <input type="number" name="est_shiprocket_cost" id="addSrCost" class="form-control" step="0.01" min="0" value="85">
+                    </div>
+                </div>
+
+                <div id="addUnitEconBox" style="padding:11px 13px;border-radius:10px;background:var(--beige-bg);border:1px solid var(--beige-border);margin-bottom:16px;font-family:var(--font-mono);font-size:10px;line-height:1.7;">
+                    <div style="font-weight:600;color:var(--accent-forest);text-transform:uppercase;margin-bottom:4px;">🔒 Internal Unit Economics (Admin Only)</div>
+                    <div id="addUnitEconLines" style="color:var(--text-muted);">Enter MRP &amp; Cost Price to preview Reverse-GST, Razorpay 2.36%, Packaging, Shiprocket &amp; Net Profit.</div>
+                </div>
+
 
                 <div class="form-row">
                     <div class="form-group">
@@ -3331,9 +3406,7 @@ body.is-loading { overflow: hidden; }
                     </div>
                 </div>
 
-                <p style="font-size:10px;color:var(--text-muted);margin-bottom:16px;">
-                    Enter packed product measurements for shipping.
-                </p>
+                <div id="addSrTelemetry" style="padding:9px 11px;border-radius:10px;background:#EFECE3;border:1px dashed var(--beige-border);font-family:var(--font-mono);font-size:9.5px;color:var(--text-muted);margin-bottom:16px;">🔒 SHIPROCKET API ONLY (Hidden from Customer) · Volumetric: 0.600 kg · Chargeable: 0.600 kg (1.0 kg slab)</div>
 
 
                 <div class="form-group">
@@ -3451,16 +3524,19 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-forest"
                 >
                     Add Product
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -3496,7 +3572,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             method="POST"
             id="editProductForm"
             enctype="multipart/form-data"
@@ -3802,16 +3879,19 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="btn btn-forest"
                 >
                     Save Changes
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -3828,7 +3908,8 @@ body.is-loading { overflow: hidden; }
             <button type="button" class="modal-close" onclick="closeModal('moveModal')">&times;</button>
         </div>
 
-        <form method="POST" id="moveProductForm">
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form method="POST" id="moveProductForm">
             {% csrf_token %}
             <div class="modal-body">
                 <p style="margin-bottom:18px;line-height:1.6;">
@@ -3856,9 +3937,12 @@ body.is-loading { overflow: hidden; }
 
             <div class="modal-footer">
                 <button type="button" class="secondary-btn" onclick="closeModal('moveModal')">Cancel</button>
-                <button type="submit" class="btn btn-forest">Confirm Move</button>
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button type="submit" class="btn btn-forest">Confirm Move</button>
+{% endif %}
             </div>
         </form>
+{% endif %}
     </div>
 </div>
 
@@ -3895,7 +3979,8 @@ body.is-loading { overflow: hidden; }
         </div>
 
 
-        <form
+        {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<form
             method="POST"
             id="deleteProductForm"
         >
@@ -3941,16 +4026,19 @@ body.is-loading { overflow: hidden; }
                 </button>
 
 
-                <button
+                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<button
                     type="submit"
                     class="danger-btn"
                 >
                     Delete Product
                 </button>
+{% endif %}
 
             </div>
 
         </form>
+{% endif %}
 
     </div>
 
@@ -4410,7 +4498,7 @@ body.is-loading { overflow: hidden; }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -4431,7 +4519,7 @@ body.is-loading { overflow: hidden; }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);
@@ -4454,6 +4542,92 @@ body.is-loading { overflow: hidden; }
     showLoader();
   }, true);
   window.UNCOMMENLoader = { show: showLoader, hide: hideLoader };
+})();
+</script>
+
+
+<script>
+(() => {
+    const HSN_DICT = [
+        {keys:['leather','bag','duffel','briefcase','cellar','wine','trunk','tote','laptop'], code:'4202', rate:18, label:'Leather Bags & Wine Cellar Keepers'},
+        {keys:['handbag','purse','sling','clutch'], code:'420221', rate:18, label:'Leather Handbags'},
+        {keys:['wallet','cardholder','card holder','pouch'], code:'420231', rate:18, label:'Leather Wallets & Cardholders'},
+        {keys:['belt','strap'], code:'4203', rate:18, label:'Leather Belts & Accessories'},
+        {keys:['kansa','brass','copper','bronze','plate','bowl','thali'], code:'7418', rate:12, label:'Hand-Beaten Kansa / Metal Ware'},
+        {keys:['papier','mache','kashmiri','paper','decor'], code:'4823', rate:12, label:'Kashmiri Papier-Mâché Decor'},
+        {keys:['mirror','aranmula','kannadi','statue'], code:'8306', rate:12, label:'Aranmula Kannadi & Craft Statuettes'},
+        {keys:['shirt','linen','kurta','apparel','clothing'], code:'6205', rate:12, label:'Handwoven Apparel'},
+        {keys:['box','packaging','gift'], code:'4819', rate:18, label:'Rigid Gift Packaging'}
+    ];
+
+    const addModal = document.getElementById('addModal');
+    if (!addModal) return;
+    const nameIn = addModal.querySelector('input[name="product_name"]');
+    const priceIn = addModal.querySelector('input[name="price"]');
+    const costIn = addModal.querySelector('input[name="cost_price"]');
+    const gstIn = addModal.querySelector('input[name="gst_rate"]');
+    const hsnIn = document.getElementById('addHsnCode');
+    const hsnHint = document.getElementById('addHsnHint');
+    const packIn = document.getElementById('addPackCost');
+    const srIn = document.getElementById('addSrCost');
+    const wIn = addModal.querySelector('input[name="weight"]');
+    const lIn = addModal.querySelector('input[name="length"]');
+    const bIn = addModal.querySelector('input[name="breadth"]');
+    const hIn = addModal.querySelector('input[name="height"]');
+
+    function detectHsn(force) {
+        const q = (nameIn?.value || '').toLowerCase();
+        const match = HSN_DICT.find(item => item.keys.some(k => q.includes(k)));
+        if (match) {
+            if (force || !hsnIn.value) hsnIn.value = match.code;
+            if (force || !gstIn.value) gstIn.value = match.rate;
+            hsnHint.textContent = 'Detected HSN ' + match.code + ' (' + match.rate + '% GST) — ' + match.label;
+            calcAddEconomics();
+        } else if (force) {
+            hsnHint.textContent = 'No automatic match found — enter HSN manually (e.g. 4202 at 18%).';
+        }
+    }
+
+    function calcAddEconomics() {
+        const mrp = parseFloat(priceIn?.value || '0') || 0;
+        const rate = parseFloat(gstIn?.value || '18') || 18;
+        const cogs = parseFloat(costIn?.value || '0') || 0;
+        const pack = parseFloat(packIn?.value || '120') || 0;
+        const w = parseFloat(wIn?.value || '0.5') || 0.5;
+        const l = parseFloat(lIn?.value || '20') || 20;
+        const b = parseFloat(bIn?.value || '15') || 15;
+        const h = parseFloat(hIn?.value || '10') || 10;
+        const vol = (l * b * h) / 5000;
+        const chg = Math.max(w, vol);
+        const slab = Math.ceil(chg * 2) / 2;
+        const sugSr = slab <= 0.5 ? 85 : slab <= 1.0 ? 135 : 185 + Math.max(0, Math.ceil(slab - 1.5)) * 45;
+        if (!srIn.dataset.manual) srIn.value = sugSr;
+        const srCost = parseFloat(srIn?.value || sugSr) || 0;
+
+        document.getElementById('addSrTelemetry').textContent =
+            '🔒 SHIPROCKET API ONLY (Hidden from Customer) · Dead: ' + w.toFixed(3) + ' kg · Vol: ' + vol.toFixed(3) + ' kg · Chargeable: ' + chg.toFixed(3) + ' kg (' + slab.toFixed(1) + ' kg slab · Est ₹' + sugSr + ')';
+        document.getElementById('addStorefrontPrice').innerHTML =
+            '₹' + mrp.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' <span style="font-size:11px;font-family:var(--font-sans);font-weight:400;color:var(--text-muted);">(Incl. of GST)</span>';
+
+        const base = mrp / (1 + rate / 100);
+        const gst = mrp - base;
+        const rzGross = mrp * 0.0236;
+        const rzEx = rzGross / 1.18;
+        const srEx = srCost / 1.18;
+        const netProfit = base - cogs - pack - rzEx - srEx;
+        const margin = base > 0 ? (netProfit / base) * 100 : 0;
+
+        document.getElementById('addUnitEconLines').innerHTML =
+            'Reverse-GST (' + rate + '%): Base ₹' + base.toFixed(2) + ' + Output GST ₹' + gst.toFixed(2) + ' = MRP ₹' + mrp.toFixed(2) + '<br>' +
+            'Razorpay 2.36%: -₹' + rzGross.toFixed(2) + ' (Ex-GST ₹' + rzEx.toFixed(2) + ') · Packaging: -₹' + pack.toFixed(2) + ' · Shiprocket: -₹' + srCost.toFixed(2) + ' (Ex-GST ₹' + srEx.toFixed(2) + ')<br>' +
+            'COGS: -₹' + cogs.toFixed(2) + ' → <strong style="color:' + (netProfit >= 0 ? '#315A3A' : '#8A3027') + '">Est. Net Profit: ₹' + netProfit.toFixed(2) + ' (' + margin.toFixed(1) + '% margin)</strong>';
+    }
+
+    nameIn?.addEventListener('input', () => detectHsn(false));
+    document.getElementById('addHsnAutoBtn')?.addEventListener('click', () => detectHsn(true));
+    srIn?.addEventListener('input', () => { srIn.dataset.manual = '1'; calcAddEconomics(); });
+    [priceIn, costIn, gstIn, packIn, wIn, lIn, bIn, hIn].forEach(el => el?.addEventListener('input', calcAddEconomics));
+    calcAddEconomics();
 })();
 </script>
 

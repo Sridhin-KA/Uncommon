@@ -1,11 +1,11 @@
-# UNCOMMON – Discover the Uncommon
+# UNCOMMEN – Discover the Uncommen
 
-**UNCOMMON** is a modern e-commerce platform designed to offer unique, stylish, and limited-edition fashion products for men and women. The platform focuses on bringing everyday essentials and exclusive collections together in one shopping experience.
+**UNCOMMEN** is a modern e-commerce platform designed to offer unique, stylish, and limited-edition fashion products for men and women. The platform focuses on bringing everyday essentials and exclusive collections together in one shopping experience.
 
 Users can explore products, manage their shopping bags, place orders, and discover rare collections.
 ## 🌐 Live Website
 
-**Visit UNCOMMON:** Explore the Live Website  https://uncommen.in
+**Visit UNCOMMEN:** Explore the Live Website  https://uncommen.in
  ---
 
 ## 🚀 Features
@@ -209,7 +209,7 @@ The database can be configured using SQLite for local development or PostgreSQL 
 
 ## 👨‍💻 Developer
 
-**UNCOMMON – Discover the Uncommon**
+**UNCOMMEN – Discover the Uncommen**
 
 Developed using Python and Django.
 

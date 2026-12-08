@@ -259,6 +259,7 @@
             .site-loader, .site-loader.is-hidden { transition: none; }
         }
     </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
@@ -376,7 +377,7 @@
 
     let loaderStartTime = Date.now();
     let hideTimer = null;
-    const MIN_LOADING_TIME = 1800;
+    const MIN_LOADING_TIME = 0;
     const MAX_LOADING_TIME = 12000;
 
     function hideLoader() {
@@ -397,7 +398,7 @@
         hideTimer = setTimeout(hideLoader, MAX_LOADING_TIME);
     }
 
-    window.addEventListener("load", hideLoader);
+    document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
     window.addEventListener("pageshow", event => {
         if (event.persisted) {
             clearTimeout(hideTimer);

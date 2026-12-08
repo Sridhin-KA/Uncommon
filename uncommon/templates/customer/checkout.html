@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -12,7 +12,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Checkout | UNCOMMEN</title>
+    <title>Secure Checkout — UNCOMMEN India</title>
+    <meta name="description" content="Complete your UNCOMMEN order securely via Razorpay UPI/cards or Cash on Delivery with complimentary shipping across India.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Secure Checkout — UNCOMMEN India">
+    <meta property="og:description" content="Complete your UNCOMMEN order securely via Razorpay UPI/cards or Cash on Delivery with complimentary shipping across India.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Secure Checkout — UNCOMMEN India">
+    <meta name="twitter:description" content="Complete your UNCOMMEN order securely via Razorpay UPI/cards or Cash on Delivery with complimentary shipping across India.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    {% include 'customer/_marketing_head.html' %}
 
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -135,11 +158,11 @@
 #page-preloader .preloader-logo { display:block; width:min(360px,84vw); height:auto; overflow:visible; }
 #page-preloader .uc-monogram-shadow { filter:drop-shadow(3px 5px 5px rgba(0,0,0,.16)); }
 #page-preloader .uc-fill { fill:#121212; fill-rule:evenodd; }
-#page-preloader .uc-cutout-band { fill:#F3EEE4; transform-origin:256px 144px; animation:ucBandSlice 2.6s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-group-c { animation:ucSlideC 2.6s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-group-u { animation:ucSlideU 2.6s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-bars { transform-origin:256px 144px; animation:ucBarsExpand 2.6s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-wordmark { transform-origin:256px 144px; animation:ucWordmarkReveal 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-cutout-band { fill:#F3EEE4; transform-origin:256px 144px; animation:ucBandSlice 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-group-c { animation:ucSlideC 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-group-u { animation:ucSlideU 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-bars { transform-origin:256px 144px; animation:ucBarsExpand 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-wordmark { transform-origin:256px 144px; animation:ucWordmarkReveal 1.1s cubic-bezier(.22,1,.36,1) forwards; }
 #page-preloader .preloader-bar { width:140px; height:3px; background:rgba(18,18,18,.10); border-radius:99px; overflow:hidden; }
 #page-preloader .preloader-progress { height:100%; width:40%; background:#8c6d46; border-radius:99px; animation:barProgress 1.4s ease-in-out infinite; }
 #page-preloader .site-loader-label { color:#6F6350; font:9px var(--mono); letter-spacing:.2em; text-transform:uppercase; }
@@ -966,7 +989,7 @@
     gap: 10px 22px;
     margin-top: 16px;
 }
-.footer-legal-links button {
+.footer-legal-links button, .footer-legal-links a {
     border: 0;
     padding: 5px 2px;
     background: transparent;
@@ -978,7 +1001,7 @@
     text-decoration: underline;
     text-underline-offset: 4px;
 }
-.footer-legal-links button:hover { color: var(--gold); }
+.footer-legal-links button, .footer-legal-links a:hover { color: var(--gold); }
 .legal-modal {
     position: fixed;
     inset: 0;
@@ -1062,8 +1085,12 @@ body.modal-open { overflow: hidden; }
     .legal-dialog { max-height: 90vh; padding: 25px 20px; }
 }
 
-</style>
+
+        .footer-legal-links a, .footer-links a[data-open-legal] { text-decoration: none; }
+    </style>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body>
@@ -1106,12 +1133,12 @@ body.modal-open { overflow: hidden; }
 
 <nav class="navbar">
     <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">
-        <img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN">
+        <img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" width="180" height="56" decoding="async" loading="lazy">
     </a>
 
     <div class="nav-links">
         <a href="{% url 'customer_home' %}">Shop</a>
-        <a href="{% url 'bag_view' %}">Acquisition</a>
+        <a href="{% url 'bag_view' %}">Bag</a>
     </div>
 </nav>
 
@@ -1368,7 +1395,7 @@ body.modal-open { overflow: hidden; }
                                     Pay Online
                                     <span class="payment-recommended">Recommended</span>
                                 </strong>
-                                <small>Secure payment using UPI, cards, net banking and supported wallets.</small>
+                                <small>Secure payment via UPI, cards, net banking &amp; wallets. Prepaid orders auto-dispatch via Shiprocket upon confirmation.</small>
                             </span>
                         </label>
 
@@ -1380,7 +1407,7 @@ body.modal-open { overflow: hidden; }
                                 {% if payment_method == "COD" %}checked{% endif %}>
                             <span>
                                 <strong>Cash on Delivery</strong>
-                                <small>Pay the delivery partner when your order is delivered. COD availability may be subject to verification.</small>
+                                <small>Pay at delivery. COD orders remain on hold pending team verification before Shiprocket dispatch.</small>
                             </span>
                         </label>
                     </div>
@@ -1393,7 +1420,7 @@ body.modal-open { overflow: hidden; }
                                         class="item-image"
                                         src="{{ item.product.image.url }}"
                                         alt="{{ item.product.product_name }}"
-                                        loading="lazy">
+                                        loading="lazy" width="120" height="150" decoding="async">
                                 {% else %}
                                     <div class="item-image-placeholder">
                                         UNCOMMEN
@@ -1431,7 +1458,37 @@ body.modal-open { overflow: hidden; }
                         <span class="free-shipping">FREE</span>
                     </div>
 
-                    
+                    <!-- DESK 13 COUPON MODULE -->
+                    <div class="coupon-box" id="coupon-box" style="margin:14px 0 12px;padding:12px;border:1px solid var(--line, #D6CCB5);border-radius:10px;background:var(--cream, #F3EEE4);">
+                        <input type="hidden" name="coupon_code" id="applied-coupon-hidden" value="{{ applied_coupon_code|default:'' }}">
+                        <label for="coupon-code-input" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:7px;">Privilege / Coupon Code</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input
+                                type="text"
+                                id="coupon-code-input"
+                                value="{{ applied_coupon_code|default:'' }}"
+                                placeholder="Enter code"
+                                autocomplete="off"
+                                style="flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line, #D6CCB5);border-radius:7px;background:var(--paper, #FBF8F1);color:var(--ink, #241E14);font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.08em;"
+                            >
+                            <button
+                                type="button"
+                                id="apply-coupon-btn"
+                                style="padding:10px 14px;border:none;border-radius:7px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;"
+                            >Apply</button>
+                            <button
+                                type="button"
+                                id="remove-coupon-btn"
+                                style="{% if not applied_coupon_code %}display:none;{% endif %}padding:10px 12px;border:1px solid var(--line, #D6CCB5);border-radius:7px;background:transparent;color:#7E3324;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;"
+                            >Remove</button>
+                        </div>
+                        <p id="coupon-feedback" role="status" aria-live="polite" style="margin:8px 0 0;font-size:12px;line-height:1.5;{% if not applied_coupon_code %}display:none;{% else %}color:#245235;{% endif %}">{% if applied_coupon_code %}Coupon {{ applied_coupon_code }} applied — you save ₹{{ discount_amount|floatformat:2 }}.{% endif %}</p>
+                    </div>
+
+                    <div class="total-row" id="discount-row" style="{% if not discount_amount or discount_amount <= 0 %}display:none;{% endif %}color:#245235;">
+                        <span>Discount <small id="discount-code-label">{% if applied_coupon_code %}({{ applied_coupon_code }}){% endif %}</small></span>
+                        <span id="discount-amount">-₹{{ discount_amount|default:0|floatformat:2 }}</span>
+                    </div>
 
                     <div class="total-row grand-total">
                         <span>Order total</span>
@@ -1470,13 +1527,14 @@ body.modal-open { overflow: hidden; }
 <footer class="footer">
     UNCOMMEN · LESS, BUT BETTER.
     <nav class="footer-legal-links" aria-label="Legal and support information">
-        <button type="button" data-open-legal="about-modal">About Us</button>
-        <button type="button" data-open-legal="contact-modal">Contact Us</button>
-        <button type="button" data-open-legal="privacy-modal">Privacy Policy</button>
-        <button type="button" data-open-legal="terms-modal">Terms of Service</button>
-        <button type="button" data-open-legal="refund-modal">Refund &amp; Returns</button>
-        <button type="button" data-open-legal="shipping-modal">Shipping &amp; Delivery</button>
+        <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
+        <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
+        <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
+        <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a>
+        <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Refund &amp; Returns</a>
+        <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a>
     </nav>
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 <script>
@@ -1494,6 +1552,10 @@ body.modal-open { overflow: hidden; }
         const placeOrderButton = document.getElementById("place-order");
         const note = document.getElementById("address-selection-note");
         const preloader = document.getElementById("page-preloader");
+        let preloaderHideTimer = null;
+        let preloaderFallbackTimer = null;
+        const homepageLoaderDuration = 1100 + 500;
+        let preloaderShownAt = performance.now();
 
         const productPriceElement = document.getElementById("product-price");
         const grandTotalElement = document.getElementById("grand-total");
@@ -1520,9 +1582,129 @@ body.modal-open { overflow: hidden; }
             ? Number(productPriceElement.dataset.basePrice || 0)
             : 0;
 
-        const payableTotal = grandTotalElement
+        let payableTotal = grandTotalElement
             ? Number(grandTotalElement.dataset.grandTotal || baseProductPrice)
             : baseProductPrice;
+
+        // Desk 13 Coupon Apply / Remove handlers
+        const couponInput = document.getElementById("coupon-code-input");
+        const couponHidden = document.getElementById("applied-coupon-hidden");
+        const applyCouponBtn = document.getElementById("apply-coupon-btn");
+        const removeCouponBtn = document.getElementById("remove-coupon-btn");
+        const couponFeedback = document.getElementById("coupon-feedback");
+        const discountRow = document.getElementById("discount-row");
+        const discountCodeLabel = document.getElementById("discount-code-label");
+        const discountAmountEl = document.getElementById("discount-amount");
+
+        function getCheckoutCsrf() {
+            const tokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+            if (tokenInput && tokenInput.value) return tokenInput.value;
+            const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+            return match ? decodeURIComponent(match[1]) : "";
+        }
+
+        function syncDisplayedTotal(newGrandTotal, discountAmt, code) {
+            payableTotal = Number(newGrandTotal);
+            if (!Number.isFinite(payableTotal)) payableTotal = baseProductPrice;
+            if (grandTotalElement) {
+                grandTotalElement.dataset.grandTotal = payableTotal.toFixed(2);
+                grandTotalElement.textContent = formatINR(payableTotal);
+            }
+            updateButtonTotal();
+            const disc = Number(discountAmt || 0);
+            if (discountRow && discountAmountEl) {
+                if (disc > 0 && code) {
+                    discountRow.style.display = "flex";
+                    discountAmountEl.textContent = "-" + formatINR(disc);
+                    if (discountCodeLabel) discountCodeLabel.textContent = "(" + code + ")";
+                } else {
+                    discountRow.style.display = "none";
+                    discountAmountEl.textContent = "-₹0.00";
+                    if (discountCodeLabel) discountCodeLabel.textContent = "";
+                }
+            }
+            if (couponHidden) couponHidden.value = code || "";
+            if (removeCouponBtn) removeCouponBtn.style.display = code ? "inline-block" : "none";
+        }
+
+        if (applyCouponBtn && couponInput) {
+            applyCouponBtn.addEventListener("click", async function () {
+                const code = (couponInput.value || "").trim().toUpperCase();
+                if (!code) {
+                    if (couponFeedback) {
+                        couponFeedback.style.display = "block";
+                        couponFeedback.style.color = "#7E3324";
+                        couponFeedback.textContent = "Please enter a coupon code.";
+                    }
+                    return;
+                }
+                applyCouponBtn.disabled = true;
+                applyCouponBtn.textContent = "Checking…";
+                try {
+                    const resp = await fetch("{% url 'apply_coupon' %}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCheckoutCsrf(),
+                            "X-Requested-With": "XMLHttpRequest",
+                        },
+                        body: JSON.stringify({ code: code }),
+                    });
+                    const data = await resp.json().catch(function () { return {}; });
+                    if (resp.ok && data.success) {
+                        couponInput.value = data.code || code;
+                        syncDisplayedTotal(data.grand_total, data.discount_amount, data.code || code);
+                        if (couponFeedback) {
+                            couponFeedback.style.display = "block";
+                            couponFeedback.style.color = "#245235";
+                            couponFeedback.textContent = data.message || ("Coupon " + (data.code || code) + " applied.");
+                        }
+                    } else {
+                        if (couponFeedback) {
+                            couponFeedback.style.display = "block";
+                            couponFeedback.style.color = "#7E3324";
+                            couponFeedback.textContent = data.error || "Unable to apply this coupon.";
+                        }
+                    }
+                } catch (_) {
+                    if (couponFeedback) {
+                        couponFeedback.style.display = "block";
+                        couponFeedback.style.color = "#7E3324";
+                        couponFeedback.textContent = "Network error while validating coupon. Please try again.";
+                    }
+                } finally {
+                    applyCouponBtn.disabled = false;
+                    applyCouponBtn.textContent = "Apply";
+                }
+            });
+        }
+
+        if (removeCouponBtn) {
+            removeCouponBtn.addEventListener("click", async function () {
+                removeCouponBtn.disabled = true;
+                try {
+                    const resp = await fetch("{% url 'remove_coupon' %}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCheckoutCsrf(),
+                            "X-Requested-With": "XMLHttpRequest",
+                        },
+                        body: JSON.stringify({}),
+                    });
+                    const data = await resp.json().catch(function () { return {}; });
+                    if (couponInput) couponInput.value = "";
+                    syncDisplayedTotal(data.grand_total || baseProductPrice, 0, "");
+                    if (couponFeedback) {
+                        couponFeedback.style.display = "block";
+                        couponFeedback.style.color = "#6F6350";
+                        couponFeedback.textContent = data.message || "Coupon removed.";
+                    }
+                } finally {
+                    removeCouponBtn.disabled = false;
+                }
+            });
+        }
 
         if (grandTotalElement) {
             grandTotalElement.textContent = formatINR(payableTotal);
@@ -1606,16 +1788,34 @@ body.modal-open { overflow: hidden; }
 
         function showPreloader() {
             if (!preloader) return;
+            window.clearTimeout(preloaderHideTimer);
+            window.clearTimeout(preloaderFallbackTimer);
+            preloaderShownAt = performance.now();
             preloader.style.display = "flex";
             window.requestAnimationFrame(function () {
                 preloader.classList.remove("is-hidden");
+                preloader.querySelectorAll(
+                    ".uc-group-c, .uc-group-u, .uc-cutout-band, .uc-bars, .uc-wordmark, .preloader-progress"
+                ).forEach(function (node) {
+                    node.style.animation = "none";
+                    void node.getBoundingClientRect();
+                    node.style.animation = "";
+                });
             });
         }
 
         function hidePreloader() {
             if (!preloader) return;
+            const remainingDuration = homepageLoaderDuration - (performance.now() - preloaderShownAt);
+            if (remainingDuration > 0) {
+                window.clearTimeout(preloaderHideTimer);
+                preloaderHideTimer = window.setTimeout(hidePreloader, remainingDuration);
+                return;
+            }
             preloader.classList.add("is-hidden");
-            window.setTimeout(function () {
+            window.clearTimeout(preloaderHideTimer);
+            window.clearTimeout(preloaderFallbackTimer);
+            preloaderHideTimer = window.setTimeout(function () {
                 if (preloader.classList.contains("is-hidden")) {
                     preloader.style.display = "none";
                 }
@@ -1711,11 +1911,11 @@ body.modal-open { overflow: hidden; }
         if (document.readyState === "complete") {
             hidePreloader();
         } else {
-            window.addEventListener("load", hidePreloader, { once: true });
+            document.addEventListener("DOMContentLoaded", hidePreloader, { once: true });
         }
 
         // Emergency fallback: never leave the checkout covered indefinitely.
-        window.setTimeout(hidePreloader, 8000);
+        preloaderFallbackTimer = window.setTimeout(hidePreloader, 8000);
 
         document.querySelectorAll("a[href]").forEach(function (link) {
             link.addEventListener("click", function (event) {
@@ -1724,7 +1924,12 @@ body.modal-open { overflow: hidden; }
                 if (
                     !href ||
                     href.startsWith("#") ||
+                    href.startsWith("javascript:") ||
+                    href.startsWith("mailto:") ||
+                    href.startsWith("tel:") ||
                     link.target === "_blank" ||
+                    link.hasAttribute("download") ||
+                    link.hasAttribute("data-open-legal") ||
                     event.ctrlKey ||
                     event.metaKey ||
                     event.shiftKey ||
@@ -1941,10 +2146,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 </p>
 
                 <div class="legal-divider"></div>
-                <p>
-                    Please verify that the contact details above are current
-                    and monitored before publishing this page.
-                </p>
             </div>
         </div>
     </section>
@@ -2011,14 +2212,34 @@ document.addEventListener("DOMContentLoaded", function () {
                     Privacy questions can be sent to
                     <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>.
                 </p>
+            
 
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
                 <p>
-                    This is a general policy template. Ensure it accurately
-                    reflects your actual data collection, hosting, analytics,
-                    payment providers and applicable legal obligations before
-                    publishing.
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
                 </p>
-            </div>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+
+</div>
         </div>
     </section>
 
@@ -2043,7 +2264,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     We aim to display product descriptions, images, prices and
                     availability accurately. Colours may look different across
                     screens. Products are subject to stock availability, and
-                    an item in your acquisition is not reserved until an order is accepted.
+                    an item in your bag is not reserved until an order is accepted.
                 </p>
 
                 <h3>Orders and payment</h3>
@@ -2154,11 +2375,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     Email
                     <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
                     or call <a href="tel:+917051259897">+91 7051259897</a>.
-                </p>
-
-                <p>
-                    Confirm these timelines and eligibility conditions against
-                    your actual fulfilment process before publishing.
                 </p>
             </div>
         </div>
@@ -2305,6 +2521,95 @@ document.addEventListener("DOMContentLoaded", function () {
     console.info('[UNCOMMEN] Checkout legal modal controller ready.');
 })();
 </script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
+})();
+</script>
+
+
+{% if marketing.META_PIXEL_ID or marketing.GA4_MEASUREMENT_ID %}
+<script>
+(() => {
+    const checkoutValue = Number("{{ grand_total|floatformat:2 }}") || 0;
+    if (typeof window.fbq === 'function') {
+        window.fbq('track', 'InitiateCheckout', {
+            value: checkoutValue,
+            currency: 'INR',
+            num_items: {{ items|length|default:0 }}
+        });
+    }
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', 'begin_checkout', {
+            currency: 'INR',
+            value: checkoutValue
+        });
+    }
+})();
+</script>
+{% endif %}
 
 </body>
 </html>

@@ -4,11 +4,11 @@ URL configuration for uncommon project.
 from pathlib import Path
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from django.http import HttpResponse
-from django.urls import path, include
 from django.http import FileResponse, Http404
+from django.urls import path, include
+from django.views.generic import TemplateView
 from admin_panel.views import admin_finance_weekly
-from customer.sitemaps import StaticViewSitemap, ProductSitemap
+from customer.sitemaps import StaticViewSitemap, SectionSitemap, ProductSitemap
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -27,36 +27,26 @@ def google_site_verification(request):
         content_type="text/html",
     )
 
-def robots_txt(request):
-    content = """User-agent: *
-Allow: /
-
-Disallow: /admin/
-Disallow: /admin_panel/
-Disallow: /login/
-Disallow: /register/
-Disallow: /checkout/
-Disallow: /my-orders/
-Disallow: /profile/
-Disallow: /addresses/
-
-Sitemap: https://uncommen.in/sitemap.xml
-"""
-    return HttpResponse(content, content_type="text/plain")
-
-
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("admin_panel/", include("admin_panel.urls")),
 
     # SEO files
-    path("robots.txt", robots_txt, name="robots_txt"),
+    path(
+        "robots.txt",
+        TemplateView.as_view(
+            template_name="customer/robots.txt",
+            content_type="text/plain",
+        ),
+        name="robots_txt",
+    ),
     path(
         "sitemap.xml",
         sitemap,
         {
             "sitemaps": {
                 "static": StaticViewSitemap,
+                "sections": SectionSitemap,
                 "products": ProductSitemap,
             }
         },

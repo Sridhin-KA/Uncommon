@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+
+# Private, account, and transactional routes
+Disallow: /admin/
+Disallow: /admin_panel/
+Disallow: /accounts/
+Disallow: /bag/
+Disallow: /checkout/
+Disallow: /wishlist/
+Disallow: /profile/
+Disallow: /addresses/
+Disallow: /my-orders/
+Disallow: /order/
+Disallow: /payment/
+Disallow: /login/
+Disallow: /register/
+Disallow: /logout/
+Disallow: /feedback/
+Disallow: /api/
+Disallow: /delivery/
+Disallow: /reserve-upcoming/
+
+Sitemap: https://www.uncommen.in/sitemap.xml

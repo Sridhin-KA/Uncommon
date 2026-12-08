@@ -1,0 +1,139 @@
+<style>
+    /* Shared customer navigation frame and logo dimensions. */
+    body > header,
+    body > nav.navbar {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 84px;
+        padding: 12px clamp(20px, 4vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(18px, 3vw, 40px);
+        background: rgba(239, 235, 225, .96);
+        border-bottom: 1px solid #D6CCB5;
+        color: #241E14;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    body > header > .nav,
+    body > header > .nav-inner,
+    body > header > .nav-wrap {
+        box-sizing: border-box;
+        width: min(1320px, 100%);
+        min-height: 58px;
+        margin-inline: auto;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(18px, 3vw, 40px);
+    }
+
+    body > header .brand,
+    body > header .logo,
+    body > nav.navbar .brand {
+        box-sizing: border-box;
+        width: clamp(180px, 19vw, 245px) !important;
+        min-width: clamp(180px, 19vw, 245px) !important;
+        height: 76px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex: 0 0 clamp(180px, 19vw, 245px) !important;
+    }
+
+    body > header .brand img,
+    body > header .logo img,
+    body > nav.navbar .brand img,
+    body > header .brand svg,
+    body > header .logo svg,
+    body > nav.navbar .brand svg {
+        box-sizing: border-box;
+        display: block;
+        width: clamp(180px, 19vw, 245px) !important;
+        height: 76px !important;
+        max-width: 245px !important;
+        max-height: 76px !important;
+        object-fit: contain;
+    }
+
+    body > header .nav-links,
+    body > header .site-nav,
+    body > nav.navbar .nav-links {
+        align-items: center;
+        justify-content: center;
+        gap: clamp(14px, 2vw, 26px);
+    }
+
+    body > header .nav-links a,
+    body > header .site-nav a,
+    body > nav.navbar .nav-links a {
+        color: #6F6350;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    body > header .nav-links a:hover,
+    body > header .site-nav a:hover,
+    body > nav.navbar .nav-links a:hover {
+        color: #A0763A;
+    }
+
+    @media (max-width: 760px) {
+        body > header,
+        body > nav.navbar {
+            min-height: 72px;
+            padding: 8px 16px;
+            gap: 12px;
+        }
+
+        body > header .brand,
+        body > header .logo,
+        body > nav.navbar .brand {
+            width: 160px !important;
+            min-width: 160px !important;
+            height: 64px;
+            flex-basis: 160px !important;
+        }
+
+        body > header .brand img,
+        body > header .logo img,
+        body > nav.navbar .brand img,
+        body > header .brand svg,
+        body > header .logo svg,
+        body > nav.navbar .brand svg {
+            width: 160px !important;
+            height: 64px !important;
+            max-width: 160px !important;
+            max-height: 64px !important;
+        }
+    }
+
+    @media (max-width: 420px) {
+        body > header .brand,
+        body > header .logo,
+        body > nav.navbar .brand {
+            width: 135px !important;
+            min-width: 135px !important;
+            height: 56px;
+            flex-basis: 135px !important;
+        }
+
+        body > header .brand img,
+        body > header .logo img,
+        body > nav.navbar .brand img,
+        body > header .brand svg,
+        body > header .logo svg,
+        body > nav.navbar .brand svg {
+            width: 135px !important;
+            height: 56px !important;
+            max-width: 135px !important;
+            max-height: 56px !important;
+        }
+    }
+</style>

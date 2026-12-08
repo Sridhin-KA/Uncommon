@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found (404) — UNCOMMEN</title>
+    <meta name="description" content="The page you are looking for is no longer available or has been vaulted at UNCOMMEN.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/favicon.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #F3EEE4;
+            color: #241E14;
+            font-family: 'Archivo', sans-serif;
+        }
+        .card {
+            width: min(580px, 100%);
+            padding: 52px 36px;
+            text-align: center;
+            background: #FBF8F1;
+            border: 1px solid #D6CCB5;
+        }
+        .eyebrow {
+            color: #A0763A;
+            font: 10px 'IBM Plex Mono', monospace;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            margin: 0 0 14px;
+        }
+        h1 {
+            font: 500 44px/1.15 'Cormorant Garamond', serif;
+            margin: 0 0 16px;
+        }
+        p {
+            color: #6F6350;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0 0 28px;
+        }
+        .links {
+            display: grid;
+            gap: 10px;
+        }
+        .btn-primary {
+            display: block;
+            padding: 15px 18px;
+            min-height: 48px;
+            background: #241E14;
+            color: #F3EEE4;
+            text-decoration: none;
+            font: 11px 'IBM Plex Mono', monospace;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .btn-primary:hover { background: #7E3324; }
+        .sub-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .sub-links a {
+            color: #241E14;
+            text-decoration: none;
+            font: 11px 'IBM Plex Mono', monospace;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            padding: 10px 6px;
+            border-bottom: 1px solid #D6CCB5;
+        }
+        .sub-links a:hover { color: #A0763A; border-color: #A0763A; }
+    </style>
+    {% include 'customer/_responsive_overrides.html' %}
+</head>
+<body>
+    <main class="card">
+        <p class="eyebrow">Error 404 · Vaulted or Missing</p>
+        <h1>This piece isn't here.</h1>
+        <p>
+            The page you're looking for may have moved, or the edition has already been vaulted.
+            Return to the main house or explore our active rooms below.
+        </p>
+        <div class="links">
+            <a href="{% url 'customer_home' %}" class="btn-primary">Return to UNCOMMEN →</a>
+        </div>
+        <nav class="sub-links" aria-label="Explore UNCOMMEN collections">
+            <a href="{% url 'section_products' 'HIM' %}">For Him</a>
+            <a href="{% url 'section_products' 'HER' %}">For Her</a>
+            <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+        </nav>
+    </main>
+</body>
+</html>

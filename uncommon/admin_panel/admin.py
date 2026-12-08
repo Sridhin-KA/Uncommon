@@ -15,3 +15,17 @@ admin.site.register(PurchaseOrderLine)
 admin.site.register(Feedback)
 admin.site.register(GoodsReceipt)
 admin.site.register(GoodsReceiptLine)
+admin.site.register(AdminProfile)
+
+for _erp_model in (
+    OperatingExpense,
+    AdminProfile,
+    AdminRecoveryCode,
+    AdminAuditLog,
+    EncryptedB2BInvoiceFile,
+    EditionSerial,
+    ReturnRequest,
+    CustomerErasureRecord,
+):
+    if _erp_model not in admin.site._registry:
+        admin.site.register(_erp_model)

@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -10,9 +10,33 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Received | INSOLO UNCOMMON</title>
+    <title>Order Confirmed — UNCOMMEN</title>
+    <meta name="description" content="Thank you for your UNCOMMEN order. Keep your order number for reference and shipment tracking updates.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Order Confirmed — UNCOMMEN">
+    <meta property="og:description" content="Thank you for your UNCOMMEN order. Keep your order number for reference and shipment tracking updates.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Order Confirmed — UNCOMMEN">
+    <meta name="twitter:description" content="Thank you for your UNCOMMEN order. Keep your order number for reference and shipment tracking updates.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    {% include 'customer/_marketing_head.html' %}
 
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+    {% include 'customer/_nav_consistency.html' %}
 
     <style>
         * { box-sizing: border-box; }
@@ -105,25 +129,97 @@
         }
 
         .button:hover { background: #7E3324; }
+
+        .site-footer {
+            width: min(900px, 100%);
+            margin: 28px auto 0;
+            padding: 22px 10px 8px;
+            border-top: 1px solid #D6CCB5;
+            color: #6F6350;
+            text-align: center;
+        }
+
+        .footer-legal-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            margin-top: 14px;
+        }
+
+        .footer-legal-links a {
+            color: #6F6350;
+            font: 10px 'IBM Plex Mono', monospace;
+            text-decoration: none;
+        }
+
+        .footer-legal-links a:hover { color: #241E14; }
+
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            body > header.site-header {
+                align-items: center;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px 14px;
+                padding: 8px 12px;
+            }
+            body > header.site-header > .brand { margin-inline: auto; }
+            body > header.site-header > .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 4px 12px;
+            }
+            .card { padding: 30px 20px; }
+            h1 { font-size: clamp(34px, 10vw, 45px); }
+        }
     </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'customer_home' %}" aria-label="UNCOMMEN home">
+            <img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" width="180" height="56" decoding="async">
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="{% url 'customer_home' %}">Collections</a>
+            <a href="{% url 'my_orders' %}">Orders</a>
+            <a href="{% url 'bag_view' %}">Bag</a>
+        </nav>
+    </header>
+
     <main class="card">
         <div class="mark">✓</div>
         <div class="eyebrow">Order received</div>
 
         <h1>Thank you.</h1>
 
+        {% if is_cod_hold %}
         <p>
-            Your order has been recorded. Keep your order number for reference.
-            We'll update the order status as it progresses.
+            Your Cash on Delivery order has been recorded and is currently on hold
+            pending team verification. Once verified, it will be dispatched via Shiprocket
+            and you'll receive tracking details.
         </p>
+        {% else %}
+        <p>
+            Your order has been confirmed and queued for Shiprocket dispatch.
+            Keep your order number for reference — we'll update the status as it progresses.
+        </p>
+        {% endif %}
 
         <div class="number">
             <small>YOUR ORDER NUMBER</small>
             <strong>{{ order.order_number }}</strong>
         </div>
+
+        {% if coupon_redemption %}
+        <p style="margin-bottom:6px;">
+            Subtotal: ₹{{ items_subtotal|floatformat:2 }} &nbsp;·&nbsp;
+            <span style="color:#245235;">Coupon {{ coupon_redemption.coupon.code }} (-₹{{ coupon_redemption.discount_amount|floatformat:2 }})</span>
+        </p>
+        {% endif %}
 
         <p>
             Order total:
@@ -132,12 +228,64 @@
 
         <p>
             Status:
-            <span class="status">{{ order.get_status_display }}</span>
+            <span class="status">
+                {% if is_cod_hold %}Pending COD Verification{% else %}{{ order.get_status_display }}{% endif %}
+            </span>
         </p>
 
-        <a href="{% url 'customer_home' %}" class="button">
-            Continue exploring →
+        <a href="{% url 'order_detail' order.order_number %}" class="button">
+            View order details →
+        </a>
+        <a href="{% url 'customer_home' %}" class="button" style="margin-top:12px;background:transparent;color:#241E14;border:1px solid #D6CCB5;">
+            Continue exploring
         </a>
     </main>
+
+    <footer class="site-footer">
+        <div>UNCOMMEN · LESS, BUT BETTER.</div>
+        <nav class="footer-legal-links" aria-label="Legal and support information">
+            <a href="{% url 'about_page' %}">About Us</a>
+            <a href="{% url 'contact_page' %}">Contact Us</a>
+            <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+            <a href="{% url 'terms_page' %}">Terms of Service</a>
+            <a href="{% url 'refund_policy' %}">Refund &amp; Return Policy</a>
+            <a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery Policy</a>
+        </nav>
+        {% include 'customer/_social_links.html' %}
+    </footer>
+
+{% if marketing.META_PIXEL_ID or marketing.GA4_MEASUREMENT_ID or marketing.GOOGLE_ADS_ID %}
+<script>
+(() => {
+    const orderValue = Number("{{ order.total_amount|floatformat:2 }}") || 0;
+    const orderId = "{{ order.order_number|escapejs }}";
+    if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Purchase', {
+            value: orderValue,
+            currency: 'INR',
+            content_type: 'product'
+        }, { eventID: orderId });
+    }
+    if (typeof window.gtag === 'function') {
+        {% if marketing.GA4_MEASUREMENT_ID %}
+        window.gtag('event', 'purchase', {
+            transaction_id: orderId,
+            value: orderValue,
+            currency: 'INR'
+        });
+        {% endif %}
+        {% if marketing.GOOGLE_ADS_ID and marketing.GOOGLE_ADS_PURCHASE_LABEL %}
+        window.gtag('event', 'conversion', {
+            send_to: '{{ marketing.GOOGLE_ADS_ID|escapejs }}/{{ marketing.GOOGLE_ADS_PURCHASE_LABEL|escapejs }}',
+            value: orderValue,
+            currency: 'INR',
+            transaction_id: orderId
+        });
+        {% endif %}
+    }
+})();
+</script>
+{% endif %}
+
 </body>
 </html>

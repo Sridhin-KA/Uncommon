@@ -1,7 +1,12 @@
+import logging
+
+from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
-from allauth.socialaccount.models import SocialAccount
+
 from .models import Customer
+
+logger = logging.getLogger(__name__)
 
 
 @receiver(user_logged_in)
@@ -11,7 +16,7 @@ def sync_google_customer(sender, request, user, **kwargs):
 
     google_account = SocialAccount.objects.filter(
         user=user,
-        provider="google"
+        provider="google",
     ).first()
 
     if not google_account:
@@ -32,9 +37,7 @@ def sync_google_customer(sender, request, user, **kwargs):
     if extra_data.get("email_verified") is not True:
         return
 
-    customer = Customer.objects.filter(
-        email__iexact=email
-    ).first()
+    customer = Customer.objects.filter(email__iexact=email).first()
 
     if not customer:
         name = (
@@ -49,7 +52,7 @@ def sync_google_customer(sender, request, user, **kwargs):
 
         while Customer.objects.filter(username=username).exists():
             suffix = str(counter)
-            username = base_username[:100 - len(suffix)] + suffix
+            username = base_username[: 100 - len(suffix)] + suffix
             counter += 1
 
         customer = Customer.objects.create(
@@ -60,9 +63,9 @@ def sync_google_customer(sender, request, user, **kwargs):
             password="",
         )
 
-        print("New UNCOMMON customer registered:", customer.id)
+        logger.info("New UNCOMMEN customer registered via Google: %s", customer.id)
 
     request.session["customer_id"] = customer.id
     request.session.modified = True
 
-    print("UNCOMMON customer logged in:", customer.id)
+    logger.info("UNCOMMEN customer logged in via Google: %s", customer.id)

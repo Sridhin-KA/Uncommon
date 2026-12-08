@@ -394,6 +394,14 @@ def build_shiprocket_order_payload(order):
         Decimal("0.01")
     )
 
+    order_total = Decimal(str(order.total_amount)).quantize(
+        Decimal("0.01")
+    )
+    total_discount = max(
+        Decimal("0.00"),
+        item_subtotal - order_total,
+    ).quantize(Decimal("0.01"))
+
     payload = {
 
         "order_id": str(order.order_number),
@@ -429,6 +437,8 @@ def build_shiprocket_order_payload(order):
         "payment_method": payment_method,
 
         "sub_total": float(item_subtotal),
+
+        "total_discount": float(total_discount),
 
         "length": float(parcel_length),
 
@@ -835,8 +845,6 @@ def cancel_shiprocket_order(order):
 
         return False
 
-
-from django.utils import timezone
 
 def refresh_shiprocket_tracking(shipment):
     """

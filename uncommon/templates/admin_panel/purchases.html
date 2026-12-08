@@ -924,6 +924,7 @@ body.is-loading { overflow: hidden; }
 
     
 </style>
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
@@ -1065,39 +1066,53 @@ body.is-loading { overflow: hidden; }
                 <span class="tag-badge ghost">Home</span>
             </a>
 
-            <a href="{% url 'view_customers' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_customers' %}" class="drawer-link">
                 <span>01 Customers</span>
                 <span class="tag-badge ghost">Customers</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_products' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_products' %}" class="drawer-link">
                 <span>02 Products</span>
                 <span class="tag-badge ghost">Products</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_categories' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_categories' %}" class="drawer-link">
                 <span>03 Categories</span>
                 <span class="tag-badge ghost">Categories</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'view_orders' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'view_orders' %}" class="drawer-link">
                 <span>04 Orders</span>
                 <span class="tag-badge ghost">Orders</span>
             </a>
+{% endif %}
 
-            <a href="{% url 'admin_feedback' %}" class="drawer-link">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'OPS_STAFF' %}
+<a href="{% url 'admin_feedback' %}" class="drawer-link">
                 <span>05 Feedback</span>
                 <span class="tag-badge ghost">Feedback</span>
             </a>
+{% endif %}
 
             <div class="nav-group-caption" style="margin-top:24px">
                 Finance & Procurement
             </div>
 
-            <a href="{% url 'purchases' %}" class="drawer-link active">
+            {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+{% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<a href="{% url 'purchases' %}" class="drawer-link active">
                 <span>06 Purchase Orders</span>
                 <span class="tag-badge">Active</span>
             </a>
+{% endif %}
+{% endif %}
 
             <a href="{% url 'admin_index' %}#financials" class="drawer-link">
                 <span>07 Financials</span>
@@ -1298,7 +1313,7 @@ body.is-loading { overflow: hidden; }
 
                         {% for po in purchase_orders %}
 
-                        <tr class="purchase-row">
+                        <tr class="purchase-row" data-status="{{ po.status|lower }}">
 
                             <td>
                                 <div class="po-number">
@@ -1339,7 +1354,8 @@ body.is-loading { overflow: hidden; }
                             </td>
 
                             <td>
-                                <form
+                                {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<form
                                     method="POST"
                                     action="{% url 'update_purchase_status' po.id %}"
                                     class="status-update-form"
@@ -1354,10 +1370,13 @@ body.is-loading { overflow: hidden; }
                                         {% endfor %}
                                     </select>
 
-                                    <button type="submit" class="status-save-btn">
+                                    {% if request.admin_profile.role == 'OWNER' or request.admin_profile.role == 'FINANCE_ADMIN' %}
+<button type="submit" class="status-save-btn">
                                         Update
                                     </button>
+{% endif %}
                                 </form>
+{% endif %}
                             </td>
 
                         </tr>
@@ -1553,7 +1572,7 @@ body.is-loading { overflow: hidden; }
   if (!loader) return;
   let hideTimer = null;
   let loaderStartTime = Date.now();
-  const MIN_LOADING_TIME = 2600;
+  const MIN_LOADING_TIME = 0;
   const MAX_LOADING_TIME = 12000;
   function hideLoader() {
     if (loader.classList.contains('is-hidden')) return;
@@ -1574,7 +1593,7 @@ body.is-loading { overflow: hidden; }
       document.body.classList.remove('is-loading');
     }, MAX_LOADING_TIME);
   }
-  window.addEventListener('load', hideLoader);
+  document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       clearTimeout(hideTimer);

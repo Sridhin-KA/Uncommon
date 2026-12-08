@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -10,11 +10,32 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order History | UNCOMMEN</title>
-
+    <title>Order History &amp; Tracking — UNCOMMEN</title>
+    <meta name="description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Order History &amp; Tracking — UNCOMMEN">
+    <meta property="og:description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Order History &amp; Tracking — UNCOMMEN">
+    <meta name="twitter:description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    {% include 'customer/_marketing_head.html' %}
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -873,6 +894,8 @@ body.is-loading{overflow:hidden}
     }
 
 </style>
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body>
@@ -918,13 +941,13 @@ body.is-loading{overflow:hidden}
         <img
             src="{% static 'customer/images/uncommon-logo.png' %}"
             alt="UNCOMMEN"
-        >
+         width="180" height="56" decoding="async" loading="lazy">
     </a>
 
     <nav class="site-nav" aria-label="Main navigation">
         <a href="{% url 'customer_home' %}">COLLECTION</a>
         <a href="{% url 'my_orders' %}" aria-current="page">ORDERS</a>
-        <a href="{% url 'bag_view' %}">ACQUISITION</a>
+        <a href="{% url 'bag_view' %}">BAG</a>
     </nav>
 </header>
 
@@ -957,6 +980,9 @@ body.is-loading{overflow:hidden}
 
                     <div class="order-date">
                         Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+                        {% if order.payment_method == 'COD' and order.status == 'PENDING' %}
+                            &nbsp;·&nbsp; <span style="color:#8A5A22;">COD Hold — Pending Verification</span>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -1004,22 +1030,18 @@ body.is-loading{overflow:hidden}
                                         Submitted {{ item.feedback.created_at|date:"d M Y, h:i A" }}
                                     </p>
 
-                                    <form method="POST"
-                                          action="{% url 'delete_feedback' item.feedback.id %}"
-                                          onsubmit="return confirm('Are you sure you want to delete this feedback?');">
-                                        {% csrf_token %}
-                                        <button type="submit" class="feedback-delete">
-                                            DELETE FEEDBACK
-                                        </button>
-                                    </form>
+                                    <p class="feedback-meta" style="margin-top:6px;">
+                                        Verified review published on the product page.
+                                    </p>
                                 </div>
 
                             {% else %}
                                 <!-- NEW FEEDBACK FORM -->
                                 <form method="POST"
-                                      action="{% url 'add_feedback' order.order_number item.product.id %}"
+                                      action="{% url 'submit_product_feedback' item.product.id %}"
                                       class="feedback-form">
                                     {% csrf_token %}
+                                    <input type="hidden" name="order_number" value="{{ order.order_number }}">
 
                                     <div>
                                         <label for="rating-{{ order.id }}-{{ item.product.id }}">
@@ -1128,7 +1150,7 @@ body.is-loading{overflow:hidden}
                     src="{% static 'customer/images/uncommon-logo.png' %}"
                     alt="UNCOMMEN"
                     loading="lazy"
-                >
+                 width="180" height="56" decoding="async">
             </a>
             <p>
                 Thoughtfully selected pieces for those who choose to be different.
@@ -1143,26 +1165,26 @@ body.is-loading{overflow:hidden}
                 <a href="{% url 'section_products' 'HIM' %}">For Him</a>
                 <a href="{% url 'section_products' 'HER' %}">For Her</a>
                 <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                <a href="{% url 'bag_view' %}">Acquisition</a>
+                <a href="{% url 'bag_view' %}">Bag</a>
             </div>
         </div>
 
         <div>
             <h3 class="footer-heading">INFORMATION</h3>
             <div class="footer-links">
-                <button type="button" data-open-legal="about-modal">About Us</button>
-                <button type="button" data-open-legal="contact-modal">Contact Us</button>
-                <button type="button" data-open-legal="privacy-modal">Privacy Policy</button>
-                <button type="button" data-open-legal="terms-modal">Terms &amp; Conditions</button>
+                <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
+                <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
+                <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
+                <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms &amp; Conditions</a>
             </div>
         </div>
 
         <div>
             <h3 class="footer-heading">CUSTOMER CARE</h3>
             <div class="footer-links">
-                <button type="button" data-open-legal="shipping-modal">Shipping Policy</button>
-                <button type="button" data-open-legal="refund-modal">Returns &amp; Refunds</button>
-                <button type="button" data-open-legal="contact-modal">Get in Touch</button>
+                <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping Policy</a>
+                <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Returns &amp; Refunds</a>
+                <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Get in Touch</a>
                 <a href="{% url 'my_orders' %}">Order History</a>
             </div>
         </div>
@@ -1173,6 +1195,7 @@ body.is-loading{overflow:hidden}
         <span>&copy; {% now "Y" %} UNCOMMEN</span>
         <span>DESIGNED TO BE DIFFERENT</span>
     </div>
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 <!-- ABOUT MODAL -->
@@ -1229,7 +1252,34 @@ body.is-loading{overflow:hidden}
                 For questions about your information or a privacy-related request,
                 contact us using the details in our Contact Us section.
             </p>
-        </div>
+        
+
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
+                <p>
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
+                </p>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+
+</div>
     </div>
 </div>
 
@@ -1315,7 +1365,7 @@ body.is-loading{overflow:hidden}
     /* LOADER */
     const loader = document.getElementById("siteLoader");
     const loaderStartedAt = Date.now();
-    const MIN_LOADER_TIME = 2500;
+    const MIN_LOADER_TIME = 0;
     let loaderHidden = false;
 
     function hideLoader() {
@@ -1334,7 +1384,7 @@ body.is-loading{overflow:hidden}
         hide: hideLoader
     };
 
-    window.addEventListener("load", hideLoader, { once: true });
+    document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
     window.setTimeout(hideLoader, 12000);
 
     /* ORDER CANCELLATION CONFIRMATION */
@@ -1430,7 +1480,9 @@ body.is-loading{overflow:hidden}
     }
 
     document.querySelectorAll("[data-open-legal]").forEach(function (trigger) {
-        trigger.addEventListener("click", function () {
+        trigger.addEventListener("click", function (event) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
             const modalId = trigger.getAttribute("data-open-legal");
             openModal(document.getElementById(modalId));
         });
@@ -1603,6 +1655,73 @@ body.is-loading{overflow:hidden}
     });
 
     console.info("[UNCOMMEN] Independent legal modal controller ready.");
+})();
+</script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
 })();
 </script>
 

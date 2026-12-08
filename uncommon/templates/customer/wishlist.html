@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -10,7 +10,30 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Private Vault | UNCOMMEN</title>
+    <title>Wishlist (Saved Pieces) — UNCOMMEN</title>
+    <meta name="description" content="Your saved UNCOMMEN limited-edition pieces in your Wishlist, ready whenever you choose to acquire them.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="theme-color" content="#F3EEE4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="UNCOMMEN">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Wishlist (Saved Pieces) — UNCOMMEN">
+    <meta property="og:description" content="Your saved UNCOMMEN limited-edition pieces in your Wishlist, ready whenever you choose to acquire them.">
+    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
+    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Wishlist (Saved Pieces) — UNCOMMEN">
+    <meta name="twitter:description" content="Your saved UNCOMMEN limited-edition pieces in your Wishlist, ready whenever you choose to acquire them.">
+    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    {% include 'customer/_marketing_head.html' %}
 
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -816,7 +839,7 @@ body.is-loading { overflow: hidden; }
 }
 
 /* Shared homepage logo-reveal loader animation */
-/* Exact animated logo reveal shared with the UNCOMMON homepage */
+/* Exact animated logo reveal shared with the UNCOMMEN homepage */
 .site-loader { gap:0; }
 .site-loader .preloader-content { display:flex; flex-direction:column; align-items:center; gap:24px; }
 .site-loader .preloader-logo { display:block; width:min(360px,84vw); height:auto; overflow:visible; }
@@ -950,7 +973,7 @@ body.is-loading { overflow: hidden; }
 
     
 /* =========================================================
-   UNCOMMON WISHLIST — FULL IMAGE / GRADIENT PRODUCT CARDS
+   UNCOMMEN WISHLIST — FULL IMAGE / GRADIENT PRODUCT CARDS
    Inspired by the supplied product-card reference.
    No reviews or rating UI on the wishlist page.
 ========================================================= */
@@ -1357,7 +1380,7 @@ body.is-loading { overflow: hidden; }
 
     
 
-        /* PRIVATE VAULT — blend the logo artwork into the page cream.
+        /* WISHLIST — blend the logo artwork into the page cream.
            The source PNG has an opaque pale-green background; this filter
            neutralizes that tint while preserving the dark wordmark. */
         .navbar .brand {
@@ -1384,12 +1407,14 @@ body.is-loading { overflow: hidden; }
         }
 
     </style>
+    {% include 'customer/_nav_consistency.html' %}
+    {% include 'customer/_responsive_overrides.html' %}
 </head>
 
 <body class="is-loading">
 
-<!-- SHARED ANIMATED UNCOMMON LOADER -->
-<div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading UNCOMMON">
+<!-- SHARED ANIMATED UNCOMMEN LOADER -->
+<div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading UNCOMMEN">
     <div class="preloader-content">
         <svg viewBox="115 42 282 200" class="preloader-logo" aria-label="UNCOMMEN">
       <!-- 1. Large C + Lower Swash -->
@@ -1422,23 +1447,21 @@ body.is-loading { overflow: hidden; }
         <div class="site-loader-label">Made with intention</div>
     </div>
 </div>
-   
-</div>
 
 <!-- NAVBAR -->
 <nav class="navbar">
-    <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMON home">
+    <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">
         <img
             src="{% static 'customer/images/uncommon-logo.png' %}"
-            alt="UNCOMMON"
-        >
+            alt="UNCOMMEN"
+         width="180" height="56" decoding="async" loading="lazy">
     </a>
 
     <div class="nav-links">
         <a href="{% url 'customer_home' %}">Shop</a>
-        <a href="{% url 'bag_view' %}">Acquisition</a>
+        <a href="{% url 'bag_view' %}">Bag</a>
         <a href="{% url 'wishlist_view' %}">
-            Private Vault ({{ wishlist_count }})
+            Wishlist ({{ wishlist_count }})
         </a>
     </div>
 </nav>
@@ -1450,7 +1473,7 @@ body.is-loading { overflow: hidden; }
     <p class="eyebrow">Your personal collection</p>
 
     <h1>
-        Private Vault<span style="color: var(--gold);">.</span>
+        Wishlist<span style="color: var(--gold);">.</span>
     </h1>
 
     <p class="intro">
@@ -1486,7 +1509,7 @@ body.is-loading { overflow: hidden; }
                                 src="{{ product.image.url }}"
                                 alt="{{ product.product_name|escape }}"
                                 loading="lazy"
-                            >
+                             width="600" height="750" decoding="async">
                         {% else %}
                             <div class="image-placeholder">
                                 UNCOMMEN
@@ -1648,7 +1671,7 @@ body.is-loading { overflow: hidden; }
 
             <div class="footer-brand">
 
-                <svg viewBox="115 42 282 200" class="footer-inline-logo" role="img" aria-label="UNCOMMON logo">
+                <svg viewBox="115 42 282 200" class="footer-inline-logo" role="img" aria-label="UNCOMMEN logo">
       <!-- 1. Large C + Lower Swash -->
       <g class="uc-group-c uc-monogram-shadow">
         <path class="uc-fill" d="M 298.88 83.19 Q 295.50 83.64 291.88 84.62 Q 288.25 85.61 285.12 86.93 Q 282.00 88.25 277.38 91.17 Q 272.75 94.08 268.90 97.92 Q 265.06 101.75 261.93 106.50 Q 258.81 111.25 257.33 114.51 Q 255.86 117.78 255.19 120.14 Q 254.53 122.50 253.39 129.62 Q 252.25 136.75 252.12 140.50 Q 252.00 144.25 252.25 147.75 Q 252.50 151.25 253.61 157.50 Q 254.72 163.75 255.76 167.21 Q 256.81 170.67 258.15 173.58 Q 259.50 176.50 260.88 178.62 Q 262.25 180.75 266.08 185.17 Q 269.92 189.58 274.46 193.01 Q 279.00 196.44 284.25 198.78 Q 289.50 201.11 293.88 202.25 Q 298.25 203.39 302.00 203.69 Q 305.75 204.00 309.75 203.88 Q 313.75 203.75 318.88 202.97 Q 324.00 202.19 326.25 201.54 Q 328.50 200.89 333.88 198.51 Q 339.25 196.14 340.00 195.44 Q 340.75 194.75 341.07 193.88 Q 341.39 193.00 342.42 184.62 Q 343.44 176.25 343.18 175.71 Q 342.92 175.17 342.53 175.11 L 342.14 175.06 L 340.47 179.15 Q 338.81 183.25 337.06 186.12 Q 335.31 189.00 331.78 192.51 Q 328.25 196.03 325.00 197.71 Q 321.75 199.39 319.75 199.97 Q 317.75 200.56 314.38 200.90 Q 311.00 201.25 307.88 200.94 Q 304.75 200.64 302.62 200.04 Q 300.50 199.44 297.00 197.75 Q 293.50 196.06 291.38 194.57 Q 289.25 193.08 286.40 190.17 Q 283.56 187.25 282.21 185.38 Q 280.86 183.50 278.83 179.88 Q 276.81 176.25 273.92 168.00 Q 271.03 159.75 270.22 155.50 Q 269.42 151.25 269.08 145.38 Q 268.75 139.50 269.19 134.62 Q 269.64 129.75 270.56 125.50 Q 271.47 121.25 273.17 116.12 Q 274.86 111.00 277.11 106.25 Q 279.36 101.50 281.56 98.62 Q 283.75 95.75 287.00 92.88 Q 290.25 90.00 293.12 88.47 Q 296.00 86.94 299.50 86.10 Q 303.00 85.25 306.75 85.26 Q 310.50 85.28 315.00 86.85 Q 319.50 88.42 322.88 90.75 Q 326.25 93.08 327.65 94.43 Q 329.06 95.78 330.94 98.39 Q 332.83 101.00 334.06 103.25 Q 335.28 105.50 336.71 109.61 Q 338.14 113.72 338.57 114.10 L 339.00 114.47 L 339.44 114.11 Q 339.89 113.75 338.99 104.00 Q 338.08 94.25 337.74 92.25 Q 337.39 90.25 336.93 89.62 Q 336.47 89.00 330.24 86.88 Q 324.00 84.75 319.50 83.96 Q 315.00 83.17 308.62 82.96 Q 302.25 82.75 298.88 83.19 Z" />
@@ -1705,33 +1728,21 @@ body.is-loading { overflow: hidden; }
                 <h3 class="footer-heading">Information</h3>
 
                 <div class="footer-links">
-                    <button
-                        type="button"
-                        data-open-legal="about-modal"
-                    >
+                    <a href="{% url 'about_page' %}" data-open-legal="about-modal">
                         About UNCOMMEN
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
-                        data-open-legal="contact-modal"
-                    >
+                    <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">
                         Contact
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
-                        data-open-legal="privacy-modal"
-                    >
+                    <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">
                         Privacy Policy
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
-                        data-open-legal="terms-modal"
-                    >
+                    <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">
                         Terms &amp; Conditions
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -1739,22 +1750,16 @@ body.is-loading { overflow: hidden; }
                 <h3 class="footer-heading">Customer Care</h3>
 
                 <div class="footer-links">
-                    <button
-                        type="button"
-                        data-open-legal="shipping-modal"
-                    >
+                    <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">
                         Shipping Policy
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
-                        data-open-legal="refund-modal"
-                    >
+                    <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">
                         Returns &amp; Refunds
-                    </button>
+                    </a>
 
                     <a href="{% url 'wishlist_view' %}">
-                        Private Vault
+                        Wishlist
                     </a>
 
                     <a href="mailto:Contact@uncommen.in">
@@ -1777,6 +1782,7 @@ body.is-loading { overflow: hidden; }
 
     </div>
 
+    {% include 'customer/_social_links.html' %}
 </footer>
 
 <!-- ABOUT MODAL -->
@@ -1850,10 +1856,6 @@ body.is-loading { overflow: hidden; }
             </a>
         </p>
 
-        <p>
-            Confirm these contact details and support hours before publishing.
-        </p>
-
     </div>
 </div>
 
@@ -1882,14 +1884,34 @@ body.is-loading { overflow: hidden; }
             shopping experience.
         </p>
 
-        <p>
-            Account and order information should be accessed only by
-            authorised personnel and retained only as needed for legitimate
-            business or legal purposes. Ensure this policy reflects your
-            actual data practices before publishing.
-        </p>
+    
 
-    </div>
+                <h3>DPDP Act 2023 — Data Erasure Request</h3>
+                <p>
+                    Under India's Digital Personal Data Protection Act, 2023,
+                    you may submit a formal request to erase your personal data
+                    from our storefront records (subject to statutory GST and
+                    accounting retention obligations).
+                </p>
+                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink, #241E14);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:11px 13px;border:1px solid var(--line, #D6CCB5);border-radius:8px;background:var(--card, #FFFFFF);color:var(--ink, #241E14);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="padding:12px 18px;border:none;border-radius:8px;background:var(--ink, #241E14);color:var(--cream, #F3EEE4);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
+                    </div>
+                </form>
+
+</div>
 </div>
 
 <!-- TERMS AND CONDITIONS MODAL -->
@@ -1986,13 +2008,6 @@ body.is-loading { overflow: hidden; }
             of the issue.
         </p>
 
-        <p>
-            Set out your actual return window, item eligibility,
-            condition requirements, refund timeline, and return-shipping
-            responsibility here. This starter copy is not a substitute
-            for a final policy.
-        </p>
-
     </div>
 </div>
 
@@ -2004,7 +2019,7 @@ body.is-loading { overflow: hidden; }
     let hideTimer;
     let loaderStartTime = 0;
 
-    const MIN_LOADING_TIME = 2500; // 2.5 seconds
+    const MIN_LOADING_TIME = 0;
     const MAX_LOADING_TIME = 12000; // Safety timeout: 12 seconds
 
     function hideLoader() {
@@ -2042,7 +2057,7 @@ body.is-loading { overflow: hidden; }
     }
 
     // Initial page load
-    window.addEventListener('load', () => {
+    document.addEventListener('DOMContentLoaded', () => {
         if (!loaderStartTime) {
             loaderStartTime = Date.now();
         }
@@ -2125,7 +2140,7 @@ body.is-loading { overflow: hidden; }
         }
 
         document.querySelectorAll("[data-open-legal]").forEach(trigger => {
-            trigger.addEventListener("click", () => {
+            trigger.addEventListener("click", (event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault();
                 const modal = document.getElementById(
                     trigger.dataset.openLegal
                 );
@@ -2296,6 +2311,73 @@ body.is-loading { overflow: hidden; }
     window.addEventListener('scroll', updateNavbarState, { passive: true });
     window.addEventListener('resize', updateNavbarState);
     updateNavbarState();
+})();
+</script>
+
+
+<script>
+(() => {
+    const form = document.getElementById('dpdp-footer-form');
+    if (!form) return;
+    const statusEl = document.getElementById('dpdp-footer-status');
+    const submitBtn = document.getElementById('dpdp-footer-submit');
+
+    function getCsrfToken() {
+        const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+        const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+
+        if (!email || !phone) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Please provide both your email address and phone number.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting request…';
+        statusEl.style.display = 'none';
+
+        try {
+            const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    email,
+                    phone,
+                    consent_channel: 'website_footer',
+                }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            statusEl.style.display = 'block';
+            if (resp.ok && (data.success !== false)) {
+                statusEl.style.color = '#245235';
+                statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                form.reset();
+            } else {
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+            }
+        } catch (_) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#7E3324';
+            statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Erasure Request';
+        }
+    });
 })();
 </script>
 
