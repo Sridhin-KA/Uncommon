@@ -29,7 +29,8 @@
         font: inherit;
         cursor: pointer;
     }
-    .cookie-consent-actions button[data-cookie-choice="reject"] {
+    .cookie-consent-actions button[data-cookie-choice="reject"],
+    .cookie-consent-actions button[data-cookie-choice="necessary"] {
         color: #241e14;
         background: transparent;
         border-color: #d6ccb5;
@@ -43,15 +44,16 @@
 </style>
 <section id="cookie-consent-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" hidden>
     <h2 id="cookie-consent-title">Your privacy choices</h2>
-    <p id="cookie-consent-description">We use essential cookies to make the store work. With your permission, we also use analytics and advertising cookies to understand visits and improve our marketing. You can change your choice by clearing this site’s saved data. <a href="{% url 'privacy_policy' %}">Privacy policy</a></p>
+    <p id="cookie-consent-description">Necessary cookies keep the store working. If you agree, we’ll also use optional analytics and advertising cookies. Choose what you’re comfortable with; you can change your choice by clearing this site’s saved data. <a href="{% url 'privacy_policy' %}">Privacy policy</a></p>
     <div class="cookie-consent-actions">
-        <button type="button" data-cookie-choice="reject">Reject optional</button>
         <button type="button" data-cookie-choice="accept">Accept all</button>
+        <button type="button" data-cookie-choice="reject">Reject optional</button>
+        <button type="button" data-cookie-choice="necessary">Necessary only</button>
     </div>
 </section>
 <script>
 (() => {
-    const storageKey = 'uncommen_cookie_consent_v1';
+    const storageKey = 'uncommen_cookie_consent_v2';
     const banner = document.getElementById('cookie-consent-banner');
     if (!banner) return;
 
@@ -76,7 +78,7 @@
     try { savedChoice = localStorage.getItem(storageKey); } catch (_) { /* Storage may be disabled. */ }
     if (savedChoice === 'accepted') {
         enableOptionalCookies();
-    } else if (savedChoice !== 'rejected') {
+    } else if (!['rejected', 'necessary'].includes(savedChoice)) {
         banner.hidden = false;
     }
 
@@ -84,7 +86,8 @@
         const button = event.target.closest('[data-cookie-choice]');
         if (!button) return;
         const choice = button.dataset.cookieChoice;
-        try { localStorage.setItem(storageKey, choice === 'accept' ? 'accepted' : 'rejected'); } catch (_) { /* Keep this choice for this page view. */ }
+        const savedValue = choice === 'accept' ? 'accepted' : choice === 'necessary' ? 'necessary' : 'rejected';
+        try { localStorage.setItem(storageKey, savedValue); } catch (_) { /* Keep this choice for this page view. */ }
         banner.hidden = true;
         if (choice === 'accept') enableOptionalCookies();
     });

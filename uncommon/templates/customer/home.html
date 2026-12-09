@@ -2938,7 +2938,7 @@ body.in-room-view .room-landing-view {
                 <div class="hero-note">Select. Secure. Decide in peace. The moment an artifact enters your bag, it vanishes from the world. Yours to hold, invisible to the market, until you are ready.</div>
             </div>
             <div class="hero-art">
-                <video class="hero-image" autoplay muted loop playsinline preload="metadata"
+                <video class="hero-image" muted loop playsinline preload="none"
                        poster="{% static 'images/hero-inset.webp' %}"
                        aria-label="UNCOMMEN editorial hero film">
                     <source src="{% static 'videos/hero-loop-optimized.mp4' %}" type="video/mp4">
@@ -3654,6 +3654,28 @@ body.in-room-view .room-landing-view {
 </footer>
 
 <script>
+    // Keep the hero poster available for the first paint; fetch the decorative
+    // film only after the page's critical assets have loaded.
+    window.addEventListener('load', () => {
+        const video = document.querySelector('.hero-art video');
+        const saveData = navigator.connection && navigator.connection.saveData;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!video || saveData || reducedMotion) return;
+
+        const startVideo = () => {
+            video.preload = 'auto';
+            video.load();
+            video.play().catch(() => {});
+        };
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(startVideo, { timeout: 1800 });
+        } else {
+            window.setTimeout(startVideo, 500);
+        }
+    }, { once: true });
+</script>
+
+<script>
     // Integrated UNCOMMEN SVG Preloader with top-left corner docking & scroll-transparent navbar
     (() => {
         const preloader = document.getElementById('page-preloader');
@@ -3671,8 +3693,8 @@ body.in-room-view .room-landing-view {
         let hasPlayedWhileVisible = false;
         let wasViewportHidden = false;
 
-        const ASSEMBLY_DURATION = 1100; // Time for U + C monogram & wordmark assembly (ms)
-        const DOCK_DURATION = 500;      // Duration of smooth flight to top-left corner (ms)
+        const ASSEMBLY_DURATION = 450; // Keep the intro brief so the page is interactive sooner.
+        const DOCK_DURATION = 250;     // Short logo flight to the navbar.
 
         function buildStaticLogoClone(svgClassName, maskId) {
             if (!preloaderLogo) return null;

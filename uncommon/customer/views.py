@@ -338,7 +338,9 @@ def customer_home(request):
 
     featured_products = []
     seen_featured = set()
-    for product in products:
+    # Stream rows while selecting the first six unique cards instead of
+    # materializing every in-stock product in the queryset cache.
+    for product in products.iterator(chunk_size=100):
         identity = (
             product.product_name.strip().casefold(),
             product.category_id,
