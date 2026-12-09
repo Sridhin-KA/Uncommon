@@ -9,6 +9,7 @@
         color: #241e14;
         background: #fbf8f1;
         border: 1px solid #d6ccb5;
+        border-radius: 20px;
         box-shadow: 0 12px 40px rgb(36 30 20 / 18%);
         font: 15px/1.55 Archivo, Arial, sans-serif;
     }
@@ -24,6 +25,7 @@
         min-height: 42px;
         padding: 10px 16px;
         border: 1px solid #232e22;
+        border-radius: 999px;
         background: #232e22;
         color: #fff;
         font: inherit;
@@ -53,7 +55,8 @@
 </section>
 <script>
 (() => {
-    const storageKey = 'uncommen_cookie_consent_v2';
+    const storageKey = 'uncommen_cookie_consent_v3';
+    const consentInterval = 30 * 24 * 60 * 60 * 1000;
     const banner = document.getElementById('cookie-consent-banner');
     if (!banner) return;
 
@@ -75,11 +78,31 @@
     }
 
     let savedChoice = null;
-    try { savedChoice = localStorage.getItem(storageKey); } catch (_) { /* Storage may be disabled. */ }
-    if (savedChoice === 'accepted') {
-        enableOptionalCookies();
-    } else if (!['rejected', 'necessary'].includes(savedChoice)) {
+    let savedAt = 0;
+    let decidedThisSession = false;
+    try {
+        savedChoice = localStorage.getItem(storageKey);
+        savedAt = Number(localStorage.getItem(storageKey + '_at')) || 0;
+        decidedThisSession = sessionStorage.getItem(storageKey + '_session') === '1';
+    } catch (_) { /* Storage may be disabled. */ }
+
+    function showBanner() {
         banner.hidden = false;
+    }
+
+    const choiceExpired = !savedAt || Date.now() - savedAt >= consentInterval;
+    const deniedChoice = savedChoice === 'rejected' || savedChoice === 'necessary';
+    if (savedChoice === 'accepted' && !choiceExpired) {
+        enableOptionalCookies();
+    }
+    if (!savedChoice || choiceExpired || (deniedChoice && !decidedThisSession)) {
+        showBanner();
+    } else {
+        banner.hidden = true;
+    }
+
+    if (savedChoice && savedAt && !choiceExpired) {
+        window.setTimeout(showBanner, consentInterval - (Date.now() - savedAt));
     }
 
     banner.addEventListener('click', (event) => {
@@ -87,9 +110,14 @@
         if (!button) return;
         const choice = button.dataset.cookieChoice;
         const savedValue = choice === 'accept' ? 'accepted' : choice === 'necessary' ? 'necessary' : 'rejected';
-        try { localStorage.setItem(storageKey, savedValue); } catch (_) { /* Keep this choice for this page view. */ }
+        try {
+            localStorage.setItem(storageKey, savedValue);
+            localStorage.setItem(storageKey + '_at', String(Date.now()));
+            sessionStorage.setItem(storageKey + '_session', '1');
+        } catch (_) { /* Keep this choice for this page view. */ }
         banner.hidden = true;
         if (choice === 'accept') enableOptionalCookies();
+        window.setTimeout(showBanner, consentInterval);
     });
 })();
 </script>
