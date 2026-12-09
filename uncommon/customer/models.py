@@ -41,6 +41,30 @@ class CustomerErasureRequest(models.Model):
 
     def __str__(self):
         return f"Erasure request #{self.pk} — {self.email}"
+
+
+class CollectionNotificationSubscription(models.Model):
+    class Section(models.TextChoices):
+        HIM = "HIM", "Him"
+        HER = "HER", "Her"
+        RARE = "RARE", "The Hundred"
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField(max_length=254)
+    section = models.CharField(max_length=10, choices=Section.choices, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["email", "section"],
+                name="unique_collection_notify_email_section",
+            )
+        ]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.email} — {self.get_section_display()}"
     
 
 

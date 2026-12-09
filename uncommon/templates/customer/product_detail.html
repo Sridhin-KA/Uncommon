@@ -504,6 +504,33 @@
             cursor: not-allowed;
         }
 
+        .product-purchase-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .product-purchase-actions .bag-button { min-width: 0; }
+        .buy-now-form { min-width: 0; margin: 0; }
+        .buy-now-button {
+            width: 100%;
+            min-height: 57px;
+            padding: 0 16px;
+            border: 1px solid var(--gold);
+            background: var(--gold);
+            color: var(--ink);
+            font: 10px var(--mono);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background .2s, border-color .2s, transform .2s;
+        }
+        .buy-now-button:hover:not(:disabled) {
+            background: #D8B270;
+            border-color: #D8B270;
+            transform: translateY(-1px);
+        }
+        .buy-now-button:disabled { opacity: .5; cursor: not-allowed; }
+
         .detail-wishlist-form { margin-top: 12px; }
 
         .wishlist-button {
@@ -644,6 +671,55 @@
             color: var(--muted);
             font-size: 13px;
         }
+
+        .recommendations {
+            padding: 55px 0 80px;
+            border-top: 1px solid var(--border);
+        }
+        .recommendations-heading { margin-bottom: 26px; }
+        .recommendations-heading h2 {
+            margin: 10px 0 0;
+            font: 34px var(--serif);
+            font-weight: 400;
+        }
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .recommendation-card {
+            min-width: 0;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--border);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(36, 30, 20, .1);
+        }
+        .recommendation-image {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            background: #E9E0CD;
+            color: var(--muted);
+        }
+        .recommendation-copy { padding: 15px; }
+        .recommendation-category {
+            color: #A0763A;
+            font: 8px var(--mono);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .recommendation-name {
+            min-height: 2.5em;
+            margin: 8px 0;
+            font: 18px/1.25 var(--serif);
+        }
+        .recommendation-price { font: 10px var(--mono); }
 
         footer {
             padding: 28px 0;
@@ -862,12 +938,17 @@
             .main-image-wrap { height: 520px; }
 
             .product-info { padding: 0; }
+            .recommendation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .product-attributes { margin-top: 20px; }
             .colour-attribute { padding: 12px 13px; }
         }
 
         @media(max-width: 550px) {
             .wrap { padding: 0 15px; }
+            .product-purchase-actions { grid-template-columns: 1fr; }
+            .recommendation-grid { gap: 12px; }
+            .recommendation-copy { padding: 12px; }
+            .recommendation-name { font-size: 16px; }
 
             .logo { font-size: 23px; }
 
@@ -907,6 +988,9 @@
         .details-row { border-radius: 8px; }
         .thumbnail:hover, .thumbnail.active { border-radius: 18px; }
         .main-image-wrap:hover, .main-image-wrap:focus-within { border-radius: 30px; }
+        .buy-now-button { border-radius: 16px; }
+        .recommendation-card { border-radius: 14px; }
+        .recommendation-card img { border-radius: 13px 13px 0 0; }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -1186,21 +1270,29 @@ body.modal-open { overflow: hidden; }
                 {% endif %}
             </div>
 
-            <button
-                type="button"
-                class="bag-button"
-                data-url="{% url 'add_to_bag' product.id %}"
-                {% if product.stock < 1 %}disabled{% endif %}
-            >
-                <span>
-                    {% if product.stock > 0 %}
-                        ADD TO BAG
-                    {% else %}
-                        SOLD OUT
-                    {% endif %}
-                </span>
-                <span>↗</span>
-            </button>
+            <div class="product-purchase-actions">
+                <button
+                    type="button"
+                    class="bag-button"
+                    data-url="{% url 'add_to_bag' product.id %}"
+                    {% if product.stock < 1 %}disabled{% endif %}
+                >
+                    <span>
+                        {% if product.stock > 0 %}
+                            ADD TO BAG
+                        {% else %}
+                            SOLD OUT
+                        {% endif %}
+                    </span>
+                    <span>↗</span>
+                </button>
+                <form method="post" action="{% url 'buy_now' product.id %}" class="buy-now-form">
+                    {% csrf_token %}
+                    <button type="submit" class="buy-now-button" {% if product.stock < 1 %}disabled{% endif %}>
+                        {% if product.stock > 0 %}BUY NOW{% else %}SOLD OUT{% endif %} <span aria-hidden="true">↗</span>
+                    </button>
+                </form>
+            </div>
 
             <form method="POST" action="{% url 'add_to_wishlist' product.id %}" class="detail-wishlist-form">
                 {% csrf_token %}
@@ -1294,6 +1386,31 @@ body.modal-open { overflow: hidden; }
         {% endfor %}
 
     </section>
+
+    {% if recommended_products %}
+    <section class="recommendations" aria-labelledby="recommendations-title">
+        <div class="recommendations-heading">
+            <div class="eyebrow">CURATED FOR YOU</div>
+            <h2 id="recommendations-title">You may also like.</h2>
+        </div>
+        <div class="recommendation-grid">
+            {% for recommended in recommended_products %}
+            <a class="recommendation-card" href="{% url 'product_detail' recommended.id %}">
+                {% if recommended.image %}
+                    <img class="recommendation-image" src="{{ recommended.image.url }}" alt="{{ recommended.product_name }}" loading="lazy" decoding="async">
+                {% else %}
+                    <div class="recommendation-image" aria-label="No image available">UNCOMMEN</div>
+                {% endif %}
+                <div class="recommendation-copy">
+                    <div class="recommendation-category">{{ recommended.category.category_name }}</div>
+                    <h3 class="recommendation-name">{{ recommended.product_name }}</h3>
+                    <div class="recommendation-price">₹{{ recommended.price|floatformat:2 }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
 </main>
 
@@ -2205,5 +2322,6 @@ body.modal-open { overflow: hidden; }
 </script>
 {% endif %}
 
+{% include "customer/_cookie_consent.html" %}
 </body>
 </html>

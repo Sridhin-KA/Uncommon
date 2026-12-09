@@ -1,0 +1,92 @@
+<style>
+    #cookie-consent-banner {
+        position: fixed;
+        z-index: 10000;
+        right: 24px;
+        bottom: 24px;
+        width: min(440px, calc(100vw - 32px));
+        padding: 24px;
+        color: #241e14;
+        background: #fbf8f1;
+        border: 1px solid #d6ccb5;
+        box-shadow: 0 12px 40px rgb(36 30 20 / 18%);
+        font: 15px/1.55 Archivo, Arial, sans-serif;
+    }
+    #cookie-consent-banner[hidden] { display: none; }
+    #cookie-consent-banner h2 {
+        margin: 0 0 8px;
+        font: 24px/1.2 'Libre Caslon Text', Georgia, serif;
+    }
+    #cookie-consent-banner p { margin: 0 0 18px; color: #6f6350; }
+    #cookie-consent-banner a { color: #624820; text-underline-offset: 3px; }
+    .cookie-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cookie-consent-actions button {
+        min-height: 42px;
+        padding: 10px 16px;
+        border: 1px solid #232e22;
+        background: #232e22;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+    }
+    .cookie-consent-actions button[data-cookie-choice="reject"] {
+        color: #241e14;
+        background: transparent;
+        border-color: #d6ccb5;
+    }
+    .cookie-consent-actions button:focus-visible,
+    #cookie-consent-banner a:focus-visible { outline: 3px solid #a0763a; outline-offset: 3px; }
+    @media (max-width: 520px) {
+        #cookie-consent-banner { right: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 20px; }
+        .cookie-consent-actions button { flex: 1 1 140px; }
+    }
+</style>
+<section id="cookie-consent-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" hidden>
+    <h2 id="cookie-consent-title">Your privacy choices</h2>
+    <p id="cookie-consent-description">We use essential cookies to make the store work. With your permission, we also use analytics and advertising cookies to understand visits and improve our marketing. You can change your choice by clearing this site’s saved data. <a href="{% url 'privacy_policy' %}">Privacy policy</a></p>
+    <div class="cookie-consent-actions">
+        <button type="button" data-cookie-choice="reject">Reject optional</button>
+        <button type="button" data-cookie-choice="accept">Accept all</button>
+    </div>
+</section>
+<script>
+(() => {
+    const storageKey = 'uncommen_cookie_consent_v1';
+    const banner = document.getElementById('cookie-consent-banner');
+    if (!banner) return;
+
+    function enableOptionalCookies() {
+        document.querySelectorAll('script[type="text/plain"][data-cookie-category="optional"]').forEach((blockedScript) => {
+            const script = document.createElement('script');
+            for (const attribute of blockedScript.attributes) {
+                if (attribute.name !== 'type' && attribute.name !== 'data-cookie-category') {
+                    script.setAttribute(attribute.name, attribute.value);
+                }
+            }
+            script.textContent = blockedScript.textContent;
+            blockedScript.replaceWith(script);
+        });
+        document.querySelectorAll('[data-cookie-optional-src]').forEach((image) => {
+            image.src = image.dataset.cookieOptionalSrc;
+            image.removeAttribute('data-cookie-optional-src');
+        });
+    }
+
+    let savedChoice = null;
+    try { savedChoice = localStorage.getItem(storageKey); } catch (_) { /* Storage may be disabled. */ }
+    if (savedChoice === 'accepted') {
+        enableOptionalCookies();
+    } else if (savedChoice !== 'rejected') {
+        banner.hidden = false;
+    }
+
+    banner.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-cookie-choice]');
+        if (!button) return;
+        const choice = button.dataset.cookieChoice;
+        try { localStorage.setItem(storageKey, choice === 'accept' ? 'accepted' : 'rejected'); } catch (_) { /* Keep this choice for this page view. */ }
+        banner.hidden = true;
+        if (choice === 'accept') enableOptionalCookies();
+    });
+})();
+</script>

@@ -13,6 +13,11 @@ urlpatterns = [
     path("logout/", views.customer_logout, name="customer_logout"),
     path("", views.customer_home, name="customer_home"),
     path(
+        "collection/notify/",
+        views.subscribe_collection_notifications,
+        name="subscribe_collection_notifications",
+    ),
+    path(
         "collection/<str:section>/",
         views.section_products,
         name="section_products",

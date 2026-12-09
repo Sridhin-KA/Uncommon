@@ -2233,7 +2233,7 @@
                     sessionStorage.setItem(
                         "bagToastMessage",
                         "Your bag has been updated."
-                    );
+                        );
                 } catch (error) {
                     // Storage may be unavailable; the form can still submit.
                 }
@@ -2609,5 +2609,6 @@
     });
 })();
 </script>
+{% include "customer/_cookie_consent.html" %}
 </body>
 </html>

@@ -1390,10 +1390,12 @@ def move_product_to_inventory(request, id):
         f'"{product.product_name}" moved to your inventory successfully.'
     )
 
+    _notify_subscribers(request, product)
+
     return redirect(f"{reverse('view_products')}?channel=B2C")
 
 def _notify_subscribers(request, product):
-    """Email upcoming-release subscribers whose interest matches the new product."""
+    """Email collection subscribers and matching upcoming-release subscribers."""
     if product.stock <= 0:
         messages.info(request, "The product has no stock yet, so subscriber emails were not sent.")
         return
@@ -1404,30 +1406,43 @@ def _notify_subscribers(request, product):
     if product.is_limited:
         interests.append("Limited-edition product")
 
-    # One email per address (the earliest matching subscription).
-    first_by_email = {}
-    for sub in UpcomingReservation.objects.filter(interest__in=interests).order_by("id"):
-        first_by_email.setdefault(sub.email, sub)
+    matching_sections = {product.category.section}
+    if product.is_rare or product.is_limited or product.category.section == "RARE":
+        matching_sections.add("RARE")
 
-    subject = f"INSOLO UNCOMMEN | New Release: {product.product_name}"
+    # One email per address, even when they joined both the collection and release lists.
+    first_by_email = {}
+    for subscription in CollectionNotificationSubscription.objects.filter(
+        section__in=matching_sections
+    ).order_by("id"):
+        first_by_email.setdefault(
+            subscription.email.lower(),
+            (subscription.name, subscription.email, subscription.get_section_display()),
+        )
+    for sub in UpcomingReservation.objects.filter(interest__in=interests).order_by("id"):
+        first_by_email.setdefault(
+            sub.email.lower(),
+            (sub.name, sub.email, sub.interest or "Upcoming release"),
+        )
+
+    subject = f"UNCOMMEN | New Release: {product.product_name}"
     sent = failed = 0
 
-    for email, sub in first_by_email.items():
+    for name, email, interest in first_by_email.values():
         body = f"""
-Hello {sub.name or 'Customer'},
+Hello {name or 'Customer'},
 
 Good news! A new product matching your interests is now available.
 
 Product: {product.product_name}
 Price: ₹{product.price}
+Your interest: {interest}
 
-Your interest: {sub.interest or 'Upcoming release'}
-
-Visit INSOLO UNCOMMEN to explore our latest collection.
+Explore the product: https://www.uncommen.in/product/{product.pk}/
 
 Thank you for your interest.
 
-INSOLO UNCOMMEN — The House
+UNCOMMEN — The House
         """.strip()
         try:
             send_mail(
@@ -1481,6 +1496,7 @@ def add_product(request):
 @admin_required
 def edit_product(request, id):
     product = get_object_or_404(Product, id=id)
+    original_category_id = product.category_id
 
     is_b2b = (
         product.category.category_name.strip().lower()
@@ -1534,6 +1550,9 @@ def edit_product(request, id):
         request,
         f'"{product.product_name}" updated successfully.'
     )
+
+    if product.category_id != original_category_id:
+        _notify_subscribers(request, product)
 
     return redirect(
         f"{reverse('view_products')}?channel={'B2B' if is_b2b else 'B2C'}"
@@ -4175,43 +4194,38 @@ def admin_grievance_reply(request):
 
 @require_GET
 def admin_desk_waitlist(request):
-    """Desk 08: Upcoming Reservations / Drop Waitlist viewer with interest filters & KPIs."""
+    """Desk 08: collection notification subscribers, with section filters and KPIs."""
     denied = _admin_or_401(request)
     if denied:
         return denied
 
-    interest_filter = (request.GET.get("interest") or "all").strip()
+    section_filter = (request.GET.get("section") or "all").strip().upper()
     search = (request.GET.get("q") or "").strip()
 
-    all_qs = UpcomingReservation.objects.all().order_by("-created_at")
+    all_qs = CollectionNotificationSubscription.objects.all().order_by("-created_at")
     now = timezone.now()
     last_7d = all_qs.filter(created_at__gte=now - timedelta(days=7)).count()
-    rare_cnt = all_qs.filter(interest__icontains="hundred").count() + all_qs.filter(interest__icontains="rare").exclude(interest__icontains="hundred").count()
-    limited_cnt = all_qs.filter(interest__icontains="limited").count()
     unique_emails = all_qs.values("email").distinct().count()
-
-    # Interest breakdown counts
-    interest_counts = list(
-        all_qs.values("interest").annotate(count=Count("id")).order_by("-count")
+    section_counts = list(
+        all_qs.values("section").annotate(count=Count("id")).order_by("section")
     )
 
     qs = all_qs
-    if interest_filter and interest_filter.lower() != "all":
-        qs = qs.filter(interest__iexact=interest_filter)
+    if section_filter != "ALL":
+        qs = qs.filter(section=section_filter)
     if search:
         qs = qs.filter(
             Q(name__icontains=search)
             | Q(email__icontains=search)
-            | Q(interest__icontains=search)
-            | Q(note__icontains=search)
+            | Q(section__icontains=search)
         )
 
     rows = [{
         "id": r.id,
         "name": r.name,
         "email": r.email,
-        "interest": r.interest,
-        "note": r.note or "—",
+        "section": r.section,
+        "section_label": r.get_section_display(),
         "created_at": timezone.localtime(r.created_at).strftime("%d %b %Y, %H:%M"),
     } for r in qs[:250]]
 
@@ -4220,38 +4234,38 @@ def admin_desk_waitlist(request):
             "total": all_qs.count(),
             "unique_emails": unique_emails,
             "last_7d": last_7d,
-            "rare_interest": rare_cnt,
-            "limited_interest": limited_cnt,
+            "him_count": all_qs.filter(section=CollectionNotificationSubscription.Section.HIM).count(),
+            "her_count": all_qs.filter(section=CollectionNotificationSubscription.Section.HER).count(),
+            "hundred_count": all_qs.filter(section=CollectionNotificationSubscription.Section.RARE).count(),
         },
-        "interests": interest_counts,
-        "reservations": rows,
-        "message": "Live drop waitlist from UpcomingReservation. Export CSV for pre-launch email blasts or Brevo campaigns.",
+        "sections": section_counts,
+        "subscriptions": rows,
+        "message": "Collection notification subscriptions · filter by Him, Her, or The Hundred and export the list.",
     })
 
 
 @require_GET
 def admin_waitlist_csv(request):
-    """Export UpcomingReservation waitlist as CSV."""
+    """Export collection notification subscriptions as CSV."""
     denied = _admin_or_401(request)
     if denied:
         return denied
 
-    interest_filter = (request.GET.get("interest") or "all").strip()
-    qs = UpcomingReservation.objects.all().order_by("-created_at")
-    if interest_filter and interest_filter.lower() != "all":
-        qs = qs.filter(interest__iexact=interest_filter)
+    section_filter = (request.GET.get("section") or "all").strip().upper()
+    qs = CollectionNotificationSubscription.objects.all().order_by("-created_at")
+    if section_filter != "ALL":
+        qs = qs.filter(section=section_filter)
 
     res = HttpResponse(content_type="text/csv")
     res["Content-Disposition"] = 'attachment; filename="uncommen-waitlist.csv"'
     out = csv.writer(res)
-    out.writerow(["ID", "Name", "Email", "Interest", "Note", "Signed Up"])
+    out.writerow(["ID", "Name", "Email", "Collection", "Signed Up"])
     for r in qs:
         out.writerow([
             r.id,
             r.name,
             r.email,
-            r.interest,
-            r.note,
+            r.get_section_display(),
             timezone.localtime(r.created_at).strftime("%Y-%m-%d %H:%M"),
         ])
     return res

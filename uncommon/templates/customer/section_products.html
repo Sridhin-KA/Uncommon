@@ -268,6 +268,128 @@
             color: var(--ink);
         }
 
+        .notify-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 12px 18px;
+            background: var(--forest);
+            color: var(--card);
+            border: 1px solid var(--forest);
+            font: 10px var(--mono);
+            letter-spacing: .1em;
+            line-height: 1.2;
+            text-align: center;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background .2s, color .2s, border-color .2s, transform .2s;
+        }
+
+        .notify-button:hover {
+            background: var(--gold);
+            color: var(--ink);
+            border-color: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .notify-button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .notify-button:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .empty .notify-button {
+            display: inline-block;
+            min-height: 0;
+            margin-left: 14px;
+            margin-top: 12px;
+            padding: 0 0 4px;
+            color: var(--ink);
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid var(--gold);
+            font: inherit;
+            letter-spacing: normal;
+            line-height: inherit;
+            text-align: left;
+            text-transform: none;
+            transition: color .2s, border-color .2s;
+        }
+
+        .empty .notify-button:hover {
+            color: #A0763A;
+            background: transparent;
+            border-color: #A0763A;
+            transform: none;
+        }
+
+        .collection-notify-modal[hidden] { display: none; }
+        .collection-notify-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 12000;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgb(24 22 17 / 62%);
+        }
+        .collection-notify-panel {
+            position: relative;
+            width: min(460px, 100%);
+            padding: 32px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 70px rgb(0 0 0 / 25%);
+        }
+        .collection-notify-panel h2 { margin: 0 40px 10px 0; }
+        .collection-notify-panel p { color: var(--muted); line-height: 1.7; }
+        .collection-notify-panel label {
+            display: block;
+            margin: 16px 0 6px;
+            font: 10px var(--mono);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .collection-notify-panel input {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: #fffdf8;
+        }
+        .collection-notify-submit {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 20px;
+            border: 1px solid var(--forest);
+            background: var(--forest);
+            color: white;
+            font: 10px var(--mono);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .collection-notify-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--ink);
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .collection-notify-status { min-height: 24px; margin: 12px 0 0; }
+
         .result-count {
             font: 10px var(--mono);
             color: var(--muted);
@@ -2462,6 +2584,7 @@ body.legal-modal-open { overflow: hidden !important; }
                 aria-label="Search products"
             >
             <button type="submit">Search ↗</button>
+            <button type="button" class="notify-button" data-open-collection-notify>Notify me ↗</button>
         </form>
 
         <div class="result-count">
@@ -2477,6 +2600,24 @@ body.legal-modal-open { overflow: hidden !important; }
         {% endif %}
 
     </section>
+
+    <div class="collection-notify-modal" id="collection-notify-modal" role="dialog" aria-modal="true" aria-labelledby="collection-notify-title" hidden>
+        <div class="collection-notify-panel">
+            <button type="button" class="collection-notify-close" aria-label="Close notification form">×</button>
+            <h2 id="collection-notify-title">Stay in the loop</h2>
+            <p>We’ll email you when a new piece is added to {{ title }}.</p>
+            <form id="collection-notify-form" method="post" action="{% url 'subscribe_collection_notifications' %}">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="{{ section }}">
+                <label for="collection-notify-name">Your name</label>
+                <input id="collection-notify-name" name="name" type="text" maxlength="120" autocomplete="name" required value="{% if customer %}{{ customer.name }}{% endif %}">
+                <label for="collection-notify-email">Email address</label>
+                <input id="collection-notify-email" name="email" type="email" maxlength="254" autocomplete="email" required value="{% if customer %}{{ customer.email }}{% endif %}">
+                <button class="collection-notify-submit" type="submit">Notify me</button>
+                <p class="collection-notify-status" id="collection-notify-status" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
 
     <!-- PRODUCTS AND THE HUNDRED PURCHASE REGISTER -->
     <div class="hundred-layout{% if section != 'RARE' %} hundred-layout-standard{% endif %}">
@@ -2679,15 +2820,21 @@ body.legal-modal-open { overflow: hidden !important; }
         {% empty %}
 
             <div class="empty">
-                <h2>A rare moment of stillness.</h2>
-
-                <p>
-                    Nothing here has caught your eye just yet. Refine your search, or explore the collection again soon for its next rare find.
-                </p>
+                {% if section == 'RARE' %}
+                    <h2>A rare moment of stillness.</h2>
+                    <p>Rare things take time to find. Our curators are currently searching for the next exceptional pieces to join The Hundred—coming soon.</p>
+                {% elif section == 'HIM' %}
+                    <h2>Taking shape, quietly.</h2>
+                    <p>Our first edit for Him is currently being sourced and refined for those who notice the details others overlook. Arriving soon.</p>
+                {% else %}
+                    <h2>Taking shape, quietly.</h2>
+                    <p>Our first edit for Her is currently being sourced and refined for those who notice the details others overlook. Arriving soon.</p>
+                {% endif %}
 
                 <a href="{% url 'section_products' section %}">
                     Clear search ↗
                 </a>
+                <button type="button" class="notify-button" data-open-collection-notify>Notify me about new arrivals ↗</button>
             </div>
 
         {% endfor %}
@@ -3924,5 +4071,63 @@ body.legal-modal-open { overflow: hidden !important; }
 })();
 </script>
 
+<script>
+(() => {
+    const modal = document.getElementById('collection-notify-modal');
+    const form = document.getElementById('collection-notify-form');
+    if (!modal || !form) return;
+    const status = document.getElementById('collection-notify-status');
+    const submit = form.querySelector('[type="submit"]');
+    let previousFocus = null;
+
+    function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove('legal-modal-open');
+        if (previousFocus) previousFocus.focus();
+    }
+
+    document.querySelectorAll('[data-open-collection-notify]').forEach((button) => {
+        button.addEventListener('click', () => {
+            previousFocus = button;
+            modal.hidden = false;
+            document.body.classList.add('legal-modal-open');
+            status.textContent = '';
+            form.querySelector('[name="name"]').focus();
+        });
+    });
+    modal.querySelector('.collection-notify-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (!modal.hidden && event.key === 'Escape') closeModal();
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        status.textContent = 'Saving your notification…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const data = await response.json().catch(() => ({}));
+            status.textContent = data.message || 'We could not save this request. Please try again.';
+            status.style.color = response.ok ? '#245235' : '#7E3324';
+            if (response.ok) form.reset();
+        } catch (_) {
+            status.textContent = 'Network error. Please try again.';
+            status.style.color = '#7E3324';
+        } finally {
+            submit.disabled = false;
+        }
+    });
+})();
+</script>
+
+{% include "customer/_cookie_consent.html" %}
 </body>
 </html>

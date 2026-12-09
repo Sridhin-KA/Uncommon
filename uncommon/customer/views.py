@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
@@ -26,6 +27,7 @@ from .models import (
     Customer,
     CustomerAddress,
     CustomerErasureRequest,
+    CollectionNotificationSubscription,
     Order,
     OrderDailySequence,
     OrderItem,
@@ -329,14 +331,28 @@ def customer_home(request):
             her_count=Count("pk", filter=Q(category__section="HER")),
             rare_count=Count(
                 "pk",
-                filter=Q(is_rare=True) | Q(is_limited=True),
+                filter=Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE"),
             ),
         )
     )
 
+    featured_products = []
+    seen_featured = set()
+    for product in products:
+        identity = (
+            product.product_name.strip().casefold(),
+            product.category_id,
+        )
+        if identity in seen_featured:
+            continue
+        seen_featured.add(identity)
+        featured_products.append(product)
+        if len(featured_products) == 6:
+            break
+
     context = {
         "customer": get_logged_in_customer(request),
-        "featured_products": products[:6],
+        "featured_products": featured_products,
         "bag_count": bag_count,
         **collection_counts,
     }
@@ -378,7 +394,7 @@ def section_products(request, section):
 
     if section == "RARE":
         products_queryset = products_queryset.filter(
-            Q(is_rare=True) | Q(is_limited=True)
+            Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE")
         )
         title = "The Hundred"
         subtitle = "Rare objects. Limited numbers. Never ordinary."
@@ -503,6 +519,36 @@ def section_products(request, section):
     )
 
 
+@require_POST
+def subscribe_collection_notifications(request):
+    name = request.POST.get("name", "").strip()
+    email = request.POST.get("email", "").strip().lower()
+    section = request.POST.get("section", "").strip().upper()
+
+    if not name or len(name) > 120:
+        return JsonResponse({"success": False, "message": "Please enter your name."}, status=400)
+    if len(email) > 254:
+        return JsonResponse({"success": False, "message": "Please enter a valid email address."}, status=400)
+    try:
+        validate_email(email)
+    except ValidationError:
+        return JsonResponse({"success": False, "message": "Please enter a valid email address."}, status=400)
+    if section not in CollectionNotificationSubscription.Section.values:
+        return JsonResponse({"success": False, "message": "Please choose a valid collection."}, status=400)
+
+    subscription, created = CollectionNotificationSubscription.objects.update_or_create(
+        email=email,
+        section=section,
+        defaults={"name": name},
+    )
+    message = (
+        f"You're on the list for {subscription.get_section_display()} new arrivals."
+        if created
+        else f"Your {subscription.get_section_display()} notification is already set."
+    )
+    return JsonResponse({"success": True, "message": message})
+
+
 def product_detail(request, product_id):
     product = get_object_or_404(
         Product.objects
@@ -530,6 +576,32 @@ def product_detail(request, product_id):
         if product.is_rare or product.is_limited
         else (getattr(product.category, "section", None) or "HIM")
     )
+
+    recommendation_queryset = (
+        Product.objects
+        .filter(is_archived=False, stock__gt=0)
+        .exclude(pk=product.pk)
+        .exclude(category__category_name__iexact="Purchase Entries")
+        .select_related("category")
+    )
+    if section == "RARE":
+        recommendation_queryset = recommendation_queryset.filter(
+            Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE")
+        )
+    else:
+        recommendation_queryset = recommendation_queryset.filter(category__section=section)
+
+    recommended_products = list(
+        recommendation_queryset
+        .filter(category_id=product.category_id)
+        .order_by("-created_at")[:4]
+    )
+    if len(recommended_products) < 4:
+        recommended_products.extend(
+            recommendation_queryset
+            .exclude(pk__in=[item.pk for item in recommended_products])
+            .order_by("-created_at")[:4 - len(recommended_products)]
+        )
 
     customer = get_logged_in_customer(request)
 
@@ -601,6 +673,7 @@ def product_detail(request, product_id):
             "bag_count": bag_count,
             "product_colour": product_colour,
             "product_overview": product_overview,
+            "recommended_products": recommended_products,
         },
     )
 

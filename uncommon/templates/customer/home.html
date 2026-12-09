@@ -149,15 +149,15 @@
         .number-seal span { margin-top:8px; font:8px var(--mono); letter-spacing:.14em; text-transform:uppercase; }
         .art-caption { padding-top:14px; color:var(--muted); font:9px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
         .manifesto { background:var(--forest); color:var(--cream); }
-        .manifesto-inner { padding-top:78px; padding-bottom:78px; display:flex; flex-direction:column; align-items:flex-start; gap:21px; }
+        .manifesto-inner { padding-top:62px; padding-bottom:62px; display:flex; flex-direction:column; align-items:flex-start; gap:17px; }
         .manifesto .eyebrow { color:var(--gold); }
         .manifesto h2 { max-width:930px; margin:0; font:italic 400 clamp(32px,4.1vw,51px)/1.22 var(--serif); }
         .manifesto p { max-width:590px; margin:0; color:#C9C4B4; font-size:14px; line-height:1.9; }
         .manifesto-images { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; width:100%; margin-top:14px; }
         .manifesto-images img { width:100%; height:220px; object-fit:cover; background:#394335; }
         .manifesto-note { color:var(--gold); font:9px var(--mono); letter-spacing:.16em; text-transform:uppercase; }
-        .section { padding:88px 0; border-bottom:1px solid var(--border); }
-        .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; margin-bottom:38px; }
+        .section { padding:68px 0; border-bottom:1px solid var(--border); }
+        .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; margin-bottom:30px; }
         .section-heading h2, .services h2, .process h2 { max-width:760px; margin:14px 0 0; font:400 clamp(32px,3.7vw,46px)/1.1 var(--serif); letter-spacing:-.015em; }
         .section-heading > p { max-width:390px; margin:0; color:var(--muted); font-size:14px; line-height:1.8; }
         .rooms { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
@@ -167,6 +167,7 @@
         .room-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,#14180d05 10%,#171b13c9 75%,#171b13f2 100%); }
         .room-copy { padding:27px; width:100%; }
         .room-count { color:#E3BA7C; font:9px var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+        .room-count.is-curating { max-width:250px; line-height:1.6; }
         .room-copy h3 { margin:12px 0 10px; font:34px/1.05 var(--serif); }
         .room-copy p { max-width:310px; margin:0 0 19px; color:#E3DDCF; font-size:12px; line-height:1.8; }
         .room-link { color:#E3BA7C; font:9px var(--mono); letter-spacing:.12em; text-transform:uppercase; }
@@ -188,7 +189,7 @@
         .text-link { display:inline-flex; align-items:center; gap:10px; margin-top:28px; color:var(--ochre); font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
         .text-link:hover { color:var(--ink); }
         .services { background:var(--subtle); border-bottom:1px solid var(--border); }
-        .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center; padding-top:80px; padding-bottom:80px; }
+        .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; padding-top:64px; padding-bottom:64px; }
         .services h2 { margin-top:18px; }
         .services-copy p { max-width:500px; color:var(--muted); font-size:14px; line-height:1.9; }
         .service-list { border-top:1px solid var(--border); }
@@ -201,7 +202,7 @@
         .process-card h3 { margin:17px 0 12px; font:23px/1.2 var(--serif); font-weight:400; }
         .process-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.85; }
         .hundred { background:var(--forest); color:var(--cream); border-bottom:1px solid var(--border); }
-        .hundred-grid { display:grid; grid-template-columns:1fr .9fr; align-items:center; gap:65px; padding-top:86px; padding-bottom:86px; }
+        .hundred-grid { display:grid; grid-template-columns:1fr .9fr; align-items:center; gap:56px; padding-top:66px; padding-bottom:66px; }
         .hundred .eyebrow { color:var(--gold); }
         .hundred h2 { max-width:620px; margin:17px 0; font:400 clamp(32px,3.8vw,45px)/1.12 var(--serif); }
         .hundred-copy p { max-width:510px; color:#C9C4B4; font-size:14px; line-height:1.9; }
@@ -210,6 +211,12 @@
         .hundred-card { padding:30px; border:1px solid #ffffff2b; background:#ffffff08; }
         .hundred-stat { display:flex; justify-content:space-between; gap:18px; padding:16px 0; border-bottom:1px dashed #ffffff2b; color:#EFEAE1; font-size:12px; }
         .hundred-stat:last-child { border-bottom:0; }
+        .room-empty-state { grid-column:1/-1; padding:34px; border:1px solid var(--room-border); background:var(--room-card); color:var(--room-ink); }
+        .room-empty-state .eyebrow { color:var(--room-accent); }
+        .room-empty-state h3 { margin:12px 0 8px; font:400 27px/1.2 var(--serif); }
+        .room-empty-state p { max-width:520px; margin:0; color:var(--room-muted); font-size:13px; line-height:1.75; }
+        .room-empty-state a { display:inline-flex; margin-top:16px; padding-bottom:4px; border-bottom:1px solid var(--room-gold); color:var(--room-ink); font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+        .room-empty-state a:hover { color:var(--room-gold); }
         .reservation-form { margin-top:28px; padding:24px; border:1px solid #ffffff2b; background:#ffffff08; }
         .reservation-form h3 { margin:0 0 8px; font:400 25px/1.2 var(--serif); }
         .reservation-form > p { margin:0 0 20px; color:#C9C4B4; font-size:12px; line-height:1.8; }
@@ -228,6 +235,7 @@
         .hundred .reserve-open { margin-top:12px; background:transparent; color:var(--cream); border-color:#C69C5C; cursor:pointer; }
         .hundred .reserve-open:hover { background:#ffffff12; border-color:#E3BA7C; }
         .reserve-modal { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(14,20,14,.76); backdrop-filter:blur(7px); }
+        .reserve-modal[hidden], .reservation-alert[hidden] { display:none !important; }
         .reserve-modal.is-open { display:flex; }
         .reserve-dialog { position:relative; width:min(590px,100%); max-height:min(90vh,850px); overflow:auto; padding:32px; background:var(--forest); color:var(--cream); border:1px solid #C69C5C80; box-shadow:0 28px 90px #0005; animation:reserve-in .22s ease-out; }
         @keyframes reserve-in { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
@@ -753,7 +761,7 @@
 }
 @media(prefers-reduced-motion:reduce) { .legal-modal, .legal-dialog, .legal-close, .footer-col button.footer-modal-link { animation:none; transition:none; } }
 
-/* ===== UCOMMEN — Larger navbar logo ===== */
+/* ===== UNCOMMEN — Larger navbar logo ===== */
 .logo {
     width: clamp(180px, 19vw, 245px);
     flex: 0 0 auto;
@@ -1877,6 +1885,7 @@ body.in-room-view .room-landing-view {
   text-transform: uppercase;
   color: #A0763A;
 }
+.room-subnav-meta[hidden], .room-hero-stats[hidden], .room-controls-bar[hidden] { display: none !important; }
 .room-meta-dot {
   width: 7px;
   height: 7px;
@@ -1944,16 +1953,17 @@ body.in-room-view .room-landing-view {
 }
 .room-hero-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(110px, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   width: 100%;
-  max-width: 520px;
+  max-width: 310px;
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .room-stat-box strong {
   display: block;
-  font: 400 24px/1.1 var(--serif);
+  font: 400 20px/1.3 var(--serif);
+  overflow-wrap: anywhere;
   color: var(--room-gold);
 }
 .room-stat-box span {
@@ -2331,6 +2341,7 @@ body.in-room-view .room-landing-view {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+.room-dossier-modal[hidden] { display: none !important; }
 .room-dossier-modal.is-open {
   display: flex;
 }
@@ -2864,7 +2875,7 @@ body.in-room-view .room-landing-view {
 </div>
 <header class="site-header">
     <div class="nav">
-        <a href="{% url 'customer_home' %}" class="logo" aria-label="UCOMMEN home"></a>
+        <a href="{% url 'customer_home' %}" class="logo" aria-label="UNCOMMEN home"></a>
 
         <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
             <a href="#catalogue">The Rooms</a>
@@ -2919,7 +2930,7 @@ body.in-room-view .room-landing-view {
             <div class="hero-copy">
                 <div class="eyebrow">Crafted Once. Inscribed to One.</div>
                 <h1>Built for the few.<br><em>Unattainable by the rest.</em></h1>
-                <p>The world is flooded with excess. We craft the baseline of distinction. UNCOMMEN creates singular lifestyle artifacts issued in strictly finite allocations with unrepeatable narratives. Designed not to fill space, but to anchor a life of quiet authority.</p>
+                <p>We curate singular lifestyle artifacts in finite editions, chosen for their character and quiet authority.</p>
                 <div class="hero-actions">
                     <a href="#catalogue" class="btn btn-dark">Explore the Vaults <span aria-hidden="true">→</span></a>
                     <a href="#process" class="btn btn-outline">The Allocation Protocol</a>
@@ -2929,9 +2940,8 @@ body.in-room-view .room-landing-view {
             <div class="hero-art">
                 <video class="hero-image" autoplay muted loop playsinline preload="metadata"
                        poster="{% static 'images/hero-inset.webp' %}"
-                       aria-label="UCOMMEN editorial hero film">
+                       aria-label="UNCOMMEN editorial hero film">
                     <source src="{% static 'videos/hero-loop-optimized.mp4' %}" type="video/mp4">
-                    Your browser does not support the video element.
                 </video>
                 <img class="hero-inset"
                      src="{% static 'images/hero-inset.webp' %}"
@@ -2950,14 +2960,14 @@ body.in-room-view .room-landing-view {
                     <div class="eyebrow">Three doors</div>
                     <h2>Step into the domain that reflects your standard.</h2>
                 </div>
-                <p>Three ways into the collection. Each opens onto its own point of view, with pieces chosen for individuality rather than the crowd.</p>
+                <p>Three rooms, each with its own point of view. Choose the collection that feels like yours.</p>
             </div>
             <div class="rooms">
                 <a class="room" href="{% url 'section_products' 'HIM' %}">
                     <img src="{% static 'images/room-him.webp' %}" alt="Explore the UNCOMMEN luxury collection for him" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
-                        <div class="room-count">Room 01 · {{ him_count }} available</div>
+                <div class="room-count{% if not him_count %} is-curating{% endif %}">Room 01 · {% if him_count %}{{ him_count }} available{% else %}Next Release in Curation{% endif %}</div>
                         <h3>Him.</h3>
                         <p>Distinctive objects, considered details, and everyday essentials with a point of view.</p>
                         <span class="room-link">Enter for him →</span>
@@ -2967,17 +2977,17 @@ body.in-room-view .room-landing-view {
                     <img src="{% static 'images/room-her.webp' %}" alt="Explore the UNCOMMEN luxury collection for her" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
-                        <div class="room-count">Room 02 · {{ her_count }} available</div>
-                        <h3> Her.</h3>
-                        <p>A separate point of view. Pieces chosen with individuality and quiet confidence in mind.</p>
-                        <span class="room-link">Enter FOR HER →</span>
+                <div class="room-count{% if not her_count %} is-curating{% endif %}">Room 02 · {% if her_count %}{{ her_count }} available{% else %}Next Release in Curation{% endif %}</div>
+                        <h3>Her.</h3>
+                        <p>A considered edit for her, shaped by quiet confidence and a distinct point of view.</p>
+                        <span class="room-link">Enter for her →</span>
                     </div>
                 </a>
                 <a class="room" href="{% url 'section_products' 'RARE' %}">
                     <img src="{% static 'images/room-hundred.webp' %}" alt="Explore numbered limited-edition pieces in The Hundred by UNCOMMEN" loading="lazy" width="600" height="750" decoding="async">
                     <div class="room-shade"></div>
                     <div class="room-copy">
-                        <div class="room-count">Room 03 · {{ rare_count }} available</div>
+                <div class="room-count{% if not rare_count %} is-curating{% endif %}">Room 03 · {% if rare_count %}{{ rare_count }} available{% else %}Next Release in Curation{% endif %}</div>
                         <h3>The Hundred.</h3>
                         <p>Rare finds and limited pieces, gathered in one carefully selected collection.</p>
                         <span class="room-link">Discover the rare →</span>
@@ -2996,7 +3006,7 @@ body.in-room-view .room-landing-view {
                     <div class="eyebrow">Inscribed in The Ledger</div>
                     <h2>Where lineage begins.</h2>
                 </div>
-                <p>Bag is rarely premeditated. Your first numbered piece finds you—quietly waiting among the creations below.</p>
+                <p>Explore the current edit and find the piece that feels like yours.</p>
             </div>
             <div class="product-grid">
                 {% for product in featured_products %}
@@ -3034,8 +3044,8 @@ body.in-room-view .room-landing-view {
     <section class="manifesto">
         <div class="wrap manifesto-inner">
             <div class="eyebrow">The UNCOMMEN position</div>
-            <h2>We do not build for demographic trends. We build for an audience of one.</h2>
-            <p>Mass luxury is a contradiction. True distinction cannot be manufactured in volume. We curate the antidote to the expected: essential allocations for men, singular expressions within  for her, or access to The Hundred our registry of strictly finite creations. The pursuit is never consensus. The pursuit is setting self apart from the ordinary.</p>
+            <h2>We curate for personal taste, not demographic trends.</h2>
+            <p>Each room offers a distinct point of view, selected for character rather than consensus. Choose what feels right to you.</p>
             <div class="manifesto-images" aria-label="A glimpse into the collection">
                 <img src="{% static 'images/manifesto-1.webp' %}" alt="Artisan engraving an intricate copper vessel by hand" loading="lazy" width="600" height="750" decoding="async">
                 <img src="{% static 'images/manifesto-2.webp' %}" alt="Traditional metalworking with heated metal in a workshop" loading="lazy" width="600" height="750" decoding="async">
@@ -3049,8 +3059,8 @@ body.in-room-view .room-landing-view {
         <div class="wrap services-grid">
             <div class="services-copy">
                 <div class="eyebrow">Services · The story, nurtured</div>
-                <h2>A service is not an add-on. It is the next chapter of the story.</h2>
-                <p>Every piece has a story — its material, its making, its details. Thoughtful care and personal touches help that story stay with you. These are ideas for services that can sit alongside the collection as the house grows.<b> Held in reserve. The Gallery will open when perfection is attained.</b></p>
+                <h2>Care that continues the story.</h2>
+                <p>Thoughtful care and personal touches help each piece stay with you. Our service gallery is being curated and will open soon.</p>
             </div>
             <div class="service-list">
                 <div class="service-item"><strong>Monogramming</strong><span>Make the piece your own · Personal detail</span></div>
@@ -3089,20 +3099,22 @@ body.in-room-view .room-landing-view {
     <section class="hundred" id="hundred">
         <div class="wrap hundred-grid">
             <div class="hundred-copy">
-                <div class="eyebrow">The Hundred - rare & limited</div>
+                <div class="eyebrow">The Hundred · Rare and limited</div>
                 <h2>Not everything is made to stay available.</h2>
-                <p>Discover products marked rare or limited by the UNCOMMEN team. The selection is shaped by what is available, with each piece chosen for the character it brings to the collection.</p>
+                <p>A considered edit of rare and limited pieces, selected for their distinctive character.</p>
                 <div class="hundred-actions">
-                    <a href="{% url 'section_products' 'RARE' %}" class="btn">Explore available pieces <span aria-hidden="true">→</span></a>
-                    <button type="button" class="btn reserve-open" data-open-reservation>Reserve an upcoming release <span aria-hidden="true">↗</span></button>
+                    {% if rare_count %}
+                        <a href="{% url 'section_products' 'RARE' %}" class="btn">Explore the edit <span aria-hidden="true">→</span></a>
+                        <button type="button" class="btn reserve-open" data-open-reservation>Reserve an upcoming release <span aria-hidden="true">↗</span></button>
+                    {% else %}
+                        <a href="{% url 'section_products' 'RARE' %}" class="btn">Notify Me <span aria-hidden="true">↗</span></a>
+                    {% endif %}
                 </div>
             </div>
             <div>
                 <div class="hundred-card">
                     <div class="hundred-stat"><span>Collection</span><span>The Hundred</span></div>
-                    <div class="hundred-stat"><span>Rare and limited pieces</span><span>{{ rare_count }} AVAILABLE</span></div>
-                    <div class="hundred-stat"><span>Upcoming releases</span><span>RESERVATION REQUESTS</span></div>
-                    <div class="hundred-stat"><span>Confirmation</span><span>BY EMAIL</span></div>
+                    <div class="hundred-stat"><span>Collection status</span><span>{% if rare_count %}{{ rare_count }} available{% else %}Next Release in Curation{% endif %}</span></div>
                 </div>
 
             </div>
@@ -3135,9 +3147,9 @@ body.in-room-view .room-landing-view {
                 <button type="button" class="room-switch-pill" data-switch-room="HER" role="tab" aria-selected="false" aria-controls="room-section-HER">Room 02 · Her</button>
                 <button type="button" class="room-switch-pill" data-switch-room="RARE" role="tab" aria-selected="false" aria-controls="room-section-RARE">Room 03 · The Hundred</button>
             </div>
-            <div class="room-subnav-meta">
+            <div class="room-subnav-meta" {% if not him_count %}hidden{% endif %}>
                 <span class="room-meta-dot" aria-hidden="true"></span>
-                <span id="room-subnav-count">{{ him_count|default:0 }} Available · 1 of 100 Cap</span>
+                        <span id="room-subnav-count">{% if him_count %}{{ him_count }} available{% else %}Next Release in Curation{% endif %}</span>
             </div>
         </div>
     </div>
@@ -3147,21 +3159,13 @@ body.in-room-view .room-landing-view {
         <div class="room-hero">
             <div class="wrap room-hero-grid">
                 <div class="room-hero-copy">
-                    <div class="room-hero-kicker" id="room-hero-kicker">Room 01 · UNCOMMEN Archive for Him</div>
+                    <div class="room-hero-kicker" id="room-hero-kicker">Room 01 · UNCOMMEN for Him</div>
                     <h2 class="room-hero-title" id="room-hero-title">Objects with weight, patina, and a point of view.</h2>
-                    <p class="room-hero-desc" id="room-hero-desc">Distinctive objects, considered details, and everyday essentials with a point of view. Priced plainly on every shelf and numbered to one buyer.</p>
-                    <div class="room-hero-stats">
+                    <p class="room-hero-desc" id="room-hero-desc">Considered objects for him, selected for material, function, and character.</p>
+                    <div class="room-hero-stats" data-room-stat-container="HIM" {% if not him_count %}hidden{% endif %}>
                         <div class="room-stat-box">
-                            <strong id="room-stat-1-val">100 Max</strong>
-                            <span id="room-stat-1-lbl">Global Edition Cap</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong id="room-stat-2-val" data-room-stat-count="HIM">{{ him_count|default:0 }} Available</strong>
-                            <span id="room-stat-2-lbl">Currently In Room</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong id="room-stat-3-val">0 Restocks</strong>
-                            <span id="room-stat-3-lbl">Permanent Vault Rule</span>
+                            <strong id="room-stat-2-val" data-room-stat-count="HIM">{% if him_count %}{{ him_count }} available{% else %}Next Release in Curation{% endif %}</strong>
+                            <span id="room-stat-2-lbl">Current selection</span>
                         </div>
                     </div>
                 </div>
@@ -3171,7 +3175,7 @@ body.in-room-view .room-landing-view {
                     </div>
                     <div class="room-hero-seal">
                         <strong id="room-seal-title">Room 01</strong>
-                        <span id="room-seal-sub">Him · 1 of 100</span>
+                        <span id="room-seal-sub">Him · The archive</span>
                     </div>
                 </div>
             </div>
@@ -3200,21 +3204,13 @@ body.in-room-view .room-landing-view {
         <div class="room-hero">
             <div class="wrap room-hero-grid">
                 <div class="room-hero-copy">
-                    <div class="room-hero-kicker">Room 02 · INSOLO Atelier for Her</div>
+                    <div class="room-hero-kicker">Room 02 · INSOLO for Her</div>
                     <h2 class="room-hero-title">A separate point of view. Chosen with quiet confidence.</h2>
-                    <p class="room-hero-desc">Pieces chosen with individuality and quiet confidence in mind. Every edition is created in a limited run of 100 for the audience of one.</p>
-                    <div class="room-hero-stats">
+                    <p class="room-hero-desc">A considered edit for her, shaped by quiet confidence and a distinct point of view.</p>
+                    <div class="room-hero-stats" data-room-stat-container="HER" {% if not her_count %}hidden{% endif %}>
                         <div class="room-stat-box">
-                            <strong>100 Max</strong>
-                            <span>Global Edition Cap</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong data-room-stat-count="HER">{{ her_count|default:0 }} Available</strong>
-                            <span>Currently In Room</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong>0 Restocks</strong>
-                            <span>Permanent Vault Rule</span>
+                            <strong data-room-stat-count="HER">{% if her_count %}{{ her_count }} available{% else %}Next Release in Curation{% endif %}</strong>
+                            <span>Current selection</span>
                         </div>
                     </div>
                 </div>
@@ -3224,7 +3220,7 @@ body.in-room-view .room-landing-view {
                     </div>
                     <div class="room-hero-seal">
                         <strong>Room 02</strong>
-                        <span>Her · 1 of 100</span>
+                        <span>Her · INSOLO</span>
                     </div>
                 </div>
             </div>
@@ -3253,21 +3249,13 @@ body.in-room-view .room-landing-view {
         <div class="room-hero">
             <div class="wrap room-hero-grid">
                 <div class="room-hero-copy">
-                    <div class="room-hero-kicker">Room 03 · The Hundred Permanent Vault</div>
+                    <div class="room-hero-kicker">Room 03 · The Hundred</div>
                     <h2 class="room-hero-title">Not everything is made to stay available.</h2>
-                    <p class="room-hero-desc">Discover products marked rare or limited by the UNCOMMEN team. The selection is shaped by what is available, with each piece chosen for the character it brings to the collection.</p>
-                    <div class="room-hero-stats">
+                    <p class="room-hero-desc">Rare and limited pieces, selected for their distinctive character.</p>
+                    <div class="room-hero-stats" data-room-stat-container="RARE" {% if not rare_count %}hidden{% endif %}>
                         <div class="room-stat-box">
-                            <strong>100 Max</strong>
-                            <span>Global Edition Cap</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong data-room-stat-count="RARE">{{ rare_count|default:0 }} Available</strong>
-                            <span>Currently In Room</span>
-                        </div>
-                        <div class="room-stat-box">
-                            <strong>0 Restocks</strong>
-                            <span>Permanent Vault Rule</span>
+                            <strong data-room-stat-count="RARE">{% if rare_count %}{{ rare_count }} available{% else %}Next Release in Curation{% endif %}</strong>
+                            <span>Current selection</span>
                         </div>
                     </div>
                 </div>
@@ -3441,7 +3429,7 @@ body.in-room-view .room-landing-view {
 </div>
 
 <!-- Premium compact product details modal -->
-<div class="room-dossier-modal" id="room-dossier-modal" aria-hidden="true">
+<div class="room-dossier-modal" id="room-dossier-modal" aria-hidden="true" hidden>
     <section class="room-dossier-dialog" role="dialog" aria-modal="true" aria-labelledby="dossier-title" tabindex="-1">
         <div class="room-dossier-gallery">
             <div class="room-dossier-media">
@@ -3457,18 +3445,18 @@ body.in-room-view .room-landing-view {
             <div class="room-dossier-top">
                 <div>
                     <div class="legal-kicker" id="dossier-kicker">ROOM 01 · HIM</div>
-                    <h3 class="room-dossier-title" id="dossier-title">Product Name</h3>
+                    <h3 class="room-dossier-title" id="dossier-title"></h3>
                 </div>
                 <button type="button" class="legal-close" id="dossier-close-btn" aria-label="Close product details">×</button>
             </div>
-            <div class="room-dossier-price" id="dossier-price">₹0.00</div>
+            <div class="room-dossier-price" id="dossier-price"></div>
             <div class="dossier-description-label">THE DETAILS</div>
             <div class="dossier-description-scroll" id="dossier-desc-scroll">
                 <p id="dossier-desc"></p>
             </div>
             <div class="room-dossier-specs">
                 <div class="room-dossier-spec-row"><span>Collection</span><strong id="dossier-origin">UNCOMMEN</strong></div>
-                <div class="room-dossier-spec-row"><span>Category</span><strong id="dossier-material">Category</strong></div>
+                <div class="room-dossier-spec-row"><span>Category</span><strong id="dossier-material"></strong></div>
                 <div class="room-dossier-spec-row"><span>Status</span><strong id="dossier-allocation">Available</strong></div>
             </div>
             <div class="dossier-modal-actions">
@@ -3487,7 +3475,7 @@ body.in-room-view .room-landing-view {
 
 
 <!-- Reservation request modal -->
-<div class="reserve-modal" id="reservation-modal" aria-hidden="true">
+<div class="reserve-modal" id="reservation-modal" aria-hidden="true" hidden>
     <section class="reserve-dialog" role="dialog" aria-modal="true" aria-labelledby="reserve-dialog-title">
         <div class="reserve-dialog-head">
             <div>
@@ -3556,7 +3544,7 @@ body.in-room-view .room-landing-view {
     {% endfor %}
 </div>
 {% endif %}
-<div class="reservation-alert" id="reservation-alert" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="reservation-alert-title" aria-describedby="reservation-alert-text" style="position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(36,30,20,0.45);">
+<div class="reservation-alert" id="reservation-alert" aria-hidden="true" hidden role="alertdialog" aria-modal="true" aria-labelledby="reservation-alert-title" aria-describedby="reservation-alert-text" style="position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(36,30,20,0.45);">
     <div style="width:min(440px,100%);padding:30px 26px;background:#FBF8F1;border:1px solid #D6CCB5;border-radius:14px;text-align:center;color:#241E14;">
         <div id="reservation-alert-icon" style="width:46px;height:46px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#EAF2EC;border:1px solid #B7D4BF;color:#245235;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
@@ -3571,7 +3559,7 @@ body.in-room-view .room-landing-view {
 
 <!-- Each footer information item has its own independent modal -->
 <div class="legal-modal" id="about-modal" aria-hidden="true"><section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-modal-title"><div class="legal-dialog-head"><div><div class="legal-kicker">The story behind the collection</div><h2 id="about-modal-title">About Uncommen</h2><p class="legal-emphasis">Exclusivity Preserved. Restocks Forbidden.</p></div><button class="legal-close" type="button" data-close-legal aria-label="Close About Uncommen">×</button></div>
-<h3>The Luxury of Being One in 100 Out of Millions</h3><p>In an era governed by ubiquitous mass production, true individuality has become the ultimate luxury. Millions move through life enveloped in uniformity—wearing identical silhouettes, carrying repeated products, and surrounding themselves with choices dictated by the masses.</p><p>We forged Uncommen for the discerning few who refuse to conform.</p><p>Uncommen stands as a manifesto against the ordinary: dedicated to those who embody what is singular, rare, and un-repeatable.</p>
+<h3>The Luxury of Being One in 100 Out of Millions</h3><p>In an era governed by mass production, true individuality has become a quiet luxury. We curate for those who choose their own point of view.</p><p>UNCOMMEN stands for objects that feel singular, considered, and unrepeatable.</p>
 <h3>Journeys Across India for the Unobtainable</h3><p>To bring this vision to life, our specialized sourcing team travels to remote corners, heritage ateliers, and hidden artisanal hubs across India. They seek out master craftsmen and rare design methodologies that cannot be replicated by modern factories.</p><p>We curate these exceptional, obscure creations under an unyielding mandate: a maximum of 100 individually numbered pieces are ever brought into existence.</p>
 <h3>Our Absolute Promise</h3><p>When you acquire a piece from us, that specific edition number is indelibly reserved for you. Once claimed, it transcends ordinary retail and enters the realm of the permanent vault.</p><p>While a product category or physical item type may eventually return to our store in a new form, a design once vaulted will NEVER be restocked or reproduced.</p><p class="legal-emphasis">No reprints. No duplicates. No exceptions.</p><p>Some things in life—once gone—cannot be bought, regardless of price. By capping our releases so strictly, we guarantee that your bag remains a personal archetype, exclusively aligned with your journey.</p><p>We do not merely sell products; we are cultivating an elite community of connoisseurs who value true rarity, deep heritage, and unrepeatable sophistication.</p>
 <h3>The Uncommen Ethos</h3><ul><li><strong>The Century Limit:</strong> Every design or artefact we unveil is strictly capped at precisely 100 iterations globally.</li><li><strong>Exclusive Ownership:</strong> The moment your order is sealed, your unique serial number is permanently locked to your identity.</li><li><strong>Vaulted in Perpetuity:</strong> Once the 100th piece of a design is claimed, it is archived forever—preserving your exclusivity for a lifetime.</li></ul></section></div>
@@ -3635,7 +3623,6 @@ body.in-room-view .room-landing-view {
                     <strong>The House</strong>
                     <a href="#process">The Allocation Protocol</a>
                     <a href="#services">Services</a>
-                    <a href="#hundred">The Hundred</a>
                 </div>
                 <div class="footer-col">
                     <strong>Your account</strong>
@@ -4283,6 +4270,7 @@ body.in-room-view .room-landing-view {
 
         function openModal() {
             lastFocus = document.activeElement;
+            modal.hidden = false;
             modal.classList.add('is-open');
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
@@ -4291,6 +4279,7 @@ body.in-room-view .room-landing-view {
         function closeModal() {
             modal.classList.remove('is-open');
             modal.setAttribute('aria-hidden', 'true');
+            modal.hidden = true;
             document.body.style.overflow = '';
             if (lastFocus) lastFocus.focus();
         }
@@ -4299,6 +4288,7 @@ body.in-room-view .room-landing-view {
             alertBox.classList.remove('is-open');
             alertBox.style.display = 'none';
             alertBox.setAttribute('aria-hidden', 'true');
+            alertBox.hidden = true;
             document.body.style.overflow = '';
         }
         document.querySelectorAll('[data-open-reservation]').forEach(btn => btn.addEventListener('click', openModal));
@@ -4329,6 +4319,7 @@ body.in-room-view .room-landing-view {
                 closeAlert.textContent = 'Got it';
             }
             if (alertBox) {
+                alertBox.hidden = false;
                 alertBox.style.display = 'flex';
                 alertBox.classList.add('is-open');
                 alertBox.setAttribute('aria-hidden', 'false');
@@ -4354,6 +4345,7 @@ body.in-room-view .room-landing-view {
     const roomBackBtn = document.getElementById('room-back-btn');
     const roomSwitchPills = Array.from(document.querySelectorAll('[data-switch-room]'));
     const roomSubnavCount = document.getElementById('room-subnav-count');
+    const roomSubnavMeta = document.querySelector('.room-subnav-meta');
     const roomSectionBlocks = Array.from(document.querySelectorAll('.room-section-block[data-room-section]'));
 
     const dossierModal = document.getElementById('room-dossier-modal');
@@ -4405,15 +4397,15 @@ body.in-room-view .room-landing-view {
     const ROOM_CONFIG = {
         HIM: {
             num: '01',
-            portalKicker: 'ROOM 01 · UCOMMEN FOR HIM',
+            portalKicker: 'ROOM 01 · UNCOMMEN FOR HIM',
             portalTitle: 'Him.',
-            portalSubtitle: 'Stepping into Room 01 · Considered objects for one man',
-            heroKicker: 'Room 01 · UCOMMEN Archive for Him',
+            portalSubtitle: 'Considered pieces for him',
+            heroKicker: 'Room 01 · UNCOMMEN for Him',
             heroTitle: 'Objects with weight, patina, and a point of view.',
-            heroDesc: 'Distinctive objects, considered details, and everyday essentials with a point of view. Priced plainly on every shelf and numbered to one name.',
+            heroDesc: 'Considered objects for him, selected for material, function, and character.',
             heroImg: '{% static 'images/room-him.webp' %}',
             sealTitle: 'Room 01',
-            sealSub: 'Him · 1 of 100',
+            sealSub: 'Him · The archive',
             sectionUrl: getBackendRoomUrl('data-him-url', 'HIM'),
             backendCount: parseBackendCount('data-him-count'),
             fetchedFromEndpoint: false,
@@ -4427,13 +4419,13 @@ body.in-room-view .room-landing-view {
             num: '02',
             portalKicker: 'ROOM 02 · FOR HER',
             portalTitle: 'Her.',
-            portalSubtitle: 'Stepping into Room 02 · Quiet confidence, distinctly hers',
-            heroKicker: 'Room 02 · INSOLO Atelier for Her',
+            portalSubtitle: 'A considered edit for her',
+            heroKicker: 'Room 02 · INSOLO for Her',
             heroTitle: 'A separate point of view. Chosen with quiet confidence.',
-            heroDesc: 'Pieces chosen with individuality and quiet confidence in mind. Every edition is created in a limited run of 100 for the audience of one.',
+            heroDesc: 'A considered edit for her, shaped by quiet confidence and a distinct point of view.',
             heroImg: '{% static 'images/room-her.webp' %}',
             sealTitle: 'Room 02',
-            sealSub: 'Her · 1 of 100',
+            sealSub: 'Her · INSOLO',
             sectionUrl: getBackendRoomUrl('data-her-url', 'HER'),
             backendCount: parseBackendCount('data-her-count'),
             fetchedFromEndpoint: false,
@@ -4445,15 +4437,15 @@ body.in-room-view .room-landing-view {
         },
         RARE: {
             num: '03',
-            portalKicker: 'ROOM 03 · THE HUNDRED VAULT',
-            portalTitle: 'The 100 Registry.',
-            portalSubtitle: 'Unlocking the permanent vault · Rare & limited pieces',
-            heroKicker: 'Room 03 · The 100 Registry Permanent Vault',
+            portalKicker: 'ROOM 03 · THE HUNDRED',
+            portalTitle: 'The Hundred.',
+            portalSubtitle: 'Rare and limited pieces, chosen with care',
+            heroKicker: 'Room 03 · The Hundred',
             heroTitle: 'Not everything is made to stay available.',
-            heroDesc: 'Discover products marked rare or limited by the UCOMMEN team. The selection is shaped by what is available, with each piece chosen for the character it brings to the collection.',
+            heroDesc: 'Rare and limited pieces, selected for their distinctive character.',
             heroImg: '{% static 'images/room-hundred.webp' %}',
             sealTitle: 'Room 03',
-            sealSub: 'The 100 Registry',
+            sealSub: 'The Hundred',
             sectionUrl: getBackendRoomUrl('data-rare-url', 'RARE'),
             backendCount: parseBackendCount('data-rare-count'),
             fetchedFromEndpoint: false,
@@ -4491,9 +4483,9 @@ body.in-room-view .room-landing-view {
             <rect x="28" y="28" width="544" height="644" rx="18" fill="none" stroke="${accent}" stroke-opacity="0.38" stroke-width="1.5"/>
             <circle cx="300" cy="295" r="115" fill="none" stroke="${accent}" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="6 6"/>
             <circle cx="300" cy="295" r="78" fill="${accent}" fill-opacity="0.12" stroke="${accent}" stroke-width="1.5"/>
-            <text x="300" y="302" text-anchor="middle" fill="${accent}" font-family="Georgia, serif" font-size="22" letter-spacing="3">${badge || '1 OF 100'}</text>
+            <text x="300" y="302" text-anchor="middle" fill="${accent}" font-family="Georgia, serif" font-size="22" letter-spacing="3">${badge || 'SELECTED'}</text>
             <text x="300" y="510" text-anchor="middle" fill="${fg}" font-family="Georgia, serif" font-size="21">${safeTitle.slice(0, 32)}</text>
-            <text x="300" y="548" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="12" letter-spacing="4">UCOMMEN ARCHIVE</text>
+            <text x="300" y="548" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="12" letter-spacing="4">UNCOMMEN ARCHIVE</text>
         </svg>`;
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
@@ -4631,7 +4623,7 @@ body.in-room-view .room-landing-view {
         const gridEl = document.querySelector(`[data-room-grid="${roomKey}"]`);
         room.isLoadingEndpoint = true;
         if (room.products.length === 0 && gridEl) {
-            gridEl.innerHTML = `<div class="empty">Loading products from the UCOMMEN catalogue…</div>`;
+            gridEl.innerHTML = `<div class="empty">Loading products from the UNCOMMEN catalogue…</div>`;
         }
 
         try {
@@ -4718,14 +4710,21 @@ body.in-room-view .room-landing-view {
         return Math.max(room.products.length, room.backendCount || 0);
     }
 
+    function roomCountLabel(count) {
+        return count > 0 ? `${count} available` : 'Next Release in Curation';
+    }
+
     function updateRoomCountsUI(roomKey) {
         const count = getEffectiveRoomCount(roomKey);
         const statEl = document.querySelector(`[data-room-stat-count="${roomKey}"]`);
+        const statContainer = document.querySelector(`[data-room-stat-container="${roomKey}"]`);
+        if (statContainer) statContainer.hidden = count === 0;
         if (statEl) {
-            statEl.textContent = `${count} Available`;
+            statEl.textContent = roomCountLabel(count);
         }
         if (currentRoom === roomKey && roomSubnavCount) {
-            roomSubnavCount.textContent = `${count} Available · 1 of 100 Cap`;
+            roomSubnavCount.textContent = roomCountLabel(count);
+            if (roomSubnavMeta) roomSubnavMeta.hidden = count === 0;
         }
     }
 
@@ -4757,6 +4756,9 @@ body.in-room-view .room-landing-view {
         const gridEl = document.querySelector(`[data-room-grid="${roomKey}"]`);
         if (!room || !gridEl) return;
 
+        const controls = gridEl.closest('.room-catalogue-section')?.querySelector('.room-controls-bar');
+        if (controls) controls.hidden = room.products.length === 0;
+
         let list = room.products.filter(item => {
             const matchCat = room.activeCategory === 'ALL' || item.category === room.activeCategory;
             const q = (room.searchQuery || '').trim().toLowerCase();
@@ -4780,10 +4782,23 @@ body.in-room-view .room-landing-view {
 
         if (!list.length) {
             const empty = document.createElement('div');
-            empty.className = 'empty';
             if (room.products.length === 0) {
-                empty.textContent = 'The catalogue for this room is being prepared. Products added by the UCOMMEN team in the backend will appear here.';
+                empty.className = 'room-empty-state';
+                const eyebrow = document.createElement('div');
+                eyebrow.className = 'eyebrow';
+                eyebrow.textContent = room.portalKicker;
+                const heading = document.createElement('h3');
+                heading.textContent = 'Next Release in Curation';
+                const description = document.createElement('p');
+                description.textContent = roomKey === 'RARE'
+                    ? 'Rare things take time to find. Our curators are sourcing exceptional pieces for The Hundred. Coming soon.'
+                    : `Our first edit for ${roomKey === 'HER' ? 'Her' : 'Him'} is being sourced and refined for those who notice the details. Arriving soon.`;
+                const notify = document.createElement('a');
+                notify.href = room.sectionUrl;
+                notify.textContent = 'Notify Me ↗';
+                empty.append(eyebrow, heading, description, notify);
             } else {
+                empty.className = 'empty';
                 empty.textContent = 'No products match that filter in this room. Reset your search or explore another category.';
             }
             gridEl.appendChild(empty);
@@ -4797,7 +4812,7 @@ body.in-room-view .room-landing-view {
 
             const inStock = product.stock > 0;
             const statusText = product.statusLabel || (inStock ? 'Available' : 'Out of stock');
-            const fallbackUri = createFallbackSvgDataUri(product.name, roomKey, product.isRare ? 'RARE / LIMITED' : '1 OF 100');
+            const fallbackUri = createFallbackSvgDataUri(product.name, roomKey, product.isRare ? 'RARE / LIMITED' : 'SELECTED');
             const targetUrl = product.url || room.sectionUrl || '#';
 
             card.innerHTML = `
@@ -4848,7 +4863,8 @@ body.in-room-view .room-landing-view {
         });
         const count = getEffectiveRoomCount(normalized);
         if (roomSubnavCount) {
-            roomSubnavCount.textContent = `${count} Available · 1 of 100 Cap`;
+            roomSubnavCount.textContent = roomCountLabel(count);
+            if (roomSubnavMeta) roomSubnavMeta.hidden = count === 0;
         }
         if (updateHash && document.body.classList.contains('in-room-view')) {
             try {
@@ -4997,7 +5013,7 @@ body.in-room-view .room-landing-view {
 
     function exitRoomToHouse(targetHash = '#catalogue') {
         if (!document.body.classList.contains('in-room-view')) return;
-        if (portalKicker) portalKicker.textContent = 'UCOMMEN · THE HOUSE';
+        if (portalKicker) portalKicker.textContent = 'UNCOMMEN · THE HOUSE';
         if (portalTitle) portalTitle.textContent = 'The Three Doors.';
         if (portalSubtitle) portalSubtitle.textContent = 'Returning to the main house';
 
@@ -5256,6 +5272,7 @@ body.in-room-view .room-landing-view {
             dossierViewLink.setAttribute('href', product.url || ROOM_CONFIG[roomKey].sectionUrl || '#');
         }
 
+        dossierModal.hidden = false;
         dossierModal.classList.add('is-open');
         dossierModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
@@ -5267,6 +5284,7 @@ body.in-room-view .room-landing-view {
         if (!dossierModal) return;
         dossierModal.classList.remove('is-open');
         dossierModal.setAttribute('aria-hidden', 'true');
+        dossierModal.hidden = true;
         document.body.style.overflow = '';
     }
 
@@ -5520,5 +5538,6 @@ body.in-room-view .room-landing-view {
 })();
 </script>
 
+{% include "customer/_cookie_consent.html" %}
 </body>
 </html>

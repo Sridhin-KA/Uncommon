@@ -2295,21 +2295,26 @@ width:min(1240px,100%);background:var(--bg);color:var(--tx);border:1px solid var
 
     <section class="fx-sales-desk" data-fin-panel="waitlist" aria-labelledby="fxWaitTitle" hidden>
       <div class="fx-tax-head">
-        <div><h3 id="fxWaitTitle">Waitlist &amp; Upcoming Reservations Desk</h3><p>Live drop demand from UpcomingReservation · filter by release interest &amp; export CSV</p></div>
+        <div><h3 id="fxWaitTitle">Waitlist &amp; Drop Reservations</h3><p>Collection notification signups · filter by collection &amp; export CSV</p></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="fx-sales-live" id="fxWaitStatus">Loading…</span>
           <a id="fxWaitExportBtn" href="/admin_panel/waitlist/export.csv" class="fx-btn" style="text-decoration:none;padding:7px 12px;font-size:11px">↓ Export CSV</a>
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
-        <select id="fxWaitInterest" style="padding:8px 11px;min-width:220px"><option value="all">All Interests</option></select>
-        <input id="fxWaitSearch" type="text" placeholder="Search name, email, note..." style="padding:8px 11px;flex:1;min-width:200px">
+        <select id="fxWaitSection" style="padding:8px 11px;min-width:220px">
+          <option value="all">All Collections</option>
+          <option value="HIM">Him</option>
+          <option value="HER">Her</option>
+          <option value="RARE">The Hundred</option>
+        </select>
+        <input id="fxWaitSearch" type="text" placeholder="Search name, email, collection..." style="padding:8px 11px;flex:1;min-width:200px">
         <button type="button" class="fx-btn" id="fxWaitRefreshBtn" style="padding:8px 12px;font-size:11px">↻ Refresh</button>
       </div>
       <div class="fx-note" id="fxWaitNote"></div>
       <div class="fx-k" id="fxWaitKpis"></div>
       <div class="fx-p">
-        <h4>Drop Waitlist Signups</h4>
+        <h4>Collection Notification Signups</h4>
         <div class="fx-sc"><table id="fxWaitTable"></table></div>
       </div>
     </section>
@@ -3094,18 +3099,18 @@ function loadGrievance(){
     .catch(function(err){$('#fxGrievStatus').textContent='Error';$('#fxGrievNote').textContent=err.message});
 }
 
-/* Desk 08: Waitlist & Upcoming Reservations Desk */
+/* Desk 08: Collection Notification Waitlist */
 function loadWaitlist(){
   $('#fxWaitStatus').textContent='Refreshing…';
-  if(!$('#fxWaitInterest').dataset.bound){
-    $('#fxWaitInterest').addEventListener('change',loadWaitlist);
+  if(!$('#fxWaitSection').dataset.bound){
+    $('#fxWaitSection').addEventListener('change',loadWaitlist);
     $('#fxWaitRefreshBtn').addEventListener('click',loadWaitlist);
     $('#fxWaitSearch').addEventListener('input',function(){clearTimeout(window._wTimer);window._wTimer=setTimeout(loadWaitlist,250)});
-    $('#fxWaitInterest').dataset.bound='1';
+    $('#fxWaitSection').dataset.bound='1';
   }
-  var intr=$('#fxWaitInterest').value||'all',q=$('#fxWaitSearch').value.trim();
-  $('#fxWaitExportBtn').href='/admin_panel/waitlist/export.csv?interest='+encodeURIComponent(intr);
-  fetch('/admin_panel/api/admin/desks/waitlist/?interest='+encodeURIComponent(intr)+'&q='+encodeURIComponent(q),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+  var section=$('#fxWaitSection').value||'all',q=$('#fxWaitSearch').value.trim();
+  $('#fxWaitExportBtn').href='/admin_panel/waitlist/export.csv?section='+encodeURIComponent(section);
+  fetch('/admin_panel/api/admin/desks/waitlist/?section='+encodeURIComponent(section)+'&q='+encodeURIComponent(q),{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
     .then(function(r){if(!r.ok)throw new Error('Waitlist API returned '+r.status);return r.json()})
     .then(function(d){
       var m=d.metrics||{};
@@ -3115,20 +3120,15 @@ function loadWaitlist(){
         ['Total signups',String(m.total||0)],
         ['Unique emails',String(m.unique_emails||0)],
         ['Last 7 days',String(m.last_7d||0)],
-        ['Rare / The Hundred',String(m.rare_interest||0)],
-        ['Limited-edition interest',String(m.limited_interest||0)]
+        ['Him',String(m.him_count||0)],
+        ['Her',String(m.her_count||0)],
+        ['The Hundred',String(m.hundred_count||0)]
       ]);
-      var selEl=$('#fxWaitInterest');
-      if(selEl.options.length<=1&&Array.isArray(d.interests)){
-        d.interests.forEach(function(it){
-          var o=document.createElement('option');o.value=it.interest;o.textContent=it.interest+' ('+it.count+')';selEl.appendChild(o);
-        });
-      }
-      var rows=d.reservations||[];
-      $('#fxWaitTable').innerHTML='<thead><tr><th>Name</th><th>Email</th><th>Interest</th><th>Note</th><th>Signed Up</th></tr></thead><tbody>'+
+      var rows=d.subscriptions||[];
+      $('#fxWaitTable').innerHTML='<thead><tr><th>Name</th><th>Email</th><th>Collection</th><th>Signed Up</th></tr></thead><tbody>'+
         (rows.length?rows.map(function(x){
-          return '<tr><td><b>'+salesSafe(x.name)+'</b></td><td><a href="mailto:'+salesSafe(x.email)+'">'+salesSafe(x.email)+'</a></td><td>'+salesSafe(x.interest)+'</td><td style="white-space:normal;max-width:260px">'+salesSafe(x.note)+'</td><td>'+salesSafe(x.created_at)+'</td></tr>';
-        }).join(''):'<tr><td colspan="5">No waitlist reservations recorded yet.</td></tr>')+'</tbody>';
+          return '<tr><td><b>'+salesSafe(x.name)+'</b></td><td><a href="mailto:'+salesSafe(x.email)+'">'+salesSafe(x.email)+'</a></td><td>'+salesSafe(x.section_label)+'</td><td>'+salesSafe(x.created_at)+'</td></tr>';
+        }).join(''):'<tr><td colspan="4">No collection notification signups recorded yet.</td></tr>')+'</tbody>';
     })
     .catch(function(err){$('#fxWaitStatus').textContent='Error';$('#fxWaitNote').textContent=err.message});
 }
