@@ -1,7 +1,8 @@
 <style>
     #cookie-consent-banner {
         position: fixed;
-        z-index: 10000;
+        z-index: 100000;
+        pointer-events: auto;
         right: 24px;
         bottom: 24px;
         width: min(440px, calc(100vw - 32px));
@@ -79,45 +80,53 @@
 
     let savedChoice = null;
     let savedAt = 0;
-    let decidedThisSession = false;
     try {
         savedChoice = localStorage.getItem(storageKey);
         savedAt = Number(localStorage.getItem(storageKey + '_at')) || 0;
-        decidedThisSession = sessionStorage.getItem(storageKey + '_session') === '1';
     } catch (_) { /* Storage may be disabled. */ }
 
     function showBanner() {
         banner.hidden = false;
     }
 
+    let reminderTimer = null;
+    function scheduleReminder(delay) {
+        window.clearTimeout(reminderTimer);
+        reminderTimer = window.setTimeout(() => {
+            const remaining = savedAt + consentInterval - Date.now();
+            if (remaining <= 0) showBanner();
+            else scheduleReminder(remaining);
+        }, Math.min(Math.max(delay, 0), 2147483647));
+    }
+
     const choiceExpired = !savedAt || Date.now() - savedAt >= consentInterval;
-    const deniedChoice = savedChoice === 'rejected' || savedChoice === 'necessary';
     if (savedChoice === 'accepted' && !choiceExpired) {
         enableOptionalCookies();
     }
-    if (!savedChoice || choiceExpired || (deniedChoice && !decidedThisSession)) {
+    if (!['accepted', 'rejected', 'necessary'].includes(savedChoice) || choiceExpired) {
         showBanner();
     } else {
         banner.hidden = true;
     }
 
     if (savedChoice && savedAt && !choiceExpired) {
-        window.setTimeout(showBanner, consentInterval - (Date.now() - savedAt));
+        scheduleReminder(consentInterval - (Date.now() - savedAt));
     }
 
-    banner.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-cookie-choice]');
-        if (!button) return;
+    banner.querySelectorAll('[data-cookie-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
         const choice = button.dataset.cookieChoice;
         const savedValue = choice === 'accept' ? 'accepted' : choice === 'necessary' ? 'necessary' : 'rejected';
+        savedAt = Date.now();
+        savedChoice = savedValue;
         try {
             localStorage.setItem(storageKey, savedValue);
-            localStorage.setItem(storageKey + '_at', String(Date.now()));
-            sessionStorage.setItem(storageKey + '_session', '1');
+            localStorage.setItem(storageKey + '_at', String(savedAt));
         } catch (_) { /* Keep this choice for this page view. */ }
         banner.hidden = true;
         if (choice === 'accept') enableOptionalCookies();
-        window.setTimeout(showBanner, consentInterval);
+        scheduleReminder(consentInterval);
+      });
     });
 })();
 </script>
