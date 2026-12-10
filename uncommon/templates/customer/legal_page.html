@@ -71,6 +71,12 @@
     }
     </script>
     {% include 'customer/_marketing_head.html' %}
+<script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
 
     <style>
         :root {
@@ -219,21 +225,11 @@
             h1 { font-size: 34px; }
         }
     </style>
-    {% include 'customer/_nav_consistency.html' %}
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 <body>
-    <header>
-        <div class="nav-wrap">
-            <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">UNCOMMEN</a>
-            <nav class="nav-links" aria-label="Main navigation">
-                <a href="{% url 'section_products' 'HIM' %}">For Him</a>
-                <a href="{% url 'section_products' 'HER' %}">For Her</a>
-                <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                <a href="{% url 'my_orders' %}">My Orders</a>
-            </nav>
-        </div>
-    </header>
+    {% include 'customer/_home_store_header.html' %}
+<div class="home-header-spacer" aria-hidden="true"></div>
 
     <main>
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -287,18 +283,8 @@
         </article>
     </main>
 
-    <footer>
-        <nav class="footer-nav" aria-label="Policies and information">
-            <a href="{% url 'about_page' %}" {% if page.slug == 'about' %}aria-current="page"{% endif %}>About Us</a>
-            <a href="{% url 'contact_page' %}" {% if page.slug == 'contact' %}aria-current="page"{% endif %}>Contact Us</a>
-            <a href="{% url 'privacy_policy' %}" {% if page.slug == 'privacy-policy' %}aria-current="page"{% endif %}>Privacy Policy</a>
-            <a href="{% url 'terms_page' %}" {% if page.slug == 'terms' %}aria-current="page"{% endif %}>Terms of Service</a>
-            <a href="{% url 'refund_policy' %}" {% if page.slug == 'refund-policy' %}aria-current="page"{% endif %}>Refund &amp; Returns</a>
-            <a href="{% url 'shipping_policy' %}" {% if page.slug == 'shipping-policy' %}aria-current="page"{% endif %}>Shipping &amp; Delivery</a>
-        </nav>
-        <div class="footer-copy">&copy; {% now "Y" %} UNCOMMEN · NUMBERED ONCE. RECORDED TO A SINGLE NAME.</div>
-        {% include 'customer/_social_links.html' %}
-</footer>
+    {% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
 
     {% if page.show_dpdp_form %}
     <script>
@@ -364,6 +350,7 @@
     })();
     </script>
     {% endif %}
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

@@ -1,0 +1,35 @@
+<style>
+    .uc-store-header {
+        position: sticky; top: 0; z-index: 900; width: 100%;
+        min-height: 76px; padding: 0 clamp(18px, 5vw, 72px);
+        display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+        background: rgba(250, 246, 238, .97); border-bottom: 1px solid #d6ccb5;
+        color: #241e14; backdrop-filter: blur(14px);
+    }
+    .uc-store-header a { color: inherit; text-decoration: none; }
+    .uc-store-brand { font: 500 21px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .22em; white-space: nowrap; }
+    .uc-store-nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: clamp(14px, 2.6vw, 38px); }
+    .uc-store-nav a, .uc-store-actions a { font: 10px/1.4 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+    .uc-store-nav a:hover, .uc-store-actions a:hover { color: #a0763a; }
+    .uc-store-actions { display:flex; justify-content:flex-end; gap:20px; }
+    @media (max-width: 700px) {
+        .uc-store-header { min-height: 68px; padding: 10px 16px; grid-template-columns: 1fr auto; gap: 8px 12px; }
+        .uc-store-brand { font-size: 18px; }
+        .uc-store-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 8px; }
+        .uc-store-nav a, .uc-store-actions a { font-size: 8px; letter-spacing: .08em; }
+        .uc-store-actions { gap: 12px; }
+    }
+</style>
+<header class="uc-store-header">
+    <a class="uc-store-brand" href="{% url 'customer_home' %}" aria-label="UNCOMMEN home">UNCOMMEN</a>
+    <nav class="uc-store-nav" aria-label="Main navigation">
+        <a href="{% url 'customer_home' %}">Home</a>
+        <a href="{% url 'section_products' 'HIM' %}">Him</a>
+        <a href="{% url 'section_products' 'HER' %}">Her</a>
+        <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
+    </nav>
+    <div class="uc-store-actions">
+        <a href="{% url 'my_orders' %}">Orders</a>
+        <a href="{% url 'bag_view' %}">Bag</a>
+    </div>
+</header>

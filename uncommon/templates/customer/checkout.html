@@ -36,6 +36,12 @@
     <meta name="twitter:description" content="Complete your UNCOMMEN order securely via Razorpay UPI/cards or Cash on Delivery with complimentary shipping across India.">
     <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
+<script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
 
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -158,11 +164,11 @@
 #page-preloader .preloader-logo { display:block; width:min(360px,84vw); height:auto; overflow:visible; }
 #page-preloader .uc-monogram-shadow { filter:drop-shadow(3px 5px 5px rgba(0,0,0,.16)); }
 #page-preloader .uc-fill { fill:#121212; fill-rule:evenodd; }
-#page-preloader .uc-cutout-band { fill:#F3EEE4; transform-origin:256px 144px; animation:ucBandSlice 1.1s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-group-c { animation:ucSlideC 1.1s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-group-u { animation:ucSlideU 1.1s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-bars { transform-origin:256px 144px; animation:ucBarsExpand 1.1s cubic-bezier(.22,1,.36,1) forwards; }
-#page-preloader .uc-wordmark { transform-origin:256px 144px; animation:ucWordmarkReveal 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-cutout-band { fill:#F3EEE4; transform-origin:256px 144px; animation:ucBandSlice 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-group-c { animation:ucSlideC 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-group-u { animation:ucSlideU 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-bars { transform-origin:256px 144px; animation:ucBarsExpand 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+#page-preloader .uc-wordmark { transform-origin:256px 144px; animation:ucWordmarkReveal 2.6s cubic-bezier(.22,1,.36,1) forwards; }
 #page-preloader .preloader-bar { width:140px; height:3px; background:rgba(18,18,18,.10); border-radius:99px; overflow:hidden; }
 #page-preloader .preloader-progress { height:100%; width:40%; background:#8c6d46; border-radius:99px; animation:barProgress 1.4s ease-in-out infinite; }
 #page-preloader .site-loader-label { color:#6F6350; font:9px var(--mono); letter-spacing:.2em; text-transform:uppercase; }
@@ -1089,11 +1095,12 @@ body.modal-open { overflow: hidden; }
         .footer-legal-links a, .footer-links a[data-open-legal] { text-decoration: none; }
     </style>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-    {% include 'customer/_nav_consistency.html' %}
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 
 <body>
+{% include 'customer/_home_store_header.html' with checkout_nav=True %}
+<div class="home-header-spacer" aria-hidden="true"></div>
 
 <div id="page-preloader" role="status" aria-live="polite" aria-label="Loading UNCOMMEN checkout">
     <div class="preloader-content">
@@ -1130,17 +1137,6 @@ body.modal-open { overflow: hidden; }
         <div class="site-loader-label">Preparing your collection</div>
     </div>
 </div>
-
-<nav class="navbar">
-    <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">
-        <img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" width="180" height="56" decoding="async" loading="lazy">
-    </a>
-
-    <div class="nav-links">
-        <a href="{% url 'customer_home' %}">Shop</a>
-        <a href="{% url 'bag_view' %}">Bag</a>
-    </div>
-</nav>
 
 <main class="page">
     <div class="eyebrow">UNCOMMEN / Your order</div>
@@ -1524,18 +1520,8 @@ body.modal-open { overflow: hidden; }
     </form>
 </main>
 
-<footer class="footer">
-    UNCOMMEN · LESS, BUT BETTER.
-    <nav class="footer-legal-links" aria-label="Legal and support information">
-        <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
-        <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
-        <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
-        <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a>
-        <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Refund &amp; Returns</a>
-        <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a>
-    </nav>
-    {% include 'customer/_social_links.html' %}
-</footer>
+{% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
 
 <script>
 (function () {
@@ -1552,10 +1538,6 @@ body.modal-open { overflow: hidden; }
         const placeOrderButton = document.getElementById("place-order");
         const note = document.getElementById("address-selection-note");
         const preloader = document.getElementById("page-preloader");
-        let preloaderHideTimer = null;
-        let preloaderFallbackTimer = null;
-        const homepageLoaderDuration = 1100 + 500;
-        let preloaderShownAt = performance.now();
 
         const productPriceElement = document.getElementById("product-price");
         const grandTotalElement = document.getElementById("grand-total");
@@ -1788,34 +1770,16 @@ body.modal-open { overflow: hidden; }
 
         function showPreloader() {
             if (!preloader) return;
-            window.clearTimeout(preloaderHideTimer);
-            window.clearTimeout(preloaderFallbackTimer);
-            preloaderShownAt = performance.now();
             preloader.style.display = "flex";
             window.requestAnimationFrame(function () {
                 preloader.classList.remove("is-hidden");
-                preloader.querySelectorAll(
-                    ".uc-group-c, .uc-group-u, .uc-cutout-band, .uc-bars, .uc-wordmark, .preloader-progress"
-                ).forEach(function (node) {
-                    node.style.animation = "none";
-                    void node.getBoundingClientRect();
-                    node.style.animation = "";
-                });
             });
         }
 
         function hidePreloader() {
             if (!preloader) return;
-            const remainingDuration = homepageLoaderDuration - (performance.now() - preloaderShownAt);
-            if (remainingDuration > 0) {
-                window.clearTimeout(preloaderHideTimer);
-                preloaderHideTimer = window.setTimeout(hidePreloader, remainingDuration);
-                return;
-            }
             preloader.classList.add("is-hidden");
-            window.clearTimeout(preloaderHideTimer);
-            window.clearTimeout(preloaderFallbackTimer);
-            preloaderHideTimer = window.setTimeout(function () {
+            window.setTimeout(function () {
                 if (preloader.classList.contains("is-hidden")) {
                     preloader.style.display = "none";
                 }
@@ -1911,11 +1875,11 @@ body.modal-open { overflow: hidden; }
         if (document.readyState === "complete") {
             hidePreloader();
         } else {
-            document.addEventListener("DOMContentLoaded", hidePreloader, { once: true });
+            window.addEventListener("load", hidePreloader, { once: true });
         }
 
         // Emergency fallback: never leave the checkout covered indefinitely.
-        preloaderFallbackTimer = window.setTimeout(hidePreloader, 8000);
+        window.setTimeout(hidePreloader, 8000);
 
         document.querySelectorAll("a[href]").forEach(function (link) {
             link.addEventListener("click", function (event) {
@@ -1924,12 +1888,7 @@ body.modal-open { overflow: hidden; }
                 if (
                     !href ||
                     href.startsWith("#") ||
-                    href.startsWith("javascript:") ||
-                    href.startsWith("mailto:") ||
-                    href.startsWith("tel:") ||
                     link.target === "_blank" ||
-                    link.hasAttribute("download") ||
-                    link.hasAttribute("data-open-legal") ||
                     event.ctrlKey ||
                     event.metaKey ||
                     event.shiftKey ||
@@ -2048,19 +2007,7 @@ document.addEventListener("DOMContentLoaded", function () {
 {% endif %}
 
 
-<script>
-(() => {
-    const navbar = document.querySelector(".navbar");
-    if (!navbar) return;
 
-    const updateLogoVisibility = () => {
-        navbar.classList.toggle("is-scrolled", window.scrollY > 48);
-    };
-
-    window.addEventListener("scroll", updateLogoVisibility, { passive: true });
-    updateLogoVisibility();
-})();
-</script>
 
     <!-- ABOUT MODAL -->
     <section class="legal-modal" id="about-modal" role="dialog"
@@ -2264,7 +2211,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     We aim to display product descriptions, images, prices and
                     availability accurately. Colours may look different across
                     screens. Products are subject to stock availability, and
-                    an item in your bag is not reserved until an order is accepted.
+                    an item in your acquisition is not reserved until an order is accepted.
                 </p>
 
                 <h3>Orders and payment</h3>
@@ -2611,6 +2558,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 {% endif %}
 
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

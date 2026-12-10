@@ -1,132 +1,359 @@
+<!-- UNCOMMEN Quiet-Luxury DPDP Cookie Consent Popup -->
 <style>
-    #cookie-consent-banner {
+    .uc-cookie-popup {
         position: fixed;
-        z-index: 100000;
-        pointer-events: auto;
-        right: 24px;
-        bottom: 24px;
-        width: min(440px, calc(100vw - 32px));
-        padding: 24px;
-        color: #241e14;
-        background: #fbf8f1;
-        border: 1px solid #d6ccb5;
-        border-radius: 20px;
-        box-shadow: 0 12px 40px rgb(36 30 20 / 18%);
-        font: 15px/1.55 Archivo, Arial, sans-serif;
+        left: clamp(14px, 2.2vw, 28px);
+        bottom: clamp(14px, 2.2vw, 28px);
+        z-index: 260;
+        width: min(440px, calc(100vw - 28px));
+        background: var(--ivory, #FAF6EE);
+        color: var(--ink, #1E1915);
+        border: 1px solid var(--line, #DDD4C3);
+        border-radius: 18px;
+        padding: 22px 24px 20px;
+        box-shadow: 0 18px 48px rgba(26, 22, 18, 0.18);
+        font-family: var(--sans, 'Archivo', -apple-system, sans-serif);
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #cookie-consent-banner[hidden] { display: none; }
-    #cookie-consent-banner h2 {
-        margin: 0 0 8px;
-        font: 24px/1.2 'Libre Caslon Text', Georgia, serif;
+    .uc-cookie-popup.is-visible {
+        opacity: 1;
+        transform: translateY(0);
     }
-    #cookie-consent-banner p { margin: 0 0 18px; color: #6f6350; }
-    #cookie-consent-banner a { color: #624820; text-underline-offset: 3px; }
-    .cookie-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .cookie-consent-actions button {
-        min-height: 42px;
-        padding: 10px 16px;
-        border: 1px solid #232e22;
+    .uc-cookie-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+    .uc-cookie-kicker {
+        font: 500 9.5px/1 var(--mono, 'IBM Plex Mono', monospace);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold, #9A7B4F);
+        margin-bottom: 6px;
+    }
+    .uc-cookie-title {
+        margin: 0;
+        font: 400 22px/1.15 var(--serif, 'Cormorant Garamond', Georgia, serif);
+        color: var(--ink, #1E1915);
+    }
+    .uc-cookie-close {
+        width: 30px;
+        height: 30px;
         border-radius: 999px;
-        background: #232e22;
-        color: #fff;
-        font: inherit;
+        border: 1px solid var(--line, #DDD4C3);
+        background: var(--bg, #F4EFE6);
+        color: var(--ink, #1E1915);
+        font-size: 16px;
+        line-height: 1;
         cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
-    .cookie-consent-actions button[data-cookie-choice="reject"],
-    .cookie-consent-actions button[data-cookie-choice="necessary"] {
-        color: #241e14;
+    .uc-cookie-close:hover {
+        background: var(--ink, #1E1915);
+        color: var(--ivory, #FAF6EE);
+        border-color: var(--ink, #1E1915);
+    }
+    .uc-cookie-copy {
+        margin: 0 0 16px;
+        font: 400 12.5px/1.6 var(--sans, 'Archivo', sans-serif);
+        color: var(--muted, #6C6358);
+    }
+    .uc-cookie-copy a {
+        color: var(--ink, #1E1915);
+        text-decoration: underline;
+        text-decoration-color: var(--gold, #9A7B4F);
+        text-underline-offset: 3px;
+    }
+    .uc-cookie-prefs {
+        border-top: 1px solid var(--line, #DDD4C3);
+        padding-top: 14px;
+        margin-bottom: 16px;
+        display: grid;
+        gap: 12px;
+    }
+    .uc-cookie-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .uc-cookie-row-label {
+        font: 500 12px/1.3 var(--sans, 'Archivo', sans-serif);
+        color: var(--ink, #1E1915);
+    }
+    .uc-cookie-row-desc {
+        font: 400 11px/1.4 var(--sans, 'Archivo', sans-serif);
+        color: var(--muted, #6C6358);
+        margin-top: 2px;
+    }
+    .uc-cookie-badge {
+        font: 500 9.5px/1 var(--mono, 'IBM Plex Mono', monospace);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold, #9A7B4F);
+        white-space: nowrap;
+    }
+    .uc-switch {
+        position: relative;
+        display: inline-block;
+        width: 38px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+    .uc-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .uc-switch-slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: var(--line, #DDD4C3);
+        border-radius: 999px;
+        transition: background 0.2s ease;
+    }
+    .uc-switch-slider::before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        top: 3px;
+        background: var(--ivory, #FAF6EE);
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+    }
+    .uc-switch input:checked + .uc-switch-slider {
+        background: var(--gold, #9A7B4F);
+    }
+    .uc-switch input:checked + .uc-switch-slider::before {
+        transform: translateX(16px);
+    }
+    .uc-cookie-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .uc-cookie-btn-primary,
+    .uc-cookie-btn-secondary,
+    .uc-cookie-btn-text {
+        padding: 11px 14px;
+        border-radius: 10px;
+        font: 500 10.5px/1 var(--sans, 'Archivo', sans-serif);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .uc-cookie-btn-primary {
+        background: var(--ink, #1E1915);
+        color: var(--ivory, #FAF6EE);
+        border: 1px solid var(--ink, #1E1915);
+    }
+    .uc-cookie-btn-primary:hover {
+        background: var(--gold, #9A7B4F);
+        border-color: var(--gold, #9A7B4F);
+    }
+    .uc-cookie-btn-secondary {
         background: transparent;
-        border-color: #d6ccb5;
+        color: var(--ink, #1E1915);
+        border: 1px solid var(--line, #DDD4C3);
     }
-    .cookie-consent-actions button:focus-visible,
-    #cookie-consent-banner a:focus-visible { outline: 3px solid #a0763a; outline-offset: 3px; }
-    @media (max-width: 520px) {
-        #cookie-consent-banner { right: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 20px; }
-        .cookie-consent-actions button { flex: 1 1 140px; }
+    .uc-cookie-btn-secondary:hover {
+        border-color: var(--gold, #9A7B4F);
+        background: var(--surface, #EAE2D3);
+    }
+    .uc-cookie-btn-text {
+        grid-column: 1 / -1;
+        background: none;
+        border: none;
+        padding: 8px 4px 2px;
+        color: var(--muted, #6C6358);
+        text-decoration: underline;
+        text-decoration-color: var(--gold, #9A7B4F);
+        text-underline-offset: 4px;
+    }
+    .uc-cookie-btn-text:hover {
+        color: var(--ink, #1E1915);
     }
 </style>
-<section id="cookie-consent-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" hidden>
-    <h2 id="cookie-consent-title">Your privacy choices</h2>
-    <p id="cookie-consent-description">Necessary cookies keep the store working. If you agree, we’ll also use optional analytics and advertising cookies. Choose what you’re comfortable with; you can change your choice by clearing this site’s saved data. <a href="{% url 'privacy_policy' %}">Privacy policy</a></p>
-    <div class="cookie-consent-actions">
-        <button type="button" data-cookie-choice="accept">Accept all</button>
-        <button type="button" data-cookie-choice="reject">Reject optional</button>
-        <button type="button" data-cookie-choice="necessary">Necessary only</button>
+
+<aside class="uc-cookie-popup" id="uc-cookie-popup" role="dialog" aria-modal="false" aria-labelledby="uc-cookie-title" hidden>
+    <div class="uc-cookie-head">
+        <div>
+            <div class="uc-cookie-kicker" id="uc-cookie-kicker">Privacy &amp; Cookies · DPDP</div>
+            <h2 class="uc-cookie-title" id="uc-cookie-title">Your privacy, your choice.</h2>
+        </div>
+        <button type="button" class="uc-cookie-close" id="uc-cookie-close" aria-label="Close cookie notice">×</button>
     </div>
-</section>
+
+    <p class="uc-cookie-copy" id="uc-cookie-copy">
+        UNCOMMEN uses essential cookies for your bag and checkout, and optional analytics cookies to refine your storefront experience. Review our
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>.
+    </p>
+
+    <div class="uc-cookie-prefs" id="uc-cookie-prefs" hidden>
+        <div class="uc-cookie-row">
+            <div>
+                <div class="uc-cookie-row-label">Strictly Necessary</div>
+                <div class="uc-cookie-row-desc">Bag, session security, and checkout integrity.</div>
+            </div>
+            <span class="uc-cookie-badge">Always On</span>
+        </div>
+        <div class="uc-cookie-row">
+            <div>
+                <div class="uc-cookie-row-label">Analytics &amp; Performance</div>
+                <div class="uc-cookie-row-desc">Helps us measure storefront speed and curation.</div>
+            </div>
+            <label class="uc-switch" aria-label="Toggle Analytics cookies">
+                <input type="checkbox" id="uc-consent-analytics" checked>
+                <span class="uc-switch-slider"></span>
+            </label>
+        </div>
+        <div class="uc-cookie-row">
+            <div>
+                <div class="uc-cookie-row-label">Private Releases &amp; Ads</div>
+                <div class="uc-cookie-row-desc">Tailors limited-edition announcements.</div>
+            </div>
+            <label class="uc-switch" aria-label="Toggle Marketing cookies">
+                <input type="checkbox" id="uc-consent-marketing">
+                <span class="uc-switch-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="uc-cookie-actions">
+        <button type="button" class="uc-cookie-btn-primary" id="uc-cookie-accept">Accept All</button>
+        <button type="button" class="uc-cookie-btn-secondary" id="uc-cookie-essential">Essential Only</button>
+        <button type="button" class="uc-cookie-btn-text" id="uc-cookie-customize">Manage Preferences</button>
+    </div>
+</aside>
+
 <script>
 (() => {
-    const storageKey = 'uncommen_cookie_consent_v3';
-    const consentInterval = 30 * 24 * 60 * 60 * 1000;
-    const banner = document.getElementById('cookie-consent-banner');
-    if (!banner) return;
+    const STORAGE_KEY = 'uncommen_cookie_consent_v1';
+    const CONSENT_TTL_DAYS = 180;
+    const popup = document.getElementById('uc-cookie-popup');
+    if (!popup) return;
 
-    function enableOptionalCookies() {
-        document.querySelectorAll('script[type="text/plain"][data-cookie-category="optional"]').forEach((blockedScript) => {
-            const script = document.createElement('script');
-            for (const attribute of blockedScript.attributes) {
-                if (attribute.name !== 'type' && attribute.name !== 'data-cookie-category') {
-                    script.setAttribute(attribute.name, attribute.value);
-                }
-            }
-            script.textContent = blockedScript.textContent;
-            blockedScript.replaceWith(script);
-        });
-        document.querySelectorAll('[data-cookie-optional-src]').forEach((image) => {
-            image.src = image.dataset.cookieOptionalSrc;
-            image.removeAttribute('data-cookie-optional-src');
-        });
-    }
+    const prefsBox = document.getElementById('uc-cookie-prefs');
+    const kickerEl = document.getElementById('uc-cookie-kicker');
+    const titleEl = document.getElementById('uc-cookie-title');
+    const acceptBtn = document.getElementById('uc-cookie-accept');
+    const essentialBtn = document.getElementById('uc-cookie-essential');
+    const customizeBtn = document.getElementById('uc-cookie-customize');
+    const closeBtn = document.getElementById('uc-cookie-close');
+    const analyticsCb = document.getElementById('uc-consent-analytics');
+    const marketingCb = document.getElementById('uc-consent-marketing');
 
-    let savedChoice = null;
-    let savedAt = 0;
-    try {
-        savedChoice = localStorage.getItem(storageKey);
-        savedAt = Number(localStorage.getItem(storageKey + '_at')) || 0;
-    } catch (_) { /* Storage may be disabled. */ }
-
-    function showBanner() {
-        banner.hidden = false;
-    }
-
-    let reminderTimer = null;
-    function scheduleReminder(delay) {
-        window.clearTimeout(reminderTimer);
-        reminderTimer = window.setTimeout(() => {
-            const remaining = savedAt + consentInterval - Date.now();
-            if (remaining <= 0) showBanner();
-            else scheduleReminder(remaining);
-        }, Math.min(Math.max(delay, 0), 2147483647));
-    }
-
-    const choiceExpired = !savedAt || Date.now() - savedAt >= consentInterval;
-    if (savedChoice === 'accepted' && !choiceExpired) {
-        enableOptionalCookies();
-    }
-    if (!['accepted', 'rejected', 'necessary'].includes(savedChoice) || choiceExpired) {
-        showBanner();
-    } else {
-        banner.hidden = true;
-    }
-
-    if (savedChoice && savedAt && !choiceExpired) {
-        scheduleReminder(consentInterval - (Date.now() - savedAt));
-    }
-
-    banner.querySelectorAll('[data-cookie-choice]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const choice = button.dataset.cookieChoice;
-        const savedValue = choice === 'accept' ? 'accepted' : choice === 'necessary' ? 'necessary' : 'rejected';
-        savedAt = Date.now();
-        savedChoice = savedValue;
+    function readSaved() {
         try {
-            localStorage.setItem(storageKey, savedValue);
-            localStorage.setItem(storageKey + '_at', String(savedAt));
-        } catch (_) { /* Keep this choice for this page view. */ }
-        banner.hidden = true;
-        if (choice === 'accept') enableOptionalCookies();
-        scheduleReminder(consentInterval);
-      });
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return null;
+            const ageDays = (Date.now() - (parsed.updatedAt || 0)) / 86400000;
+            if (ageDays > CONSENT_TTL_DAYS) return null;
+            return parsed;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function applyConsentSignals(prefs) {
+        if (typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', {
+                analytics_storage: prefs.analytics ? 'granted' : 'denied',
+                ad_storage: prefs.marketing ? 'granted' : 'denied',
+                ad_user_data: prefs.marketing ? 'granted' : 'denied',
+                ad_personalization: prefs.marketing ? 'granted' : 'denied',
+            });
+        }
+        window.dispatchEvent(new CustomEvent('uncommen:cookie-consent', { detail: prefs }));
+    }
+
+    function saveConsent(prefs) {
+        const payload = {
+            necessary: true,
+            analytics: Boolean(prefs.analytics),
+            marketing: Boolean(prefs.marketing),
+            updatedAt: Date.now(),
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+        applyConsentSignals(payload);
+        hidePopup();
+    }
+
+    function showPopup(isReturning, expandPrefs) {
+        const saved = readSaved();
+        if (saved && analyticsCb && marketingCb) {
+            analyticsCb.checked = Boolean(saved.analytics);
+            marketingCb.checked = Boolean(saved.marketing);
+        }
+        if (kickerEl && titleEl) {
+            if (isReturning) {
+                kickerEl.textContent = 'Cookie Preferences · Saved';
+                titleEl.textContent = 'Welcome back to UNCOMMEN.';
+            } else {
+                kickerEl.textContent = 'Privacy & Cookies · DPDP';
+                titleEl.textContent = 'Your privacy, your choice.';
+            }
+        }
+        if (prefsBox && customizeBtn) {
+            prefsBox.hidden = !expandPrefs;
+            customizeBtn.textContent = expandPrefs ? 'Save Preferences' : 'Manage Preferences';
+        }
+        popup.hidden = false;
+        requestAnimationFrame(() => popup.classList.add('is-visible'));
+    }
+
+    function hidePopup() {
+        popup.classList.remove('is-visible');
+        setTimeout(() => { if (!popup.classList.contains('is-visible')) popup.hidden = true; }, 320);
+    }
+
+    if (acceptBtn) acceptBtn.addEventListener('click', () => saveConsent({ analytics: true, marketing: true }));
+    if (essentialBtn) essentialBtn.addEventListener('click', () => saveConsent({ analytics: false, marketing: false }));
+    if (closeBtn) closeBtn.addEventListener('click', hidePopup);
+    if (customizeBtn) {
+        customizeBtn.addEventListener('click', () => {
+            if (prefsBox.hidden) {
+                prefsBox.hidden = false;
+                customizeBtn.textContent = 'Save Preferences';
+            } else {
+                saveConsent({
+                    analytics: analyticsCb ? analyticsCb.checked : false,
+                    marketing: marketingCb ? marketingCb.checked : false,
+                });
+            }
+        });
+    }
+
+    // Allow footer "Cookie Settings" button to re-open popup for returning visitors
+    document.querySelectorAll('[data-open-cookie-settings]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPopup(Boolean(readSaved()), true);
+        });
     });
+
+    // Show automatically for new visitors and on each fresh browser session for regular visitors
+    const saved = readSaved();
+    const seenThisSession = (() => { try { return sessionStorage.getItem('uncommen_cookie_seen') === '1'; } catch (_) { return false; } })();
+    if (!saved) {
+        setTimeout(() => showPopup(false, false), 650);
+    } else {
+        applyConsentSignals(saved);
+        if (!seenThisSession) {
+            try { sessionStorage.setItem('uncommen_cookie_seen', '1'); } catch (_) {}
+            setTimeout(() => showPopup(true, false), 900);
+        }
+    }
 })();
 </script>

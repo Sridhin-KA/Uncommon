@@ -9,8 +9,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
@@ -26,8 +26,6 @@ from customer.services.invoice import issue_and_email_invoice
 from .models import (
     Customer,
     CustomerAddress,
-    CustomerErasureRequest,
-    CollectionNotificationSubscription,
     Order,
     OrderDailySequence,
     OrderItem,
@@ -307,13 +305,24 @@ def customer_register(request):
 # ===================================================
 
 def customer_home(request):
-    products = (
+    products_qs = (
         Product.objects
         .filter(stock__gt=0, is_archived=False)
         .exclude(category__category_name__iexact="Purchase Entries")
         .select_related("category")
         .order_by("-created_at")
     )
+
+    # Deduplicate active products by normalized name so duplicate entries never render back-to-back
+    seen_names = set()
+    unique_products = []
+    for prod in products_qs:
+        norm_name = " ".join((prod.product_name or "").strip().lower().split())
+        if norm_name and norm_name in seen_names:
+            continue
+        if norm_name:
+            seen_names.add(norm_name)
+        unique_products.append(prod)
 
     bag = request.session.get("bag", {})
     bag_count = (
@@ -322,44 +331,55 @@ def customer_home(request):
         else 0
     )
 
-    collection_counts = (
-        Product.objects
-        .filter(stock__gt=0, is_archived=False)
-        .exclude(category__category_name__iexact="Purchase Entries")
-        .aggregate(
-            him_count=Count("pk", filter=Q(category__section="HIM")),
-            her_count=Count("pk", filter=Q(category__section="HER")),
-            rare_count=Count(
-                "pk",
-                filter=Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE"),
-            ),
-        )
-    )
-
-    featured_products = []
-    seen_featured = set()
-    # Stream rows while selecting the first six unique cards instead of
-    # materializing every in-stock product in the queryset cache.
-    for product in products.iterator(chunk_size=100):
-        identity = (
-            product.product_name.strip().casefold(),
-            product.category_id,
-        )
-        if identity in seen_featured:
-            continue
-        seen_featured.add(identity)
-        featured_products.append(product)
-        if len(featured_products) == 6:
-            break
-
     context = {
         "customer": get_logged_in_customer(request),
-        "featured_products": featured_products,
+        "featured_products": unique_products[:6],
         "bag_count": bag_count,
-        **collection_counts,
+        "him_count": Product.objects.filter(
+            category__section="HIM",
+            stock__gt=0,
+            is_archived=False,
+        ).exclude(
+            category__category_name__iexact="Purchase Entries"
+        ).count(),
+        "her_count": Product.objects.filter(
+            category__section="HER",
+            stock__gt=0,
+            is_archived=False,
+        ).exclude(
+            category__category_name__iexact="Purchase Entries"
+        ).count(),
+        "rare_count": Product.objects.filter(
+            Q(is_rare=True) | Q(is_limited=True),
+            stock__gt=0,
+            is_archived=False,
+        ).exclude(
+            category__category_name__iexact="Purchase Entries"
+        ).count(),
     }
 
     return render(request, "customer/home.html", context)
+
+
+def _get_wishlist_ids(request, customer):
+    if customer:
+        return set(
+            Wishlist.objects.filter(customer=customer).values_list(
+                "product_id", flat=True
+            )
+        )
+    return {
+        int(pid)
+        for pid in request.session.get("wishlist", [])
+        if str(pid).isdigit()
+    }
+
+
+def _is_ajax(request):
+    return (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("Accept", "")
+    )
 
 
 def section_products(request, section):
@@ -396,7 +416,7 @@ def section_products(request, section):
 
     if section == "RARE":
         products_queryset = products_queryset.filter(
-            Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE")
+            Q(is_rare=True) | Q(is_limited=True)
         )
         title = "The Hundred"
         subtitle = "Rare objects. Limited numbers. Never ordinary."
@@ -423,7 +443,7 @@ def section_products(request, section):
         subtitle = (
             "Objects selected for him."
             if section == "HIM"
-            else "A different kind of UNCOMMEN."
+            else "A different kind of uncommon."
         )
         purchased_rare_items = []
         purchase_customer_names = []
@@ -504,6 +524,8 @@ def section_products(request, section):
         else 0
     )
 
+    wishlist_ids = _get_wishlist_ids(request, customer)
+
     return render(
         request,
         "customer/section_products.html",
@@ -515,40 +537,12 @@ def section_products(request, section):
             "search": search,
             "customer": customer,
             "bag_count": bag_count,
+            "wishlist_ids": wishlist_ids,
+            "wishlist_count": len(wishlist_ids),
             "purchased_rare_items": purchased_rare_items,
             "purchase_customer_names": purchase_customer_names,
         },
     )
-
-
-@require_POST
-def subscribe_collection_notifications(request):
-    name = request.POST.get("name", "").strip()
-    email = request.POST.get("email", "").strip().lower()
-    section = request.POST.get("section", "").strip().upper()
-
-    if not name or len(name) > 120:
-        return JsonResponse({"success": False, "message": "Please enter your name."}, status=400)
-    if len(email) > 254:
-        return JsonResponse({"success": False, "message": "Please enter a valid email address."}, status=400)
-    try:
-        validate_email(email)
-    except ValidationError:
-        return JsonResponse({"success": False, "message": "Please enter a valid email address."}, status=400)
-    if section not in CollectionNotificationSubscription.Section.values:
-        return JsonResponse({"success": False, "message": "Please choose a valid collection."}, status=400)
-
-    subscription, created = CollectionNotificationSubscription.objects.update_or_create(
-        email=email,
-        section=section,
-        defaults={"name": name},
-    )
-    message = (
-        f"You're on the list for {subscription.get_section_display()} new arrivals."
-        if created
-        else f"Your {subscription.get_section_display()} notification is already set."
-    )
-    return JsonResponse({"success": True, "message": message})
 
 
 def product_detail(request, product_id):
@@ -578,32 +572,6 @@ def product_detail(request, product_id):
         if product.is_rare or product.is_limited
         else (getattr(product.category, "section", None) or "HIM")
     )
-
-    recommendation_queryset = (
-        Product.objects
-        .filter(is_archived=False, stock__gt=0)
-        .exclude(pk=product.pk)
-        .exclude(category__category_name__iexact="Purchase Entries")
-        .select_related("category")
-    )
-    if section == "RARE":
-        recommendation_queryset = recommendation_queryset.filter(
-            Q(is_rare=True) | Q(is_limited=True) | Q(category__section="RARE")
-        )
-    else:
-        recommendation_queryset = recommendation_queryset.filter(category__section=section)
-
-    recommended_products = list(
-        recommendation_queryset
-        .filter(category_id=product.category_id)
-        .order_by("-created_at")[:4]
-    )
-    if len(recommended_products) < 4:
-        recommended_products.extend(
-            recommendation_queryset
-            .exclude(pk__in=[item.pk for item in recommended_products])
-            .order_by("-created_at")[:4 - len(recommended_products)]
-        )
 
     customer = get_logged_in_customer(request)
 
@@ -655,27 +623,64 @@ def product_detail(request, product_id):
         else 0
     )
 
+    wishlist_ids = _get_wishlist_ids(request, customer)
+
+    recommendation_base = (
+        Product.objects
+        .filter(is_archived=False, stock__gt=0)
+        .exclude(category__category_name__iexact="Purchase Entries")
+        .exclude(pk=product.pk)
+        .select_related("category")
+    )
+    recommended_products = list(
+        recommendation_base
+        .filter(category_id=product.category_id)
+        .order_by("-created_at", "id")[:4]
+    )
+    if len(recommended_products) < 4:
+        fallback = recommendation_base.exclude(
+            pk__in=[item.pk for item in recommended_products]
+        )
+        if section == "RARE":
+            fallback = fallback.filter(Q(is_rare=True) | Q(is_limited=True))
+        else:
+            fallback = fallback.filter(category__section=section)
+        recommended_products.extend(
+            list(fallback.order_by("-created_at", "id")[:4 - len(recommended_products)])
+        )
+
+    product_image_urls = [
+        request.build_absolute_uri(image.url)
+        for field_name in ("image", "image2", "image3", "image4")
+        if (image := getattr(product, field_name, None))
+    ]
+    collection_counts = (
+        Product.objects
+        .filter(stock__gt=0, is_archived=False)
+        .exclude(category__category_name__iexact="Purchase Entries")
+        .aggregate(
+            him_count=Count("pk", filter=Q(category__section="HIM")),
+            her_count=Count("pk", filter=Q(category__section="HER")),
+            rare_count=Count("pk", filter=Q(is_rare=True) | Q(is_limited=True)),
+        )
+    )
+
     return render(
         request,
         "customer/product_detail.html",
         {
             "product": product,
-            "product_image_urls": [
-                request.build_absolute_uri(image.url)
-                for image in (
-                    product.image,
-                    product.image2,
-                    product.image3,
-                    product.image4,
-                )
-                if image
-            ],
             "section": section,
             "customer": customer,
             "bag_count": bag_count,
+            "wishlist_ids": wishlist_ids,
+            "wishlist_count": len(wishlist_ids),
+            "is_wishlisted": product.id in wishlist_ids,
             "product_colour": product_colour,
             "product_overview": product_overview,
             "recommended_products": recommended_products,
+            "product_image_urls": product_image_urls,
+            **collection_counts,
         },
     )
 
@@ -758,27 +763,94 @@ def submit_product_feedback(request, product_id):
 
 @require_POST
 def upcoming_reservation(request):
-    name = request.POST.get("name", "").strip()
-    email = request.POST.get("email", "").strip()
-    interest = request.POST.get("interest", "").strip()
-    note = request.POST.get("note", "").strip()
+    is_ajax = (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or "application/json" in (request.content_type or "")
+        or "application/json" in request.headers.get("Accept", "")
+    )
+
+    payload = request.POST
+    if "application/json" in (request.content_type or ""):
+        try:
+            payload = json.loads(request.body.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            if is_ajax:
+                return JsonResponse(
+                    {"success": False, "error": "Invalid JSON payload."},
+                    status=400,
+                )
+            messages.error(request, "Invalid submission. Please try again.")
+            return redirect(reverse("customer_home") + "#hundred")
+
+    collection_map = {
+        "HER": "For Her — INSOLO",
+        "FOR HER": "For Her — INSOLO",
+        "RARE": "The Hundred — next rare release",
+        "THE HUNDRED": "The Hundred — next rare release",
+    }
+
+    raw_collection = str(payload.get("collection", "")).strip().upper()
+    interest = str(payload.get("interest", "")).strip() or collection_map.get(raw_collection, "")
+    email = str(payload.get("email", "")).strip().lower()
+    raw_name = str(payload.get("name", "")).strip()
+    note = str(payload.get("note", "")).strip()
 
     allowed_interests = [
+        "For Her — INSOLO",
         "The Hundred — next rare release",
         "Limited-edition product",
         "New product launch",
         "Any upcoming release",
     ]
 
+    if not email or len(email) > 254:
+        err = "Please enter a valid email address."
+        if is_ajax:
+            return JsonResponse({"success": False, "error": err}, status=400)
+        messages.error(request, err)
+        return redirect(reverse("customer_home") + "#hundred")
+
+    try:
+        validate_email(email)
+    except ValidationError:
+        err = "Please enter a valid email address."
+        if is_ajax:
+            return JsonResponse({"success": False, "error": err}, status=400)
+        messages.error(request, err)
+        return redirect(reverse("customer_home") + "#hundred")
+
+    name = raw_name or email.split("@", 1)[0][:120]
+
     if (
         not name
         or len(name) > 120
-        or len(email) > 254
-        or not email
         or interest not in allowed_interests
         or len(note) > 1000
     ):
-        messages.error(request, "Please check your details and try again.")
+        err = "Please check your details and select a valid collection."
+        if is_ajax:
+            return JsonResponse({"success": False, "error": err}, status=400)
+        messages.error(request, err)
+        return redirect(reverse("customer_home") + "#hundred")
+
+    existing = UpcomingReservation.objects.filter(
+        email__iexact=email,
+        interest=interest,
+    ).first()
+    if existing:
+        dup_msg = f"You are already registered for {interest} (Ref: UH-{existing.pk:06d})."
+        if is_ajax:
+            return JsonResponse(
+                {
+                    "success": True,
+                    "already_registered": True,
+                    "reference": f"UH-{existing.pk:06d}",
+                    "collection": interest,
+                    "message": dup_msg,
+                },
+                status=200,
+            )
+        messages.info(request, dup_msg)
         return redirect(reverse("customer_home") + "#hundred")
 
     reservation = UpcomingReservation.objects.create(
@@ -788,27 +860,28 @@ def upcoming_reservation(request):
         note=note,
     )
 
-    subject = "Your reservation request | The Hundred — UNCOMMEN"
+    subject = f"Your early-access request | {reservation.interest} — UNCOMMEN"
     body = f"""
 Hello {reservation.name},
 
-Thank you for your interest in The Hundred by UNCOMMEN.
+Thank you for your interest in {reservation.interest} by UNCOMMEN.
 
-Your reservation request has been received.
+Your early-access notification request has been recorded.
 
 Reference: UH-{reservation.pk:06d}
-Interest: {reservation.interest}
+Collection: {reservation.interest}
 Date: {reservation.created_at:%d %B %Y}
 
 This email confirms receipt of your request only.
 It does not guarantee product availability or confirm a purchase.
 
-Our team will contact you when we have an update.
+Our team will notify you before public release.
 
 Made once. Numbered to you.
 UNCOMMEN — The House
 """
 
+    email_sent = True
     try:
         send_mail(
             subject=subject,
@@ -817,17 +890,33 @@ UNCOMMEN — The House
             recipient_list=[reservation.email],
             fail_silently=False,
         )
-        messages.success(
-            request,
-            "Reservation request received! A confirmation email has been sent.",
-        )
     except Exception:
+        email_sent = False
         logger.exception("Failed to send reservation confirmation email")
-        messages.warning(
-            request,
-            "Your request was saved, but the email could not be sent. "
-            "Please try again later or contact us.",
+
+    success_msg = (
+        f"You're on the private list for {reservation.interest} (Ref: UH-{reservation.pk:06d})."
+        if email_sent
+        else f"Your request for {reservation.interest} is saved (Ref: UH-{reservation.pk:06d}); confirmation email delivery is delayed."
+    )
+
+    if is_ajax:
+        return JsonResponse(
+            {
+                "success": True,
+                "already_registered": False,
+                "reference": f"UH-{reservation.pk:06d}",
+                "collection": reservation.interest,
+                "email_sent": email_sent,
+                "message": success_msg,
+            },
+            status=201,
         )
+
+    if email_sent:
+        messages.success(request, success_msg)
+    else:
+        messages.warning(request, success_msg)
 
     return redirect(reverse("customer_home") + "#hundred")
 
@@ -876,27 +965,7 @@ def add_to_bag(request, product_id):
     })
 
 
-@require_POST
-def buy_now(request, product_id):
-    product = get_object_or_404(
-        Product.objects.select_related("category").filter(is_archived=False).exclude(
-            category__category_name__iexact="Purchase Entries"
-        ),
-        id=product_id,
-    )
-
-    if product.stock < 1:
-        messages.error(request, "This piece is currently sold out.")
-        return redirect("section_products", section=product.category.section)
-
-    request.session["buy_now_product_id"] = product.id
-    request.session.modified = True
-    return redirect("checkout")
-
-
 def bag_view(request):
-    # Opening the regular bag cancels any pending single-piece Buy Now flow.
-    request.session.pop("buy_now_product_id", None)
     customer = get_logged_in_customer(request)
 
     bag = request.session.get("bag", {})
@@ -1154,13 +1223,7 @@ def checkout(request):
         messages.info(request, "Please log in before checkout.")
         return redirect("user_login")
 
-    buy_now_product_id = request.session.get("buy_now_product_id")
-    is_buy_now = buy_now_product_id is not None
-    bag = (
-        {str(buy_now_product_id): 1}
-        if is_buy_now
-        else request.session.get("bag", {})
-    )
+    bag = request.session.get("bag", {})
     if not bag:
         messages.info(request, "Your bag is empty.")
         return redirect("bag_view")
@@ -1189,9 +1252,6 @@ def checkout(request):
             continue
 
         if quantity > product.stock:
-            if is_buy_now:
-                request.session.pop("buy_now_product_id", None)
-                request.session.modified = True
             messages.error(
                 request,
                 f"Only {product.stock} of {product.product_name} are available.",
@@ -1210,11 +1270,8 @@ def checkout(request):
         })
 
     if not items:
-        if is_buy_now:
-            request.session.pop("buy_now_product_id", None)
-        else:
-            request.session["bag"] = {}
-            request.session.pop("applied_coupon_code", None)
+        request.session["bag"] = {}
+        request.session.pop("applied_coupon_code", None)
         request.session.modified = True
         messages.error(request, "Your bag contains no available products.")
         return redirect("bag_view")
@@ -1479,11 +1536,8 @@ def checkout(request):
                     robust=True,
                 )
 
-                if is_buy_now:
-                    request.session.pop("buy_now_product_id", None)
-                else:
-                    request.session["bag"] = {}
-                    request.session.pop("applied_coupon_code", None)
+                request.session["bag"] = {}
+                request.session.pop("applied_coupon_code", None)
                 request.session.modified = True
 
                 messages.success(
@@ -1517,12 +1571,6 @@ def checkout(request):
                 currency="INR",
                 status="CREATED",
             )
-
-            if is_buy_now:
-                direct_orders = request.session.get("buy_now_orders", {})
-                direct_orders[order.order_number] = str(buy_now_product_id)
-                request.session["buy_now_orders"] = dict(list(direct_orders.items())[-20:])
-                request.session.modified = True
 
             # Track pending coupon per order in session as backup to Razorpay notes
             if verified_coupon_code:
@@ -1878,14 +1926,8 @@ def verify_razorpay_payment(request):
                 status=409,
             )
 
-        direct_orders = request.session.get("buy_now_orders", {})
-        direct_buy_product_id = direct_orders.get(payment.order.order_number)
-        if direct_buy_product_id is not None:
-            if str(request.session.get("buy_now_product_id")) == str(direct_buy_product_id):
-                request.session.pop("buy_now_product_id", None)
-        else:
-            request.session["bag"] = {}
-            request.session.pop("applied_coupon_code", None)
+        request.session["bag"] = {}
+        request.session.pop("applied_coupon_code", None)
         if payment.order.order_number in pending_coupons:
             pending_coupons.pop(payment.order.order_number, None)
             request.session["pending_order_coupons"] = pending_coupons
@@ -2340,6 +2382,16 @@ def add_to_wishlist(request, product_id):
         request.session["wishlist"] = wishlist
         request.session.modified = True
 
+    if _is_ajax(request):
+        wishlist_ids = _get_wishlist_ids(request, customer)
+        return JsonResponse({
+            "success": True,
+            "wishlisted": True,
+            "product_id": product.id,
+            "wishlist_count": len(wishlist_ids),
+            "message": f"{product.product_name} saved to your wishlist.",
+        })
+
     messages.success(request, "Product added to your wishlist.")
     return redirect("wishlist_view")
 
@@ -2356,6 +2408,16 @@ def remove_from_wishlist(request, product_id):
             str(pid) for pid in wishlist if str(pid) != str(product_id)
         ]
         request.session.modified = True
+
+    if _is_ajax(request):
+        wishlist_ids = _get_wishlist_ids(request, customer)
+        return JsonResponse({
+            "success": True,
+            "wishlisted": False,
+            "product_id": int(product_id),
+            "wishlist_count": len(wishlist_ids),
+            "message": "Removed from your wishlist.",
+        })
 
     messages.success(request, "Product removed from your wishlist.")
     return redirect("wishlist_view")
@@ -2574,26 +2636,42 @@ LEGAL_PAGES_CONTENT = {
         "slug": "about",
         "kicker": "The Story Behind the Collection",
         "title": "About UNCOMMEN",
-        "meta_title": "About UNCOMMEN — Numbered Limited-Edition Luxury India",
-        "meta_description": "Discover UNCOMMEN's ethos: singular lifestyle artifacts crafted across India, strictly capped at 100 individually numbered pieces per design and never restocked.",
+        "meta_title": "About UNCOMMEN — Numbered Limited-Edition Creations",
+        "meta_description": "Discover UNCOMMEN's individually numbered creations, sourced across India and limited to 100 pieces per design.",
         "lead": "Exclusivity Preserved. Restocks Forbidden.",
         "sections": [
             {
-                "heading": "The Luxury of Being One in 100",
+                "heading": "The Luxury of Being One in 100 Out of Millions",
                 "paragraphs": [
-                    "In an era governed by mass production, individuality has become the ultimate luxury. UNCOMMEN was forged for the discerning few who refuse to conform.",
-                    "Our sourcing team works with heritage ateliers and master craftsmen across India to curate singular pieces under an unyielding mandate: a maximum of 100 individually numbered pieces are ever issued per design.",
+                    "In an era governed by ubiquitous mass production, true individuality has become the ultimate luxury. Millions move through life enveloped in uniformity—wearing identical silhouettes, carrying repeated products, and surrounding themselves with choices dictated by the masses.",
+                    "We forged Uncommen for the discerning few who refuse to conform.",
+                    "Uncommen stands as a manifesto against the ordinary: dedicated to those who embody what is singular, rare, and un-repeatable.",
                 ],
             },
             {
-                "heading": "Our Permanent Vault Promise",
+                "heading": "Journeys Across India for the Unobtainable",
                 "paragraphs": [
-                    "Once your order is sealed, your unique serial number is recorded to your name. When the 100th piece of a design is claimed, it enters our permanent vault—never restocked or reproduced.",
+                    "To bring this vision to life, our specialized sourcing team travels to remote corners, heritage ateliers, and hidden artisanal hubs across India. They seek out master craftsmen and rare design methodologies that cannot be replicated by modern factories.",
+                    "We curate these exceptional, obscure creations under an unyielding mandate: a maximum of 100 individually numbered pieces are ever brought into existence.",
                 ],
+            },
+            {
+                "heading": "Our Absolute Promise",
+                "paragraphs": [
+                    "When you acquire a piece from us, that specific edition number is indelibly reserved for you. Once claimed, it transcends ordinary retail and enters the realm of the permanent vault.",
+                    "While a product category or physical item type may eventually return to our store in a new form, a design once vaulted will NEVER be restocked or reproduced.",
+                    "No reprints. No duplicates. No exceptions.",
+                    "Some things in life—once gone—cannot be bought, regardless of price. By capping our releases so strictly, we guarantee that your acquisition remains a personal archetype, exclusively aligned with your journey.",
+                    "We do not merely sell products; we are cultivating an elite community of connoisseurs who value true rarity, deep heritage, and unrepeatable sophistication.",
+                ],
+            },
+            {
+                "heading": "The Uncommen Ethos",
+                "paragraphs": [],
                 "bullets": [
-                    "<strong>The Century Limit:</strong> Every design is capped at 100 iterations globally.",
-                    "<strong>Exclusive Ownership:</strong> Each acquisition is individually numbered.",
-                    "<strong>Vaulted in Perpetuity:</strong> No reprints, no duplicates, no exceptions.",
+                    "<strong>The Century Limit:</strong> Every design or artefact we unveil is strictly capped at precisely 100 iterations globally.",
+                    "<strong>Exclusive Ownership:</strong> The moment your order is sealed, your unique serial number is permanently locked to your identity.",
+                    "<strong>Vaulted in Perpetuity:</strong> Once the 100th piece of a design is claimed, it is archived forever—preserving your exclusivity for a lifetime.",
                 ],
             },
         ],
@@ -2603,20 +2681,24 @@ LEGAL_PAGES_CONTENT = {
         "kicker": "Personal Service, Considered",
         "title": "Contact Us",
         "meta_title": "Contact UNCOMMEN — Support & Grievance Redressal India",
-        "meta_description": "Reach UNCOMMEN customer support and grievance redressal at Contact@uncommen.in or +91 7051259897 for order assistance, authentication, and sourcing inquiries.",
-        "lead": "Direct support for your reserved edition, order status, or bespoke sourcing inquiry.",
+        "meta_description": "Contact UNCOMMEN for order support, sourcing inquiries, and grievance redressal.",
+        "lead": "We Are Here to Assist You",
         "sections": [
             {
-                "heading": "Customer Support",
+                "heading": "Get in Touch",
                 "paragraphs": [
+                    "At Uncommen, we value seamless service as much as we value exclusivity. Whether you have an inquiry regarding your reserved edition, order status, or bespoke sourcing, our dedicated team is at your service.",
+                    "We are always open to Suggestions.",
                     '<strong>General Inquiries &amp; Support:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>',
-                    '<strong>Direct Line / Escalations:</strong> <a href="tel:+917051259897">+91 7051259897</a>',
+                    '<strong>Direct Line / Escalations:</strong> <a href="tel:+917051259897">+91 7051259897 (Direct line to the Founder)</a>',
                 ],
             },
             {
                 "heading": "Grievance Redressal",
                 "paragraphs": [
-                    'For priority assistance with an order, authentication, or delivery issue, email <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> with your Order Number or call <a href="tel:+917051259897">+91 7051259897</a>.',
+                    "We take pride in our commitment to quality and transparency. If you experience any issues with your order, authentication, or service that require immediate resolution, please feel free to reach out to us directly.",
+                    '<strong>Grievance Email:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> (Please include your Order ID and Serial Number for priority handling).',
+                    '<strong>Grievance Officer Contact:</strong> <a href="tel:+917051259897">+91 7051259897</a>',
                     "Our team typically responds within 24–48 business hours.",
                 ],
             },
@@ -2626,27 +2708,39 @@ LEGAL_PAGES_CONTENT = {
         "slug": "privacy-policy",
         "kicker": "Data Protection & Transparency",
         "title": "Privacy Policy",
-        "meta_title": "Privacy Policy & DPDP Act 2023 — UNCOMMEN India",
-        "meta_description": "Read UNCOMMEN's Privacy Policy covering order data, Razorpay payments, Shiprocket delivery, and your DPDP Act 2023 data erasure rights in India.",
-        "lead": "How UNCOMMEN collects, protects, and respects your personal data under Indian law.",
-        "show_dpdp_form": True,
+        "meta_title": "Privacy Policy — UNCOMMEN India",
+        "meta_description": "Read how UNCOMMEN collects, uses, and protects personal information for limited-edition orders in India.",
+        "lead": "Uncommen (\"we,\" \"us,\" or \"our\"), a sole proprietorship based in Bengaluru, Karnataka, is committed to safeguarding your privacy and personal data. This Privacy Policy outlines how we collect, use, process, and protect your information when you visit our website or purchase our limited-edition creations.",
         "sections": [
             {
-                "heading": "Information We Collect",
+                "heading": "1. Information We Collect",
                 "paragraphs": [
-                    "We collect only the details required to fulfill your orders and support your account: your name, email address, phone number, shipping address, and order history.",
+                    "To fulfill your orders and deliver an exceptional experience, we collect personal information you provide directly to us, including:",
+                    "<strong>Contact &amp; Identity Information:</strong> Full name, phone number, email address, and delivery address.",
+                    "<strong>Order &amp; Serial Details:</strong> Purchases made, reserved edition/serial numbers assigned to your identity, and transaction history.",
+                    "<strong>Payment Processing Data:</strong> Financial transactions are processed securely through our authorized payment partner, Razorpay. We do not store or process your credit/debit card details, UPI PINs, or net banking credentials on our servers.",
                 ],
             },
             {
-                "heading": "Payments & Logistics Partners",
-                "paragraphs": [
-                    "Online payments are processed securely through Razorpay; UNCOMMEN never stores your card, UPI PIN, or banking credentials. Delivery details are shared solely with our logistics partners (including Shiprocket) to dispatch and track your shipment.",
+                "heading": "2. How We Use Your Information",
+                "paragraphs": ["We utilize your personal information exclusively for operational and service excellence:"],
+                "bullets": [
+                    "Processing, dispatching, and delivering your reserved limited-edition items.",
+                    "Verifying and maintaining your unique serial number allocation.",
+                    "Communicating order updates, delivery statuses, and customer support responses.",
+                    "Complying with legal, tax, and regulatory obligations within India.",
                 ],
             },
             {
-                "heading": "Your Rights & Contact",
+                "heading": "3. Data Sharing &amp; Security",
                 "paragraphs": [
-                    'For privacy questions or grievances, email <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or call <a href="tel:+917051259897">+91 7051259897</a>, or submit a formal erasure request below.',
+                    "We value your trust and never sell, rent, or trade your personal data to third parties. Your information is shared only with trusted third-party service providers (such as logistics partners and our payment gateway, Razorpay) strictly to complete your orders. We enforce stringent technical and organizational measures to safeguard your data against unauthorized access, loss, or disclosure.",
+                ],
+            },
+            {
+                "heading": "4. Your Rights &amp; Grievances",
+                "paragraphs": [
+                    'You have the right to request access to, correction of, or deletion of your personal data stored with us. For any privacy concerns, data inquiries, or grievances, please contact us at <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or reach us directly at <a href="tel:+917051259897">+91 7051259897</a>.',
                 ],
             },
         ],
@@ -2656,54 +2750,66 @@ LEGAL_PAGES_CONTENT = {
         "kicker": "House Policies",
         "title": "Terms of Service",
         "meta_title": "Terms of Service — UNCOMMEN India",
-        "meta_description": "Review UNCOMMEN's Terms of Service covering numbered editions, pricing in INR, prepaid and COD orders, intellectual property, and Indian governing law.",
-        "lead": "The terms governing access to www.uncommen.in and acquisitions from UNCOMMEN.",
+        "meta_description": "Review the terms that apply when browsing and purchasing from UNCOMMEN.",
+        "lead": "Welcome to Uncommen. By accessing our website, browsing our collections, or purchasing our products, you agree to be bound by the following Terms of Service. Please read them carefully before making a purchase.",
         "sections": [
             {
-                "heading": "Products, Pricing & Availability",
-                "paragraphs": [
-                    "All prices are listed in Indian Rupees (INR) inclusive of applicable GST. Because each design is strictly limited, stock is allocated upon order confirmation.",
-                ],
+                "heading": "1. Business Identity &amp; Exclusivity Promise",
+                "paragraphs": ["Uncommen is a sole proprietorship registered in Bengaluru, Karnataka, India. All products listed on our platform are strictly capped at 100 individually numbered pieces worldwide. Once a specific design reaches its 100-piece allocation, it is permanently vaulted and will never be reproduced or restocked."],
             },
             {
-                "heading": "Orders, Payments & Verification",
-                "paragraphs": [
-                    "Prepaid orders placed via Razorpay are confirmed immediately upon payment capture and queued for Shiprocket dispatch. Cash on Delivery (COD) orders remain pending until verified by our team.",
-                ],
+                "heading": "2. Pricing &amp; Payments",
+                "paragraphs": ["All prices listed on our platform are in Indian Rupees (INR) and are inclusive of applicable taxes unless stated otherwise. Payments can be made via Cash on Delivery (COD), Credit/Debit Cards, Net Banking, and UPI. Transactions are securely processed through our integrated payment gateway, Razorpay. We reserve the right to accept, decline, or cancel any order in the event of pricing discrepancies, technical errors, or inventory limitations."],
             },
             {
-                "heading": "Governing Law",
-                "paragraphs": [
-                    "These terms are governed by the laws of India. For questions, contact <a href=\"mailto:Contact@uncommen.in\">Contact@uncommen.in</a>.",
-                ],
+                "heading": "3. Order Cancellations",
+                "paragraphs": ["You may cancel your order free of charge at any time before dispatch. Once an item has been dispatched from our facility and handed over to our courier partners, the order cannot be cancelled mid-transit and must follow our standard Return Policy upon delivery."],
+            },
+            {
+                "heading": "4. Intellectual Property &amp; Designs",
+                "paragraphs": ["All content, product designs, artwork, graphics, logos, and copy on this website are the exclusive intellectual property of Uncommen. Reproduction, copying, or imitation of our vaulted designs or branding without written consent is strictly prohibited."],
+            },
+            {
+                "heading": "5. Limitation of Liability &amp; Governing Law",
+                "paragraphs": ["Uncommen shall not be liable for any indirect, incidental, or consequential damages resulting from the use of our services or products. These terms are governed by and construed in accordance with the laws of India, and any legal disputes shall be subject to the exclusive jurisdiction of the courts in Bengaluru, Karnataka."],
             },
         ],
     },
     "refund-policy": {
         "slug": "refund-policy",
         "kicker": "Returns, Cancellations & Refunds",
-        "title": "Refund & Returns Policy",
-        "meta_title": "Refund & Returns Policy — UNCOMMEN India",
-        "meta_description": "Learn about UNCOMMEN's return eligibility, damaged item replacements, pending order cancellations, and Razorpay refund timelines across India.",
-        "lead": "Clear guidance on order cancellations, return eligibility, and refunds.",
+        "title": "Refund & Return Policy",
+        "meta_title": "Refund & Return Policy — UNCOMMEN India",
+        "meta_description": "Learn about UNCOMMEN return eligibility, reporting timelines, and refunds.",
+        "lead": "At Uncommen, we place our patrons above everything else. While our creations are rare and strictly limited to 100 pieces, our commitment to your satisfaction is infinite. We stand proudly behind the quality of our craftsmanship and offer a customer-first approach to returns and refunds.",
         "sections": [
             {
-                "heading": "Order Cancellations",
-                "paragraphs": [
-                    "You may cancel an order directly from your Order Details page while its status is Pending. Once confirmed or dispatched, cancellations are no longer available.",
+                "heading": "1. Return &amp; Refund Eligibility",
+                "paragraphs": ["Because we value you more than the product itself, we gladly accept returns and process refunds under the following conditions:"],
+                "bullets": [
+                    "You are unsatisfied with the product, or you receive a damaged, defective, or incorrect item.",
+                    "The product must be returned in its original condition, unworn/unused, with all original tags, authentication cards, packaging, and assigned serial number tags intact.",
                 ],
             },
             {
-                "heading": "Damaged, Defective or Incorrect Items",
+                "heading": "2. 2-Day Reporting Window",
                 "paragraphs": [
-                    'If an item arrives damaged, defective, or incorrect, contact <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> with your Order Number and unboxing photos/video so our team can assist promptly.',
+                    "To initiate a return or report a damaged/defective product, you must contact us within 2 business days of receiving your package.",
+                    'How to Report: Email us at <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or message/call us at <a href="tel:+917051259897">+91 7051259897</a> with your Order ID, details of the issue, and photos/videos of the item or defect.',
                 ],
             },
             {
-                "heading": "Refund Timelines",
+                "heading": "3. Return Process &amp; Refund Timeline",
                 "paragraphs": [
-                    "Approved refunds for prepaid orders are issued back to the original payment method via Razorpay within standard banking settlement timelines.",
+                    "Once your return request is verified and approved, we will arrange a reverse pickup from your delivery address.",
+                    "Upon receiving and inspecting the returned item at our Bengaluru warehouse, we will initiate your refund.",
+                    "<strong>Prepaid Orders:</strong> Refunds will be credited back to your original payment method via Razorpay within 5 to 7 business days.",
+                    "<strong>Cash on Delivery (COD) Orders:</strong> Refunds will be transferred directly to your provided bank account/UPI ID within 5 to 7 business days following inspection.",
                 ],
+            },
+            {
+                "heading": "4. Order Cancellations",
+                "paragraphs": ['If you wish to cancel an order, you can do so anytime before dispatch for a full refund. Simply reach out to our team immediately at <a href="tel:+917051259897">+91 7051259897</a> or <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>.'],
             },
         ],
     },
@@ -2712,26 +2818,28 @@ LEGAL_PAGES_CONTENT = {
         "kicker": "Dispatch & Delivery Across India",
         "title": "Shipping & Delivery Policy",
         "meta_title": "Shipping & Delivery Policy — UNCOMMEN India",
-        "meta_description": "Complimentary insured shipping across India on UNCOMMEN orders via Shiprocket, with live AWB tracking and COD verification details.",
-        "lead": "Complimentary shipping across India with end-to-end Shiprocket tracking.",
+        "meta_description": "Read about complimentary shipping, dispatch timelines, and order tracking across India.",
+        "lead": "We believe that acquiring a rare, 1-of-100 creation should be a seamless and luxurious experience from start to finish. To ensure you can focus entirely on enjoying your piece, Uncommen absorbs all delivery expenses—we take on the full headache of shipping charges so you never have to pay a single extra rupee for delivery across India.",
         "sections": [
             {
-                "heading": "Shipping Charges",
+                "heading": "1. Craftsmanship &amp; Dispatch Timelines",
                 "paragraphs": [
-                    "UNCOMMEN offers complimentary shipping across India at no extra cost.",
+                    "Every item at Uncommen is custom-made and individually handcrafted by skilled artisans across India. Because true art requires patience and dedication:",
+                    "<strong>Standard Dispatch:</strong> Orders are typically processed and dispatched within 2 to 4 business days.",
+                    "In rare instances where intricate handcrafting requires additional attention, dispatch may take slightly longer. We will keep you updated every step of the way.",
                 ],
             },
             {
-                "heading": "Dispatch & COD Verification",
-                "paragraphs": [
-                    "Prepaid orders auto-push to Shiprocket upon confirmation. Cash on Delivery (COD) orders remain on hold until verified by our team before dispatch.",
-                ],
+                "heading": "2. Estimated Delivery Timeframes",
+                "paragraphs": ["Once dispatched from our Bengaluru facility, the estimated delivery timeframe across India is 5 to 7 business days, depending on your location and regional logistics networks."],
             },
             {
-                "heading": "Tracking Your Order",
-                "paragraphs": [
-                    "Once shipped, your courier name, AWB number, and live milestone timeline are visible directly inside your Order Details page.",
-                ],
+                "heading": "3. Order Tracking",
+                "paragraphs": ["As soon as your order is handed over to our trusted courier partners, you will receive a confirmation message containing your tracking link and shipment details so you can follow your package’s journey in real time."],
+            },
+            {
+                "heading": "4. Delivery Inquiries",
+                "paragraphs": ['For any questions regarding shipping statuses, delivery delays, or special address requests, reach out to our team at <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> or call us directly on <a href="tel:+917051259897">+91 7051259897</a>.'],
             },
         ],
     },
@@ -2746,46 +2854,4 @@ def legal_page(request, page_slug):
     return render(request, "customer/legal_page.html", {
         "page": page,
         "customer": customer,
-    })
-import json
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-
-
-@require_POST
-def public_dpdp_request(request):
-    try:
-        data = json.loads(request.body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        return JsonResponse(
-            {"success": False, "error": "Invalid JSON payload."},
-            status=400,
-        )
-
-    email = str(data.get("email", "")).strip()
-    phone = str(data.get("phone", "")).strip()
-
-    if not email or not phone:
-        return JsonResponse(
-            {"success": False, "error": "Please provide both email and phone number."},
-            status=400,
-        )
-
-    request_record = CustomerErasureRequest(email=email, phone=phone)
-    try:
-        request_record.full_clean()
-    except ValidationError:
-        return JsonResponse(
-            {"success": False, "error": "Enter a valid email address and phone number."},
-            status=400,
-        )
-    request_record.save()
-
-    return JsonResponse({
-        "success": True,
-        "message": (
-            f"Request #{request_record.pk} was received for identity verification. "
-            "Your data has not been erased automatically."
-        ),
-        "request_id": request_record.pk,
     })

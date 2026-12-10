@@ -34,9 +34,14 @@
     <meta name="twitter:description" content="Thank you for your UNCOMMEN order. Keep your order number for reference and shipment tracking updates.">
     <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
+<script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
 
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
-    {% include 'customer/_nav_consistency.html' %}
 
     <style>
         * { box-sizing: border-box; }
@@ -44,9 +49,9 @@
         body {
             margin: 0;
             min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
             background: #F3EEE4;
             color: #241E14;
             font-family: 'Archivo', sans-serif;
@@ -58,6 +63,7 @@
             text-align: center;
             background: #FBF8F1;
             border: 1px solid #D6CCB5;
+            margin: 48px auto;
         }
 
         .mark {
@@ -129,67 +135,13 @@
         }
 
         .button:hover { background: #7E3324; }
-
-        .site-footer {
-            width: min(900px, 100%);
-            margin: 28px auto 0;
-            padding: 22px 10px 8px;
-            border-top: 1px solid #D6CCB5;
-            color: #6F6350;
-            text-align: center;
-        }
-
-        .footer-legal-links {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px 20px;
-            margin-top: 14px;
-        }
-
-        .footer-legal-links a {
-            color: #6F6350;
-            font: 10px 'IBM Plex Mono', monospace;
-            text-decoration: none;
-        }
-
-        .footer-legal-links a:hover { color: #241E14; }
-
-        @media (max-width: 600px) {
-            body { padding: 16px; }
-            body > header.site-header {
-                align-items: center;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 6px 14px;
-                padding: 8px 12px;
-            }
-            body > header.site-header > .brand { margin-inline: auto; }
-            body > header.site-header > .nav-links {
-                width: 100%;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 4px 12px;
-            }
-            .card { padding: 30px 20px; }
-            h1 { font-size: clamp(34px, 10vw, 45px); }
-        }
     </style>
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 
 <body>
-    <header class="site-header">
-        <a class="brand" href="{% url 'customer_home' %}" aria-label="UNCOMMEN home">
-            <img src="{% static 'customer/images/uncommon-logo.png' %}" alt="UNCOMMEN" width="180" height="56" decoding="async">
-        </a>
-        <nav class="nav-links" aria-label="Main navigation">
-            <a href="{% url 'customer_home' %}">Collections</a>
-            <a href="{% url 'my_orders' %}">Orders</a>
-            <a href="{% url 'bag_view' %}">Bag</a>
-        </nav>
-    </header>
-
+{% include 'customer/_home_store_header.html' %}
+<div class="home-header-spacer" aria-hidden="true"></div>
     <main class="card">
         <div class="mark">✓</div>
         <div class="eyebrow">Order received</div>
@@ -241,19 +193,6 @@
         </a>
     </main>
 
-    <footer class="site-footer">
-        <div>UNCOMMEN · LESS, BUT BETTER.</div>
-        <nav class="footer-legal-links" aria-label="Legal and support information">
-            <a href="{% url 'about_page' %}">About Us</a>
-            <a href="{% url 'contact_page' %}">Contact Us</a>
-            <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
-            <a href="{% url 'terms_page' %}">Terms of Service</a>
-            <a href="{% url 'refund_policy' %}">Refund &amp; Return Policy</a>
-            <a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery Policy</a>
-        </nav>
-        {% include 'customer/_social_links.html' %}
-    </footer>
-
 {% if marketing.META_PIXEL_ID or marketing.GA4_MEASUREMENT_ID or marketing.GOOGLE_ADS_ID %}
 <script>
 (() => {
@@ -287,6 +226,9 @@
 </script>
 {% endif %}
 
+{% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

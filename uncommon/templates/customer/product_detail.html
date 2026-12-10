@@ -1109,28 +1109,14 @@ body.modal-open { overflow: hidden; }
     
         .footer-legal-links a, .footer-links a[data-open-legal] { text-decoration: none; }
     </style>
-    {% include 'customer/_nav_consistency.html' %}
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 
 <body>
 
-<header>
-    <div class="wrap nav">
-        <a href="{% url 'customer_home' %}" class="logo" aria-label="UNCOMMEN home">
-            <img src="{% static 'customer/images/uncommon-logo.png' %}"
-                 alt="UNCOMMEN" fetchpriority="high" width="180" height="56" decoding="async">
-        </a>
+{% include 'customer/_home_store_header.html' %}
 
-        <nav class="nav-links">
-            <a href="{% url 'section_products' section %}">Collection</a>
-            <a href="{% url 'wishlist_view' %}">Wishlist</a>
-            <a href="{% url 'bag_view' %}">Bag(<span id="bag-count">{{ bag_count|default:0 }}</span>)</a>
-        </nav>
-    </div>
-</header>
-
-<main class="wrap">
+<main class="wrap product-detail-shell">
 
     <div class="breadcrumb">
         <a href="{% url 'customer_home' %}">HOME</a>
@@ -1286,12 +1272,11 @@ body.modal-open { overflow: hidden; }
                     </span>
                     <span>↗</span>
                 </button>
-                <form method="post" action="{% url 'buy_now' product.id %}" class="buy-now-form">
-                    {% csrf_token %}
-                    <button type="submit" class="buy-now-button" {% if product.stock < 1 %}disabled{% endif %}>
+                <div class="buy-now-form">
+                    <button type="button" class="buy-now-button" data-url="{% url 'add_to_bag' product.id %}" {% if product.stock < 1 %}disabled{% endif %}>
                         {% if product.stock > 0 %}BUY NOW{% else %}SOLD OUT{% endif %} <span aria-hidden="true">↗</span>
                     </button>
-                </form>
+                </div>
             </div>
 
             <form method="POST" action="{% url 'add_to_wishlist' product.id %}" class="detail-wishlist-form">
@@ -1414,18 +1399,8 @@ body.modal-open { overflow: hidden; }
 
 </main>
 
-<footer class="footer">
-    UNCOMMEN · LESS, BUT BETTER.
-    <nav class="footer-legal-links" aria-label="Legal and support information">
-        <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
-        <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
-        <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
-        <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a>
-        <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Refund &amp; Returns</a>
-        <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a>
-    </nav>
-    {% include 'customer/_social_links.html' %}
-</footer>
+{% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
 
 
 
@@ -1518,6 +1493,7 @@ body.modal-open { overflow: hidden; }
 <script>
 (() => {
     const button = document.querySelector(".bag-button");
+    const buyNowButton = document.querySelector(".buy-now-button");
     const toast = document.getElementById("bag-toast");
     const title = document.getElementById("toast-title");
     const message = document.getElementById("toast-message");
@@ -1583,6 +1559,32 @@ body.modal-open { overflow: hidden; }
         } finally {
             button.disabled = false;
             button.innerHTML = original;
+        }
+    });
+
+    buyNowButton?.addEventListener("click", async () => {
+        if (buyNowButton.disabled) return;
+        const original = buyNowButton.innerHTML;
+        buyNowButton.disabled = true;
+        buyNowButton.textContent = "ADDING...";
+        try {
+            const response = await fetch(buyNowButton.dataset.url, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken(),
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Could not add this item. Please try again.");
+            }
+            window.location.assign("{% url 'checkout' %}");
+        } catch (error) {
+            showToast(error.message || "Something went wrong. Please try again.", false);
+            buyNowButton.disabled = false;
+            buyNowButton.innerHTML = original;
         }
     });
 })();
@@ -2322,6 +2324,7 @@ body.modal-open { overflow: hidden; }
 </script>
 {% endif %}
 
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

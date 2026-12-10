@@ -1,0 +1,93 @@
+<script>
+(() => {
+    const header = document.getElementById('site-header');
+    const syncHeader = () => header?.classList.toggle('is-solid', window.scrollY > 40);
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+
+    const openButton = document.getElementById('menu-open-btn');
+    const closeButton = document.getElementById('menu-close-btn');
+    const drawer = document.getElementById('menu-drawer');
+    const scrim = document.getElementById('drawer-scrim');
+    const openDrawer = () => {
+        if (!drawer || !scrim) return;
+        scrim.hidden = false;
+        requestAnimationFrame(() => {
+            scrim.classList.add('is-open');
+            drawer.classList.add('is-open');
+            drawer.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('drawer-open');
+            document.body.style.overflow = 'hidden';
+            openButton?.setAttribute('aria-expanded', 'true');
+        });
+    };
+    const closeDrawer = () => {
+        if (!drawer || !scrim) return;
+        scrim.classList.remove('is-open');
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('drawer-open');
+        document.body.style.overflow = '';
+        openButton?.setAttribute('aria-expanded', 'false');
+        window.setTimeout(() => { if (!scrim.classList.contains('is-open')) scrim.hidden = true; }, 320);
+    };
+    openButton?.addEventListener('click', openDrawer);
+    closeButton?.addEventListener('click', closeDrawer);
+    scrim?.addEventListener('click', closeDrawer);
+    document.querySelectorAll('[data-close-drawer]').forEach(link => link.addEventListener('click', closeDrawer));
+
+    [['drawer-vault-toggle', 'drawer-vault-sub'], ['drawer-account-toggle', 'drawer-account-sub']].forEach(([buttonId, panelId]) => {
+        const button = document.getElementById(buttonId);
+        const panel = document.getElementById(panelId);
+        button?.addEventListener('click', () => {
+            const expanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', String(!expanded));
+            if (panel) panel.hidden = expanded;
+        });
+    });
+
+    const reservation = document.getElementById('reservation-modal');
+    const openReservation = (interest = '') => {
+        if (!reservation) return;
+        closeDrawer();
+        const select = document.getElementById('reservation-interest');
+        if (select && interest) select.value = interest;
+        reservation.hidden = false;
+        reservation.classList.add('is-open');
+        reservation.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    };
+    const closeReservation = () => {
+        if (!reservation) return;
+        reservation.classList.remove('is-open');
+        reservation.setAttribute('aria-hidden', 'true');
+        reservation.hidden = true;
+        document.body.style.overflow = '';
+    };
+    document.querySelectorAll('[data-open-reservation]').forEach(button => button.addEventListener('click', event => {
+        event.preventDefault();
+        openReservation(button.getAttribute('data-reservation-interest') || '');
+    }));
+    document.querySelectorAll('#reservation-modal [data-close-modal]').forEach(button => button.addEventListener('click', closeReservation));
+    reservation?.addEventListener('click', event => { if (event.target === reservation) closeReservation(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeReservation(); closeDrawer(); } });
+
+    const emailForm = document.getElementById('footer-early-access-form');
+    emailForm?.addEventListener('submit', event => {
+        event.preventDefault();
+        const email = document.getElementById('footer-email-input')?.value.trim() || '';
+        const modalEmail = document.getElementById('reservation-email');
+        if (modalEmail && email && !modalEmail.readOnly) modalEmail.value = email;
+        const interest = document.getElementById('reservation-interest');
+        if (interest && !interest.value) interest.value = 'Any upcoming release';
+        openReservation();
+    });
+
+    const syncAccordions = () => document.querySelectorAll('.footer-acc').forEach(details => {
+        if (window.matchMedia('(max-width: 760px)').matches) details.removeAttribute('open');
+        else details.setAttribute('open', '');
+    });
+    syncAccordions();
+    window.addEventListener('resize', syncAccordions);
+})();
+</script>

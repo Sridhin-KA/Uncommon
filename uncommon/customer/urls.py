@@ -1,6 +1,15 @@
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path
+from django.views.generic import TemplateView
 from admin_panel.views import customer_login
-from . import views
+from . import erp_sync, views
+from .sitemaps import ProductSitemap, SectionSitemap, StaticViewSitemap
+
+sitemaps = {
+    "static": StaticViewSitemap,
+    "sections": SectionSitemap,
+    "products": ProductSitemap,
+}
 
 urlpatterns = [
     path(
@@ -12,11 +21,6 @@ urlpatterns = [
     path("login/", customer_login, name="user_login"),
     path("logout/", views.customer_logout, name="customer_logout"),
     path("", views.customer_home, name="customer_home"),
-    path(
-        "collection/notify/",
-        views.subscribe_collection_notifications,
-        name="subscribe_collection_notifications",
-    ),
     path(
         "collection/<str:section>/",
         views.section_products,
@@ -34,7 +38,6 @@ urlpatterns = [
     ),
     path("bag/", views.bag_view, name="bag_view"),
     path("bag/add/<int:product_id>/", views.add_to_bag, name="add_to_bag"),
-    path("bag/buy-now/<int:product_id>/", views.buy_now, name="buy_now"),
     path(
         "bag/update/<int:product_id>/",
         views.update_bag_quantity,
@@ -102,7 +105,6 @@ urlpatterns = [
     path("profile/edit/", views.edit_customer_profile, name="edit_customer_profile"),
     path("addresses/", views.manage_address, name="manage_address"),
     path("addresses/save/", views.save_address, name="save_address"),
-    path("api/dpdp/request/", views.public_dpdp_request, name="public_dpdp_request"),
     path(
         "addresses/delete/<int:address_id>/",
         views.delete_address,
@@ -113,10 +115,39 @@ urlpatterns = [
         views.submit_product_feedback,
         name="submit_product_feedback",
     ),
+    path(
+        "my-orders/<str:order_number>/return/",
+        erp_sync.request_return,
+        name="request_return",
+    ),
+    path(
+        "contact/submit/",
+        erp_sync.submit_support_ticket,
+        name="submit_support_ticket",
+    ),
+    path(
+        "api/dpdp/request/",
+        erp_sync.public_dpdp_request,
+        name="public_dpdp_request",
+    ),
     path("about/", views.legal_page, {"page_slug": "about"}, name="about_page"),
     path("contact/", views.legal_page, {"page_slug": "contact"}, name="contact_page"),
     path("privacy-policy/", views.legal_page, {"page_slug": "privacy-policy"}, name="privacy_policy"),
     path("terms/", views.legal_page, {"page_slug": "terms"}, name="terms_page"),
     path("refund-policy/", views.legal_page, {"page_slug": "refund-policy"}, name="refund_policy"),
     path("shipping-policy/", views.legal_page, {"page_slug": "shipping-policy"}, name="shipping_policy"),
+    path(
+        "sitemap.xml",
+        sitemap,
+        {"sitemaps": sitemaps},
+        name="django.contrib.sitemaps.views.sitemap",
+    ),
+    path(
+        "robots.txt",
+        TemplateView.as_view(
+            template_name="customer/robots.txt",
+            content_type="text/plain",
+        ),
+        name="robots_txt",
+    ),
 ]

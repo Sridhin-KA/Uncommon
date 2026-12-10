@@ -1,0 +1,52 @@
+<style>
+    .uc-store-footer { background:#f3eee4; color:#241e14; border-top:1px solid #d6ccb5; padding:42px clamp(20px, 6vw, 88px) 18px; }
+    .uc-store-footer a { color:inherit; text-decoration:none; }
+    .uc-store-footer a:hover { color:#a0763a; }
+    .uc-store-footer-grid { display:grid; grid-template-columns:1.5fr repeat(3,1fr); gap:36px; max-width:1400px; margin:0 auto 36px; }
+    .uc-store-footer-brand { font:500 20px/1.2 'Cormorant Garamond', Georgia, serif; letter-spacing:.18em; }
+    .uc-store-footer p { max-width:340px; margin:14px 0; color:#6f6350; font-size:13px; line-height:1.8; }
+    .uc-store-footer h2 { margin:0 0 15px; font:10px/1.4 'IBM Plex Mono',monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .uc-store-footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+    .uc-store-footer-links a { font-size:12px; line-height:1.6; }
+    .uc-store-footer-bottom { max-width:1400px; margin:0 auto; padding-top:16px; border-top:1px solid #d6ccb5; display:flex; justify-content:space-between; gap:16px; color:#6f6350; font:9px/1.5 'IBM Plex Mono',monospace; letter-spacing:.1em; text-transform:uppercase; }
+    @media(max-width:760px) { .uc-store-footer-grid { grid-template-columns:1fr 1fr; gap:26px 18px; } .uc-store-footer-brand-col { grid-column:1 / -1; } }
+    @media(max-width:420px) { .uc-store-footer-grid { grid-template-columns:1fr; } .uc-store-footer-brand-col { grid-column:auto; } .uc-store-footer-bottom { flex-direction:column; } }
+</style>
+<footer class="uc-store-footer">
+    <div class="uc-store-footer-grid">
+        <div class="uc-store-footer-brand-col">
+            <a class="uc-store-footer-brand" href="{% url 'customer_home' %}">UNCOMMEN</a>
+            <p>Exclusivity preserved. Restocks forbidden. Discover rare, individually numbered creations shaped by India's heritage and craft.</p>
+            <div>{% include 'customer/_social_links.html' %}</div>
+        </div>
+        <div>
+            <h2>Explore</h2>
+            <nav class="uc-store-footer-links" aria-label="Explore">
+                <a href="{% url 'customer_home' %}">Home</a>
+                <a href="{% url 'section_products' 'HIM' %}">For Him</a>
+                <a href="{% url 'section_products' 'HER' %}">For Her</a>
+                <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
+                <a href="{% url 'bag_view' %}">Acquisition</a>
+            </nav>
+        </div>
+        <div>
+            <h2>About &amp; Support</h2>
+            <nav class="uc-store-footer-links" aria-label="About and support">
+                <a href="{% url 'about_page' %}">About UNCOMMEN</a>
+                <a href="{% url 'contact_page' %}">Contact Us</a>
+                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
+                <a href="tel:+917051259897">+91 7051259897</a>
+            </nav>
+        </div>
+        <div>
+            <h2>Policies</h2>
+            <nav class="uc-store-footer-links" aria-label="Policies">
+                <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                <a href="{% url 'terms_page' %}">Terms of Service</a>
+                <a href="{% url 'refund_policy' %}">Refund &amp; Return Policy</a>
+                <a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery Policy</a>
+            </nav>
+        </div>
+    </div>
+    <div class="uc-store-footer-bottom"><span>&copy; {% now "Y" %} UNCOMMEN</span><span>Designed to be different</span></div>
+</footer>

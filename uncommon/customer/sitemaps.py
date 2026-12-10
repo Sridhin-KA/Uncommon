@@ -38,7 +38,7 @@ class SectionSitemap(Sitemap):
 
 class ProductSitemap(Sitemap):
     protocol = "https"
-    changefreq = "daily"
+    changefreq = "weekly"
     priority = 0.8
 
     def items(self):
@@ -51,3 +51,6 @@ class ProductSitemap(Sitemap):
 
     def location(self, obj):
         return reverse("product_detail", args=[obj.pk])
+
+    def lastmod(self, obj):
+        return obj.created_at

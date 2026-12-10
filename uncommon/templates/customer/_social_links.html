@@ -1,10 +1,10 @@
 {% if marketing.INSTAGRAM_URL or marketing.X_URL %}
-    <div class="uncommen-social-links" aria-label="UNCOMMEN on social media" style="display:inline-flex;flex-wrap:wrap;gap:14px;align-items:center;">
+    <div class="uncommen-social-links" aria-label="UNCOMMEN on social media" style="display:inline-flex;flex-wrap:wrap;gap:16px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;">
         {% if marketing.INSTAGRAM_URL %}
-            <a href="{{ marketing.INSTAGRAM_URL }}" target="_blank" rel="noopener noreferrer" aria-label="UNCOMMEN on Instagram">Instagram ↗</a>
+            <a href="{{ marketing.INSTAGRAM_URL }}" target="_blank" rel="noopener noreferrer" aria-label="UNCOMMEN on Instagram" style="color:inherit;text-decoration:none;">Instagram ↗</a>
         {% endif %}
         {% if marketing.X_URL %}
-            <a href="{{ marketing.X_URL }}" target="_blank" rel="noopener noreferrer" aria-label="UNCOMMEN on X">X ↗</a>
+            <a href="{{ marketing.X_URL }}" target="_blank" rel="noopener noreferrer" aria-label="UNCOMMEN on X" style="color:inherit;text-decoration:none;">{% if marketing.X_HANDLE %}X ({{ marketing.X_HANDLE }}){% else %}X{% endif %} ↗</a>
         {% endif %}
     </div>
 {% endif %}

@@ -34,6 +34,12 @@
     <meta name="twitter:description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
     <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
+<script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -894,8 +900,7 @@ body.is-loading{overflow:hidden}
     }
 
 </style>
-    {% include 'customer/_nav_consistency.html' %}
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 
 <body>
@@ -936,20 +941,8 @@ body.is-loading{overflow:hidden}
 </div>
 
 <!-- HEADER -->
-<header class="site-header">
-    <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">
-        <img
-            src="{% static 'customer/images/uncommon-logo.png' %}"
-            alt="UNCOMMEN"
-         width="180" height="56" decoding="async" loading="lazy">
-    </a>
-
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="{% url 'customer_home' %}">COLLECTION</a>
-        <a href="{% url 'my_orders' %}" aria-current="page">ORDERS</a>
-        <a href="{% url 'bag_view' %}">BAG</a>
-    </nav>
-</header>
+{% include 'customer/_home_store_header.html' %}
+<div class="home-header-spacer" aria-hidden="true"></div>
 
 <!-- MAIN CONTENT -->
 <main class="container">
@@ -1141,62 +1134,8 @@ body.is-loading{overflow:hidden}
 </main>
 
 <!-- PREMIUM FOOTER -->
-<footer class="site-footer">
-    <div class="footer-main">
-
-        <div class="footer-brand">
-            <a href="{% url 'customer_home' %}" aria-label="UNCOMMEN home">
-                <img
-                    src="{% static 'customer/images/uncommon-logo.png' %}"
-                    alt="UNCOMMEN"
-                    loading="lazy"
-                 width="180" height="56" decoding="async">
-            </a>
-            <p>
-                Thoughtfully selected pieces for those who choose to be different.
-                Discover your style with UNCOMMEN.
-            </p>
-        </div>
-
-        <div>
-            <h3 class="footer-heading">EXPLORE</h3>
-            <div class="footer-links">
-                <a href="{% url 'customer_home' %}">Home</a>
-                <a href="{% url 'section_products' 'HIM' %}">For Him</a>
-                <a href="{% url 'section_products' 'HER' %}">For Her</a>
-                <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                <a href="{% url 'bag_view' %}">Bag</a>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="footer-heading">INFORMATION</h3>
-            <div class="footer-links">
-                <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
-                <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
-                <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
-                <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms &amp; Conditions</a>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="footer-heading">CUSTOMER CARE</h3>
-            <div class="footer-links">
-                <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping Policy</a>
-                <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Returns &amp; Refunds</a>
-                <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Get in Touch</a>
-                <a href="{% url 'my_orders' %}">Order History</a>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="footer-bottom">
-        <span>&copy; {% now "Y" %} UNCOMMEN</span>
-        <span>DESIGNED TO BE DIFFERENT</span>
-    </div>
-    {% include 'customer/_social_links.html' %}
-</footer>
+{% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
 
 <!-- ABOUT MODAL -->
 <div class="legal-modal" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
@@ -1365,7 +1304,7 @@ body.is-loading{overflow:hidden}
     /* LOADER */
     const loader = document.getElementById("siteLoader");
     const loaderStartedAt = Date.now();
-    const MIN_LOADER_TIME = 0;
+    const MIN_LOADER_TIME = 2500;
     let loaderHidden = false;
 
     function hideLoader() {
@@ -1384,7 +1323,7 @@ body.is-loading{overflow:hidden}
         hide: hideLoader
     };
 
-    document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
+    window.addEventListener("load", hideLoader, { once: true });
     window.setTimeout(hideLoader, 12000);
 
     /* ORDER CANCELLATION CONFIRMATION */
@@ -1725,6 +1664,7 @@ body.is-loading{overflow:hidden}
 })();
 </script>
 
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

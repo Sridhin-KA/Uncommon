@@ -35,6 +35,12 @@
     <meta name="twitter:description" content="Update your UNCOMMEN customer name, contact details, and saved delivery address.">
     <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
+<script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
 
@@ -1103,8 +1109,7 @@ input:focus {
     }
 }
 </style>
-    {% include 'customer/_nav_consistency.html' %}
-    {% include 'customer/_responsive_overrides.html' %}
+{% include 'customer/_home_shell_styles.html' %}
 </head>
 
 <body class="is-loading">
@@ -1146,18 +1151,8 @@ input:focus {
 
 
 <!-- TOP BAR -->
-<header class="topbar">
-    <a href="{% url 'customer_home' %}" class="brand" aria-label="UNCOMMEN home">
-        <img
-            src="{% static 'customer/images/uncommon-logo.png' %}"
-            alt="UNCOMMEN"
-         width="180" height="56" decoding="async" loading="lazy">
-    </a>
-
-    <a href="{% url 'customer_profile' %}" class="topbar-link">
-        ← Back to profile
-    </a>
-</header>
+{% include 'customer/_home_store_header.html' %}
+<div class="home-header-spacer" aria-hidden="true"></div>
 
 <!-- PROFILE EDIT CARD -->
 <div class="page-wrap">
@@ -1255,70 +1250,8 @@ input:focus {
 </div>
 
 <!-- PREMIUM FOOTER -->
-<footer class="site-footer">
-    <div class="footer-inner">
-        <div class="footer-grid">
-
-            <div>
-                <a class="footer-logo" href="{% url 'customer_home' %}">
-                    <img
-                        src="{% static 'customer/images/uncommon-logo.png' %}"
-                        alt="UNCOMMEN"
-                        loading="lazy"
-                     width="180" height="56" decoding="async">
-                </a>
-
-                <p class="footer-description">
-                    Not made for everyone. A considered collection of
-                    distinctive pieces for people who choose their own way.
-                </p>
-
-                <div class="footer-note">
-                    MADE WITH INTENTION · SELECTED WITH CARE
-                </div>
-            </div>
-
-            <div>
-                <h3 class="footer-heading">Explore</h3>
-                <div class="footer-links">
-                    <a href="{% url 'customer_home' %}">All Collections</a>
-                    <a href="{% url 'section_products' 'HIM' %}">For Him</a>
-                    <a href="{% url 'section_products' 'HER' %}">For Her</a>
-                    <a href="{% url 'section_products' 'RARE' %}">The Rare Edit</a>
-                </div>
-            </div>
-
-            <div>
-                <h3 class="footer-heading">Information</h3>
-                <div class="footer-links">
-                    <a href="{% url 'about_page' %}" data-open-legal="about-modal">About Us</a>
-                    <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a>
-                    <a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a>
-                    <a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a>
-                </div>
-            </div>
-
-            <div>
-                <h3 class="footer-heading">Customer Care</h3>
-                <div class="footer-links">
-                    <a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping & Delivery</a>
-                    <a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Refund & Returns</a>
-                    <a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Help & Support</a>
-                    <a href="mailto:Contact@uncommen.in">Email Us</a>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="footer-bottom">
-            <div class="footer-note">
-                © 2026 UNCOMMEN. All rights reserved.
-            </div>
-            <div class="footer-signoff">Choose differently.</div>
-        </div>
-    </div>
-    {% include 'customer/_social_links.html' %}
-</footer>
+{% include 'customer/_home_store_footer.html' %}
+{% include 'customer/_home_reservation_modal.html' %}
 
 <!-- ABOUT MODAL -->
 <section class="legal-modal" id="about-modal" role="dialog"
@@ -1702,7 +1635,7 @@ input:focus {
     }
 
     window.uncommonLoader = { hide: hideLoader };
-    document.addEventListener("DOMContentLoaded", hideLoader, { once: true });
+    window.addEventListener("load", hideLoader, { once: true });
     window.setTimeout(hideLoader, 12000);
     window.addEventListener("pageshow", (event) => {
         if (event.persisted) hideLoader();
@@ -1941,6 +1874,7 @@ document.addEventListener("keydown", (event) => {
 })();
 </script>
 
+{% include 'customer/_home_shell_scripts.html' %}
 {% include "customer/_cookie_consent.html" %}
 </body>
 </html>

@@ -1,0 +1,43 @@
+<div class="modal-backdrop" id="reservation-modal" aria-hidden="true" hidden>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
+        <div class="modal-head">
+            <div>
+                <div class="kicker">The Hundred · Early Interest</div>
+                <h3 id="reserve-title">Request early notification.</h3>
+            </div>
+            <button type="button" class="modal-close" data-close-modal data-close-reservation aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Leave your details for upcoming rooms and limited releases. No payment is taken.</p>
+            <form method="post" action="{% url 'upcoming_reservation' %}" class="field-group">
+                {% csrf_token %}
+                <div>
+                    <label for="reservation-name">Your Name</label>
+                    <input id="reservation-name" name="name" type="text" value="{{ customer.name|default:'' }}" placeholder="Full name" maxlength="120" {% if customer %}readonly{% else %}required{% endif %}>
+                </div>
+                <div>
+                    <label for="reservation-email">Email Address</label>
+                    <input id="reservation-email" name="email" type="email" value="{{ customer.email|default:'' }}" placeholder="you@example.com" maxlength="254" {% if customer %}readonly{% else %}required{% endif %}>
+                </div>
+                <div>
+                    <label for="reservation-interest">What are you waiting for?</label>
+                    <select id="reservation-interest" name="interest" required>
+                        <option value="" disabled selected>Select an upcoming collection</option>
+                        <option value="For Her — INSOLO">For Her — INSOLO</option>
+                        <option value="The Hundred — next rare release">The Hundred — next rare release</option>
+                        <option value="Limited-edition product">A limited-edition piece</option>
+                        <option value="New product launch">A new product launch</option>
+                        <option value="Any upcoming release">Any upcoming release</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="reservation-note">Note (Optional)</label>
+                    <textarea id="reservation-note" name="note" rows="3" maxlength="1000" placeholder="Tell us what caught your attention…"></textarea>
+                </div>
+                <button type="submit" class="cta-solid-dark" style="width:100%;">Submit Request →</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+
