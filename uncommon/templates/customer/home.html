@@ -41,10 +41,8 @@
             "areaServed": "IN",
             "availableLanguage": "en"
           },
-          {% if marketing.INSTAGRAM_URL or marketing.X_URL %}
-          "sameAs": [
-            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %}, {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
-          ],
+          {% if social_same_as %}
+          "sameAs": {{ social_same_as_json|safe }},
           {% endif %}
           "address": {
             "@type": "PostalAddress",
@@ -1623,9 +1621,11 @@
                 <input id="footer-email-input" type="email" placeholder="Insert your e-mail address *" required autocomplete="email">
                 <button type="submit" aria-label="Request early access">→</button>
             </form>
-            <div class="footer-social-wrap">
-                {% include 'customer/_social_links.html' %}
-            </div>
+            {% if active_socials %}
+                <div class="footer-social-wrap">
+                    {% include 'customer/_social_links.html' %}
+                </div>
+            {% endif %}
         </div>
 
         <details class="footer-acc" open>

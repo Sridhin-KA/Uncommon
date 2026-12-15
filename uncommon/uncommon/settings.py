@@ -16,6 +16,12 @@ import os
 
 import dj_database_url
 load_dotenv()
+
+# Optional brand social handles (leave blank until profiles are live)
+SOCIAL_INSTAGRAM_URL = os.getenv("SOCIAL_INSTAGRAM_URL", "").strip()
+SOCIAL_LINKEDIN_URL = os.getenv("SOCIAL_LINKEDIN_URL", "").strip()
+SOCIAL_X_URL = os.getenv("SOCIAL_X_URL", "").strip()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 

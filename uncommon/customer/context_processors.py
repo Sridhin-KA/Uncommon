@@ -15,6 +15,7 @@ When you create your live accounts, set any of these in settings.py or your .env
 
 Any value left blank is omitted cleanly from HTML, JSON-LD, and scripts.
 """
+import json
 import os
 from django.conf import settings
 from .legal_content import LEGAL_PAGES_CONTENT
@@ -61,9 +62,19 @@ def marketing_context(request):
 
 
 def site_url_context(request):
+    raw_socials = {
+        "instagram": getattr(settings, "SOCIAL_INSTAGRAM_URL", "").strip(),
+        "linkedin": getattr(settings, "SOCIAL_LINKEDIN_URL", "").strip(),
+        "x": getattr(settings, "SOCIAL_X_URL", "").strip(),
+    }
+    active_socials = {name: url for name, url in raw_socials.items() if url}
+    social_same_as = list(active_socials.values())
     context = {
         "site_url": settings.SITE_URL.rstrip("/"),
         "legal_pages": LEGAL_PAGES_CONTENT,
+        "active_socials": active_socials,
+        "social_same_as": social_same_as,
+        "social_same_as_json": json.dumps(social_same_as),
     }
     resolver_match = getattr(request, "resolver_match", None)
     if not resolver_match or resolver_match.url_name not in SHARED_STORE_MENU_VIEWS:

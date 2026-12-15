@@ -79,10 +79,8 @@
           },
           "email": "Contact@uncommen.in",
           "telephone": "+91 7051259897",
-          {% if marketing.INSTAGRAM_URL or marketing.X_URL %}
-          "sameAs": [
-            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %}, {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
-          ],
+          {% if social_same_as %}
+          "sameAs": {{ social_same_as_json|safe }},
           {% endif %}
           "address": {
             "@type": "PostalAddress",

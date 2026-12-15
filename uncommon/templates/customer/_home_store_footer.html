@@ -8,9 +8,11 @@
                 <input id="footer-email-input" type="email" placeholder="Insert your e-mail address *" required autocomplete="email">
                 <button type="submit" aria-label="Request early access">→</button>
             </form>
-            <div class="footer-social-wrap">
-                {% include 'customer/_social_links.html' %}
-            </div>
+            {% if active_socials %}
+                <div class="footer-social-wrap">
+                    {% include 'customer/_social_links.html' %}
+                </div>
+            {% endif %}
         </div>
 
         <details class="footer-acc" open>
