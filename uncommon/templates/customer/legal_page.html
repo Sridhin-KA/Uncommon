@@ -21,16 +21,19 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "{{ site_url }}/#website",
+          "url": "{{ site_url }}/",
+          "name": "UNCOMMEN",
+          "inLanguage": "en-IN"
+        },
+        {
           "@type": "WebPage",
           "name": "{{ page.title|escapejs }}",
-          "description": "{{ page.meta_description|escapejs }}",
+          "description": "{{ page.lead|default:page.meta_description|escapejs }}",
           "url": "{{ site_url }}{{ request.path }}",
           "inLanguage": "en-IN",
-          "isPartOf": {
-            "@type": "WebSite",
-            "name": "UNCOMMEN",
-            "url": "{{ site_url }}/"
-          }
+          "isPartOf": { "@id": "{{ site_url }}/#website" }
         },
         {
           "@type": "BreadcrumbList",
@@ -48,23 +51,45 @@
               "item": "{{ site_url }}{{ request.path }}"
             }
           ]
-        }{% if page.slug == "contact" %},
+        }{% if page.slug == "faq" %},
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {% for faq in faqs %}
+            {
+              "@type": "Question",
+              "name": "{{ faq.question|escapejs }}",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "{{ faq.answer|escapejs }}"
+              }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+          ]
+        }{% endif %}{% if page.slug == "contact" %},
         {
           "@type": "Organization",
           "@id": "{{ site_url }}/#organization",
           "name": "UNCOMMEN",
           "legalName": "Arzen Energy",
+          "url": "{{ site_url }}/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "{{ site_url }}{% static 'customer/images/uncommon-logo.png' %}"
+          },
           "email": "Contact@uncommen.in",
           "telephone": "+91 7051259897",
+          {% if marketing.INSTAGRAM_URL or marketing.X_URL %}
+          "sameAs": [
+            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %}, {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
+          ],
+          {% endif %}
           "address": {
             "@type": "PostalAddress",
-            "streetAddress": "Flat No. 18201, Prestige Lakeside Apartment, Varthur",
             "addressLocality": "Bengaluru",
             "addressRegion": "Karnataka",
-            "postalCode": "560087",
             "addressCountry": "IN"
-          },
-          "taxID": "29ACOFA9728M1ZG"
+          }
         }{% endif %}
       ]
     }

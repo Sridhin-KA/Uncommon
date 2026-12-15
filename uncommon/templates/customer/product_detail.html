@@ -11,7 +11,7 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {% with product_detail=product_overview|default:product.description|striptags|default:"Limited-edition design from UNCOMMEN India." %}
+    {% with product_detail=product_overview|default:product.description|striptags %}
     {% with seo_title=product.product_name|add:" - "|add:product.category.category_name|add:" | UNCOMMEN" seo_description=product.product_name|add:": "|add:product.category.category_name|add:". "|add:product_detail|truncatechars:160 seo_og_type="product" seo_image=product_image_urls.0 seo_canonical=product_canonical_url %}
     {% include 'customer/_seo_meta.html' %}
     {% endwith %}
@@ -28,10 +28,18 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "{{ site_url }}/#website",
+          "url": "{{ site_url }}/",
+          "name": "UNCOMMEN",
+          "inLanguage": "en-IN"
+        },
+        {
           "@type": "Product",
           "name": "{{ product.product_name|escapejs }}",
-          "description": "{{ product.description|default:'A considered addition to the UNCOMMEN collection.'|striptags|escapejs }}",
-          "sku": "{{ product.id }}",
+          {% if product_overview or product.description %}
+          "description": "{{ product_overview|default:product.description|striptags|escapejs }}",
+          {% endif %}
           "brand": {
             "@type": "Brand",
             "name": "UNCOMMEN"
@@ -80,7 +88,7 @@
               "@type": "MerchantReturnPolicy",
               "applicableCountry": "IN",
               "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-              "merchantReturnDays": 2
+              "description": "Contact us within 2 business days of receiving your package to request a return or report damage."
             }
           }
         },
@@ -1222,6 +1230,37 @@ body.modal-open { overflow: hidden; }
                 <span class="gst-text">(incl. GST)</span>
             </div>
 
+            <div class="details-list">
+                <div class="details-row">
+                    <span>Product</span>
+                    <strong>{{ product.product_name }}</strong>
+                </div>
+                <div class="details-row">
+                    <span>Collection</span>
+                    <strong>{% if section == 'RARE' %}The Hundred{% elif section == 'HER' %}Her{% else %}Him{% endif %}</strong>
+                </div>
+                <div class="details-row">
+                    <span>Price (INR)</span>
+                    <strong>₹{{ product.price|floatformat:2 }}</strong>
+                </div>
+                <div class="details-row">
+                    <span>Availability</span>
+                    <strong>{% if product.stock > 0 %}{% if product.stock <= 5 %}Only {{ product.stock }} {% if product.stock == 1 %}piece{% else %}pieces{% endif %} available{% else %}In stock · {{ product.stock }} available{% endif %}{% else %}Currently unavailable{% endif %}</strong>
+                </div>
+                <div class="details-row">
+                    <span>Edition limit</span>
+                    <strong>Maximum 100 individually numbered pieces; never restocked.</strong>
+                </div>
+                <div class="details-row">
+                    <span>Delivery</span>
+                    <strong>Free delivery across India. Dispatch in 2-4 business days; delivery in 5-7 business days.</strong>
+                </div>
+                <div class="details-row">
+                    <span>Returns</span>
+                    <strong>Contact us within 2 business days of receiving your package to request a return or report damage.</strong>
+                </div>
+            </div>
+
             {% if product_colour or product_overview %}
             <div class="product-attributes">
 
@@ -1249,9 +1288,11 @@ body.modal-open { overflow: hidden; }
 
             <h2 style="font-size:inherit;letter-spacing:inherit;text-transform:inherit;margin:0 0 10px;">About this piece</h2>
 
+            {% if product.description %}
             <p class="description" style="text-align: justify;" >
-                {{ product.description|default:"A considered addition to the UNCOMMEN collection." }}
+                {{ product.description }}
             </p>
+            {% endif %}
 
             <div class="stock">
                 {% if product.stock > 0 %}

@@ -22,12 +22,19 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "{{ site_url }}/#website",
+          "url": "{{ site_url }}/",
+          "name": "UNCOMMEN",
+          "inLanguage": "en-IN"
+        },
+        {
           "@type": "CollectionPage",
-          "name": "{{ title|escapejs }} — UNCOMMEN",
-          "description": "{{ subtitle|escapejs }} — Curated numbered luxury lifestyle artifacts by UNCOMMEN India, capped at 100 pieces per design.",
+          "name": "{{ title|escapejs }}",
+          "description": "{% if section == 'HER' %}Curated in limited editions for quiet distinction — crafted to endure beyond passing seasons.{% elif section == 'RARE' %}Numbered creations capped at one hundred globally — once the final edition is claimed, the mould is retired forever.{% else %}Curated for the modern gentleman — where quiet heritage luxury meets everyday distinction.{% endif %}",
           "url": "{{ site_url }}{{ request.path }}",
           "inLanguage": "en-IN",
-          "isPartOf": { "@type": "WebSite", "name": "UNCOMMEN", "url": "{{ site_url }}/" }
+          "isPartOf": { "@id": "{{ site_url }}/#website" }
         },
         {
           "@type": "BreadcrumbList",

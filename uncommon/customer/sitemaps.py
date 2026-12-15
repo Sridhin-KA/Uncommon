@@ -32,6 +32,7 @@ class StaticViewSitemap(CanonicalHostSitemap):
             "terms_page",
             "refund_policy",
             "shipping_policy",
+            "faq_page",
         ]
 
     def location(self, item):
@@ -77,6 +78,3 @@ class ProductSitemap(CanonicalHostSitemap):
 
     def location(self, obj):
         return obj.get_absolute_url()
-
-    def lastmod(self, obj):
-        return obj.created_at
