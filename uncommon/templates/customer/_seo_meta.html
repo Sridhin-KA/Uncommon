@@ -2,7 +2,7 @@
 <title>{{ seo_title }}</title>
 <meta name="description" content="{{ seo_description }}">
 {% if seo_robots %}<meta name="robots" content="{{ seo_robots }}">
-{% elif request.GET or section and not products %}<meta name="robots" content="noindex,follow">
+{% elif request.GET or request.resolver_match.url_name == "section_products" and not products %}<meta name="robots" content="noindex,follow">
 {% else %}<meta name="robots" content="index,follow">{% endif %}
 <link rel="canonical" href="{% if seo_canonical %}{{ seo_canonical }}{% else %}{{ site_url }}{{ request.path }}{% endif %}">
 <meta property="og:site_name" content="UNCOMMEN">

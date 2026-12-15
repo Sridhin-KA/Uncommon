@@ -80,6 +80,7 @@ class StructuredDataAEOTests(TestCase):
 
     def test_product_schema_matches_visible_facts_and_handles_quotes(self):
         html, nodes = self.json_ld_graph(self.product.get_absolute_url())
+        self.assertIn('<meta name="robots" content="index,follow">', html)
         product_node = next(node for node in nodes if node.get("@type") == "Product")
         self.assertEqual(product_node["name"], self.product.product_name)
         self.assertIn(self.product.product_name, unescape(html).replace(r"\u0022", '"'))
