@@ -58,11 +58,17 @@
           "@id": "{{ site_url }}/#website",
           "url": "{{ site_url }}/",
           "name": "UNCOMMEN",
-          "description": "Limited-edition numbered luxury lifestyle artifacts crafted in India — maximum 100 pieces per design, never restocked.",
+          "description": "UNCOMMEN crafts numbered luxury lifestyle artifacts across India—strictly capped at 100 pieces per design, permanently vaulted once claimed.",
           "inLanguage": "en-IN",
           "publisher": {
             "@id": "{{ site_url }}/#organization"
           }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" }
+          ]
         }
       ]
     }

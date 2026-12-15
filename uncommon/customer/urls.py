@@ -142,6 +142,7 @@ urlpatterns = [
     path("terms/", views.legal_page, {"page_slug": "terms"}, name="terms_page"),
     path("refund-policy/", views.legal_page, {"page_slug": "refund-policy"}, name="refund_policy"),
     path("shipping-policy/", views.legal_page, {"page_slug": "shipping-policy"}, name="shipping_policy"),
+    path("faq/", views.faq_page, name="faq_page"),
     path(
         "sitemap.xml",
         sitemap,

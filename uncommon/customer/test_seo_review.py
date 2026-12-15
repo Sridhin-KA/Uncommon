@@ -156,8 +156,16 @@ class CanonicalAndProductUrlTests(SimpleTestCase):
         website = next(node for node in graph["@graph"] if node["@type"] == "WebSite")
         self.assertEqual(organization["name"], "UNCOMMEN")
         self.assertEqual(organization["legalName"], "Arzen Energy")
+        self.assertEqual(organization["url"], "https://uncommen.in/")
+        self.assertEqual(
+            organization["logo"]["url"],
+            "https://uncommen.in/static/customer/images/uncommon-logo.png",
+        )
         self.assertEqual(organization["email"], "Contact@uncommen.in")
         self.assertEqual(organization["telephone"], "+91 7051259897")
+        self.assertNotIn("taxID", organization)
+        self.assertNotIn("streetAddress", organization["address"])
+        self.assertNotIn("postalCode", organization["address"])
         self.assertEqual(website["url"], "https://uncommen.in/")
 
     def test_contact_organization_jsonld_matches_visible_business_details(self):
@@ -205,24 +213,18 @@ class CanonicalAndProductUrlTests(SimpleTestCase):
             organization["address"],
             {
                 "@type": "PostalAddress",
-                "streetAddress": "Flat No. 18201, Prestige Lakeside Apartment, Varthur",
                 "addressLocality": "Bengaluru",
                 "addressRegion": "Karnataka",
-                "postalCode": "560087",
                 "addressCountry": "IN",
             },
         )
-        self.assertEqual(organization["taxID"], "29ACOFA9728M1ZG")
         for value in (
             organization["name"],
             organization["legalName"],
             organization["email"],
             organization["telephone"],
-            organization["address"]["streetAddress"],
             organization["address"]["addressLocality"],
             organization["address"]["addressRegion"],
-            organization["address"]["postalCode"],
-            organization["taxID"],
         ):
             self.assertIn(value, visible_text)
         self.assertIn("Grievance Officer: Astitav Sharma", visible_text)

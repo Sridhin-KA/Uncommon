@@ -35,6 +35,7 @@ SHARED_STORE_MENU_VIEWS = {
     "terms_page",
     "refund_policy",
     "shipping_policy",
+    "faq_page",
 }
 
 

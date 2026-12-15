@@ -35,6 +35,7 @@ from .models import (
 )
 from .shiprocket_service import create_shiprocket_order, refresh_shiprocket_tracking
 from .legal_content import LEGAL_PAGES_CONTENT
+from .faq_content import FAQS, FAQ_PAGE_DESCRIPTION, FAQ_PAGE_TITLE
 
 logger = logging.getLogger(__name__)
 
@@ -2658,5 +2659,24 @@ def legal_page(request, page_slug):
     customer = get_logged_in_customer(request)
     return render(request, "customer/legal_page.html", {
         "page": page,
+        "customer": customer,
+    })
+
+
+def faq_page(request):
+    customer = get_logged_in_customer(request)
+    page = {
+        "slug": "faq",
+        "title": "Frequently Asked Questions",
+        "meta_title": FAQ_PAGE_TITLE,
+        "meta_description": FAQ_PAGE_DESCRIPTION,
+        "sections": [
+            {"heading": faq["question"], "paragraphs": [faq["answer"]]}
+            for faq in FAQS
+        ],
+    }
+    return render(request, "customer/legal_page.html", {
+        "page": page,
+        "faqs": FAQS,
         "customer": customer,
     })

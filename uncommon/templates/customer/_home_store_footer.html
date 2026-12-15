@@ -17,6 +17,7 @@
             <summary>Client Care <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
                 <li><a href="{% url 'contact_page' %}">Contact Us</a></li>
+                <li><a href="{% url 'faq_page' %}">FAQs</a></li>
                 <li><a href="{% url 'my_orders' %}">Track Order</a></li>
                 <li><a href="{% url 'shipping_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Shipping &amp; Delivery</a></li>
                 <li><a href="{% url 'refund_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Returns &amp; Refunds</a></li>
