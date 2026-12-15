@@ -1257,7 +1257,7 @@ body.modal-open { overflow: hidden; }
                 {% if product.stock > 0 %}
                     <span class="stock-dot"></span>
                     {% if product.stock <= 5 %}
-                        Only {{ product.stock }} pieces available
+                        Only {{ product.stock }} {% if product.stock == 1 %}piece{% else %}pieces{% endif %} available
                     {% else %}
                         In stock · {{ product.stock }} available
                     {% endif %}
