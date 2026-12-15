@@ -1248,11 +1248,11 @@
                             {% if product.image %}
                                 <img src="{{ product.image.url }}" alt="{{ product.product_name|title }}" width="640" height="700" loading="lazy" decoding="async">
                             {% elif section == 'HER' %}
-                                <img src="{% static 'images/room-her.jpg' %}" alt="{{ product.product_name|title }}" width="640" height="700" loading="lazy" decoding="async">
+                                <img src="{% static 'images/room-her.jpg' %}" alt="" width="640" height="700" loading="lazy" decoding="async">
                             {% elif section == 'RARE' %}
-                                <img src="{% static 'images/room-hundred.jpg' %}" alt="{{ product.product_name|title }}" width="640" height="700" loading="lazy" decoding="async">
+                                <img src="{% static 'images/room-hundred.jpg' %}" alt="" width="640" height="700" loading="lazy" decoding="async">
                             {% else %}
-                                <img src="{% static 'images/room-him.jpg' %}" alt="{{ product.product_name|title }}" width="640" height="700" loading="lazy" decoding="async">
+                                <img src="{% static 'images/room-him.jpg' %}" alt="" width="640" height="700" loading="lazy" decoding="async">
                             {% endif %}
                             <div class="editorial-card-scrim" aria-hidden="true"></div>
                             <div class="editorial-card-overlay">

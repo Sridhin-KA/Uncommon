@@ -1497,7 +1497,7 @@
                             {% if product.image %}
                                 <img src="{{ product.image.url }}" alt="{{ product.product_name|title }}" width="600" height="800" loading="lazy" decoding="async">
                             {% else %}
-                                <img src="{% static 'images/room-him.jpg' %}" alt="{{ product.product_name|title }}" width="600" height="800" loading="lazy" decoding="async">
+                                <img src="{% static 'images/room-him.jpg' %}" alt="" width="600" height="800" loading="lazy" decoding="async">
                             {% endif %}
                             {% if product.is_rare or product.is_limited %}
                                 <span class="gallery-badge">The Hundred</span>
@@ -1505,7 +1505,7 @@
                         </div>
                         <div class="gallery-info">
                             <div class="gallery-cat">{{ product.category.category_name }}</div>
-                            <h3 class="gallery-title">{{ product.product_name|title }}</h3>
+                            <h2 class="gallery-title">{{ product.product_name|title }}</h2>
                             <div class="gallery-price-line">
                                 <span>₹{{ product.price|floatformat:2 }}</span>
                                 <span class="gallery-price-tax">(Incl. GST)</span>
@@ -2169,7 +2169,7 @@
             <div class="uc-door-seam" aria-hidden="true"></div>
             <div class="uc-door-plaque">
                 <div class="uc-door-plaque-kicker" id="uc-door-plaque-kicker"></div>
-                <h2 class="uc-door-plaque-title" id="uc-door-plaque-title"></h2>
+                <div class="uc-door-plaque-title" id="uc-door-plaque-title"></div>
                 <div class="uc-door-loader" aria-live="polite">
                     <div class="uc-door-loader-bar" aria-hidden="true"></div>
                     <span class="uc-door-loader-text" id="uc-door-loader-text">Preparing showroom</span>
