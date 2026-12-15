@@ -1,5 +1,6 @@
 import json
 import re
+from html.parser import HTMLParser
 
 from django.contrib.sites.models import Site
 from django.db import connection
@@ -158,6 +159,89 @@ class CanonicalAndProductUrlTests(SimpleTestCase):
         self.assertEqual(organization["email"], "Contact@uncommen.in")
         self.assertEqual(organization["telephone"], "+91 7051259897")
         self.assertEqual(website["url"], "https://uncommen.in/")
+
+    def test_contact_organization_jsonld_matches_visible_business_details(self):
+        response = self.client.get("/contact/", HTTP_HOST="localhost")
+        self.assertEqual(response.status_code, 200)
+        page_html = response.content.decode()
+        scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            page_html,
+            re.S,
+        )
+        graph = next(json.loads(script) for script in scripts if '"@graph"' in script)
+        organization = next(
+            node for node in graph["@graph"] if node.get("@type") == "Organization"
+        )
+
+        class VisibleTextParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.hidden_depth = 0
+                self.parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag in {"script", "style"}:
+                    self.hidden_depth += 1
+
+            def handle_endtag(self, tag):
+                if tag in {"script", "style"} and self.hidden_depth:
+                    self.hidden_depth -= 1
+
+            def handle_data(self, data):
+                if not self.hidden_depth:
+                    self.parts.append(data)
+
+        text_parser = VisibleTextParser()
+        text_parser.feed(page_html)
+        visible_text = re.sub(r"\s+", " ", " ".join(text_parser.parts))
+
+        self.assertEqual(organization["@id"], "https://uncommen.in/#organization")
+        self.assertEqual(organization["name"], "UNCOMMEN")
+        self.assertEqual(organization["legalName"], "Arzen Energy")
+        self.assertEqual(organization["email"], "Contact@uncommen.in")
+        self.assertEqual(organization["telephone"], "+91 7051259897")
+        self.assertEqual(
+            organization["address"],
+            {
+                "@type": "PostalAddress",
+                "streetAddress": "Flat No. 18201, Prestige Lakeside Apartment, Varthur",
+                "addressLocality": "Bengaluru",
+                "addressRegion": "Karnataka",
+                "postalCode": "560087",
+                "addressCountry": "IN",
+            },
+        )
+        self.assertEqual(organization["taxID"], "29ACOFA9728M1ZG")
+        for value in (
+            organization["name"],
+            organization["legalName"],
+            organization["email"],
+            organization["telephone"],
+            organization["address"]["streetAddress"],
+            organization["address"]["addressLocality"],
+            organization["address"]["addressRegion"],
+            organization["address"]["postalCode"],
+            organization["taxID"],
+        ):
+            self.assertIn(value, visible_text)
+        self.assertIn("Grievance Officer: Astitav Sharma", visible_text)
+
+        home_response = self.client.get("/", HTTP_HOST="localhost")
+        home_scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            home_response.content.decode(),
+            re.S,
+        )
+        home_graph = next(
+            json.loads(script) for script in home_scripts if '"@graph"' in script
+        )
+        home_organization = next(
+            node for node in home_graph["@graph"] if node.get("@type") == "Organization"
+        )
+        self.assertNotIn("taxID", home_organization)
+        self.assertNotIn("postalCode", home_organization.get("address", {}))
+        self.assertNotIn("streetAddress", home_organization.get("address", {}))
 
     def test_privacy_page_has_dpdp_form_and_handler(self):
         response = self.client.get("/privacy-policy/", HTTP_HOST="localhost")

@@ -48,7 +48,24 @@
               "item": "{{ site_url }}{{ request.path }}"
             }
           ]
-        }
+        }{% if page.slug == "contact" %},
+        {
+          "@type": "Organization",
+          "@id": "{{ site_url }}/#organization",
+          "name": "UNCOMMEN",
+          "legalName": "Arzen Energy",
+          "email": "Contact@uncommen.in",
+          "telephone": "+91 7051259897",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Flat No. 18201, Prestige Lakeside Apartment, Varthur",
+            "addressLocality": "Bengaluru",
+            "addressRegion": "Karnataka",
+            "postalCode": "560087",
+            "addressCountry": "IN"
+          },
+          "taxID": "29ACOFA9728M1ZG"
+        }{% endif %}
       ]
     }
     </script>
