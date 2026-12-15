@@ -975,7 +975,7 @@
         </a>
 
         <div class="nav-right">
-            <a href="{% url 'contact_page' %}" class="nav-link" data-open-legal="contact-modal">Contact us</a>
+            <a href="{% url 'contact_page' %}" class="nav-link">Contact us</a>
         </div>
     </div>
 </header>
@@ -1082,7 +1082,7 @@
     </div>
 
     <div class="drawer-footer">
-        <a href="{% url 'contact_page' %}" class="drawer-util-link" data-open-legal="contact-modal">
+        <a href="{% url 'contact_page' %}" class="drawer-util-link">
             <span aria-hidden="true">✉</span>
             <span>Contact us</span>
         </a>
@@ -1299,76 +1299,16 @@
             <img src="{% static 'images/manifesto-2.jpg' %}" alt="UNCOMMEN heritage craftsmanship" width="1400" height="320" loading="lazy" decoding="async">
             <div class="lifestyle-copy">
                 <div class="lifestyle-kicker">More Than a Collection</div>
-                <h3>A Lifestyle</h3>
+                <h2>A Lifestyle</h2>
             </div>
             <div class="lifestyle-cta">
-                <button type="button" class="hero-outline-cta" data-open-legal="about-modal">Discover More →</button>
+                <a href="{% url 'about_page' %}" class="hero-outline-cta">Discover More →</a>
             </div>
         </section>
     </div>
 </main>
 
-<!-- 5. PRADA-STRUCTURED 4-COLUMN FOOTER (IDENTICAL TO HOMEPAGE) -->
-<footer class="site-footer">
-    <div class="footer-top">
-        <div class="footer-newsletter-col">
-            <div class="footer-newsletter-label">Private Access</div>
-            <form class="footer-newsletter-form" id="footer-early-access-form" novalidate>
-                <label for="footer-email-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Insert your e-mail address</label>
-                <input id="footer-email-input" type="email" placeholder="Insert your e-mail address *" required autocomplete="email">
-                <button type="submit" aria-label="Request early access">→</button>
-            </form>
-            <div class="footer-social-wrap">
-                {% include 'customer/_social_links.html' %}
-            </div>
-        </div>
-
-        <details class="footer-acc" open>
-            <summary>Client Care <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a></li>
-                <li><a href="{% url 'my_orders' %}">Track Order</a></li>
-                <li><a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a></li>
-                <li><a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Returns &amp; Refunds</a></li>
-                <li><a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Grievance Redressal</a></li>
-            </ul>
-        </details>
-
-        <details class="footer-acc" open>
-            <summary>The House <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'about_page' %}" data-open-legal="about-modal">About UNCOMMEN</a></li>
-                <li><a href="{% url 'section_products' 'RARE' %}">The Hundred</a></li>
-                <li><a href="{% url 'customer_home' %}#atelier">Craftsmanship &amp; Provenance</a></li>
-                <li><a href="{% url 'about_page' %}" data-open-legal="about-modal">Authenticity (1 of 100)</a></li>
-            </ul>
-        </details>
-
-        <details class="footer-acc" open>
-            <summary>Legal &amp; Compliance <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a></li>
-                <li><a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a></li>
-                <li><a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Customer Disclosures</a></li>
-                <li><button type="button" data-open-dpdp>DPDP Data / Erasure Request</button></li>
-            </ul>
-        </details>
-    </div>
-
-    <div class="footer-bottom-bar">
-        <div class="footer-bottom-cell">
-            <span>© UNCOMMEN {% now "Y" %} &nbsp;|&nbsp; Contact@uncommen.in &nbsp;|&nbsp; +91 7051259897</span>
-        </div>
-        <div class="footer-bottom-cell">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span>Atelier India</span>
-        </div>
-        <div class="footer-bottom-cell">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-            <span>India / INR (₹)</span>
-        </div>
-    </div>
-</footer>
+{% include 'customer/_home_store_footer.html' %}
 
 <!-- MODALS (STRICTLY HIDDEN UNTIL TRIGGERED) -->
 <div class="modal-backdrop" id="reservation-modal" aria-hidden="true" hidden>
@@ -1427,58 +1367,63 @@
 <div class="modal-backdrop" id="contact-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-m-title">
         <div class="modal-head">
-            <div><div class="kicker">Client Care &amp; Grievance</div><h2 id="contact-m-title">Contact UNCOMMEN</h2></div>
+            <div><div class="kicker"></div><h2 id="contact-m-title">{{ legal_pages.contact.title }}</h2></div>
             <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
         </div>
         <div class="modal-body">
-            <p><strong>Email:</strong> Contact@uncommen.in &nbsp;·&nbsp; <strong>Direct Line:</strong> +91 7051259897</p>
-            <form id="contact-ticket-form" class="field-group" novalidate>
-                {% csrf_token %}
-                <div><label for="ct-name">Name</label><input id="ct-name" name="name" type="text" required placeholder="Your name" value="{{ customer.name|default:'' }}"></div>
-                <div><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" required placeholder="you@example.com" value="{{ customer.email|default:'' }}"></div>
-                <div><label for="ct-subject">Subject</label><input id="ct-subject" name="subject" type="text" required placeholder="Order inquiry, sizing, or grievance"></div>
-                <div><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="3" required placeholder="How may we assist you?"></textarea></div>
-                <div id="ct-status" role="status" aria-live="polite" style="display:none;font-size:12.5px;"></div>
-                <button type="submit" class="cta-solid-dark" id="ct-submit-btn">Send to Client Care</button>
-            </form>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.contact %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="about-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-m-title">
-        <div class="modal-head"><div><div class="kicker">The House</div><h2 id="about-m-title">About UNCOMMEN</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="about-m-title">{{ legal_pages.about.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>UNCOMMEN is an Indian quiet-luxury lifestyle house crafting numbered editions capped strictly at 100 pieces per design. Once the final edition is claimed, the design enters our permanent vault and is never restocked.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.about %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="privacy-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="priv-m-title">
-        <div class="modal-head"><div><div class="kicker">Compliance</div><h2 id="priv-m-title">Privacy Policy</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
-        <div class="modal-body"><p>UNCOMMEN collects only the data required for order fulfillment, insured shipping via Shiprocket, Razorpay payment verification, and opted-in early-access alerts, in compliance with India's DPDP Act, 2023.</p></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="priv-m-title">{{ legal_pages.privacy_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-body">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.privacy_policy %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="terms-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-m-title">
-        <div class="modal-head"><div><div class="kicker">House Policies</div><h2 id="terms-m-title">Terms &amp; Customer Disclosures</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
-        <div class="modal-body"><p>All listed prices are all-inclusive MRP in INR. Applicable reverse-GST breakdowns appear on Checkout and Tax Invoices. Governed by the laws of India.</p></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="terms-m-title">{{ legal_pages.terms.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-body">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.terms %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="refund-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="refund-m-title">
-        <div class="modal-head"><div><div class="kicker">Returns</div><h2 id="refund-m-title">Refund &amp; Returns Policy</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
-        <div class="modal-body"><p>Pending orders may be cancelled before dispatch from Order Details. Eligible delivered orders can initiate a return directly from My Orders.</p></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="refund-m-title">{{ legal_pages.refund_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-body">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.refund_policy %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="shipping-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="shipping-m-title">
-        <div class="modal-head"><div><div class="kicker">Logistics</div><h2 id="shipping-m-title">Shipping &amp; Delivery</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
-        <div class="modal-body"><p>Complimentary insured shipping across India via Shiprocket with live courier and AWB tracking in My Orders.</p></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="shipping-m-title">{{ legal_pages.shipping_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-body">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.shipping_policy %}
+
+</div>
     </section>
 </div>
 

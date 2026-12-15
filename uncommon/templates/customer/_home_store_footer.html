@@ -27,15 +27,9 @@
             <summary>The House <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
                 <li><a href="{% url 'about_page' %}">About UNCOMMEN</a></li>
-                <li>
-                    {% if rare_count %}
-                        <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                    {% else %}
-                        <button type="button" data-open-reservation data-reservation-interest="The Hundred — next rare release">The Hundred</button>
-                    {% endif %}
-                </li>
-                <li><a href="{% url 'customer_home' %}#atelier">Craftsmanship &amp; Provenance</a></li>
-                <li><a href="{% url 'customer_home' %}#products">Authenticity</a></li>
+                <li><a href="{% url 'section_products' 'RARE' %}">The Hundred</a></li>
+                <li><a href="{% url 'about_page' %}">Craftsmanship &amp; Provenance</a></li>
+                <li><a href="{% url 'about_page' %}">Authenticity</a></li>
             </ul>
         </details>
 

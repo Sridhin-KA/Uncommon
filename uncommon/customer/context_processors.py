@@ -17,6 +17,25 @@ Any value left blank is omitted cleanly from HTML, JSON-LD, and scripts.
 """
 import os
 from django.conf import settings
+from .legal_content import LEGAL_PAGES_CONTENT
+
+
+SHARED_STORE_MENU_VIEWS = {
+    "bag_view",
+    "checkout",
+    "my_orders",
+    "order_detail",
+    "order_success",
+    "wishlist_view",
+    "customer_profile",
+    "edit_customer_profile",
+    "about_page",
+    "contact_page",
+    "privacy_policy",
+    "terms_page",
+    "refund_policy",
+    "shipping_policy",
+}
 
 
 def _get(name: str) -> str:
@@ -41,4 +60,25 @@ def marketing_context(request):
 
 
 def site_url_context(request):
-    return {"site_url": settings.SITE_URL.rstrip("/")}
+    context = {
+        "site_url": settings.SITE_URL.rstrip("/"),
+        "legal_pages": LEGAL_PAGES_CONTENT,
+    }
+    resolver_match = getattr(request, "resolver_match", None)
+    if not resolver_match or resolver_match.url_name not in SHARED_STORE_MENU_VIEWS:
+        return context
+
+    from django.db.models import Count, Q
+    from admin_panel.models import Product
+
+    products = (
+        Product.objects
+        .filter(stock__gt=0, is_archived=False)
+        .exclude(category__category_name__iexact="Purchase Entries")
+    )
+    context.update(products.aggregate(
+        him_count=Count("pk", filter=Q(category__section="HIM")),
+        her_count=Count("pk", filter=Q(category__section="HER")),
+        rare_count=Count("pk", filter=Q(is_rare=True) | Q(is_limited=True)),
+    ))
+    return context

@@ -1258,37 +1258,13 @@ input:focus {
     aria-modal="true" aria-labelledby="about-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">The story behind the selection</div>
-        <h2 class="legal-title" id="about-title">About Us</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="about-title">{{ legal_pages.about.title }}</h2>
 
         <div class="legal-content">
-            <p>
-               UNCOMMEN is built around a simple idea: personal
-                style should feel personal. We curate distinctive pieces
-                for people who value individuality over following every trend.
-            </p>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.about %}
 
-            <h3>Made for the individual</h3>
-            <p>
-                Our collections are selected with care, with an emphasis on
-                design, character and pieces that feel different from the ordinary.
-            </p>
-
-            <h3>The Rare Edit</h3>
-            <p>
-                Selected products may be offered in limited quantities.
-                Availability depends on each product and its remaining stock.
-            </p>
-
-            <h3>Our promise</h3>
-            <p>
-                We aim to provide clear product information, a thoughtful
-                shopping experience and responsive customer support.
-            </p>
-
-            <div class="legal-divider"></div>
-            <p><strong> UNCOMMEN</strong> — choose differently.</p>
-        </div>
+</div>
     </div>
 </section>
 
@@ -1297,39 +1273,13 @@ input:focus {
     aria-modal="true" aria-labelledby="contact-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">We're here to help</div>
-        <h2 class="legal-title" id="contact-title">Contact Us</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="contact-title">{{ legal_pages.contact.title }}</h2>
 
         <div class="legal-content">
-            <p>
-                Need help with a product, order, delivery or return?
-                Contact us using the details below.
-            </p>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.contact %}
 
-            <h3>Customer support</h3>
-            <p>
-                Email:
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-            </p>
-            <p>
-                Phone:
-                <a href="tel:+917051259897">+91 7051259897</a>
-            </p>
-
-            <h3>Response time</h3>
-            <p>
-                We aim to respond within 24–48 business hours. Response times
-                may vary during busy periods and public holidays. Include
-                your order number when contacting support.
-            </p>
-
-            <h3>Grievances</h3>
-            <p>
-                For an unresolved issue, email
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-                with “Grievance” in the subject and include your order reference.
-            </p>
-        </div>
+</div>
     </div>
 </section>
 
@@ -1338,70 +1288,12 @@ input:focus {
     aria-modal="true" aria-labelledby="privacy-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">Your information matters</div>
-        <h2 class="legal-title" id="privacy-title">Privacy Policy</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="privacy-title">{{ legal_pages.privacy_policy.title }}</h2>
 
         <div class="legal-content">
-            <p><strong>Last updated: October 2026</strong></p>
-
-            <p>
-                This policy explains how UNCOMMEN collects, uses
-                and protects information when you use our website or place an order.
-            </p>
-
-            <h3>Information we collect</h3>
-            <ul>
-                <li>Contact details such as name, email address and phone number.</li>
-                <li>Delivery and billing information needed to process orders.</li>
-                <li>Order details and customer support messages.</li>
-                <li>Technical and website usage information where collected.</li>
-            </ul>
-
-            <h3>How we use information</h3>
-            <ul>
-                <li>To process orders, payments and deliveries.</li>
-                <li>To communicate order updates and answer requests.</li>
-                <li>To maintain website security and improve the shopping experience.</li>
-                <li>To meet applicable legal and accounting obligations.</li>
-            </ul>
-
-            <h3>Payments and service providers</h3>
-            <p>
-                Payments may be processed by third-party payment providers
-                such as Razorpay, if enabled at checkout. These providers
-                handle payment information under their own policies.
-            </p>
-
-            <h3>Sharing and security</h3>
-            <p>
-                We do not sell personal information. Information may be
-                shared with service providers who help operate the store,
-                fulfil orders, process payments or meet legal requirements.
-                Reasonable safeguards are used, but no online system can
-                guarantee absolute security.
-            </p>
-
-            <h3>Your choices</h3>
-            <p>
-                You may contact us to request access to, correction of or
-                deletion of eligible personal information, subject to
-                applicable law and legitimate record-keeping requirements.
-            </p>
-
-            <h3>Contact</h3>
-            <p>
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-            </p>
-        
-
-                <h3>DPDP Act 2023 — Data Erasure Request</h3>
-                <p>
-                    Under India's Digital Personal Data Protection Act, 2023,
-                    you may submit a formal request to erase your personal data
-                    from our storefront records (subject to statutory GST and
-                    accounting retention obligations).
-                </p>
-                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.privacy_policy %}
+<form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
                     {% csrf_token %}
                     <div style="display:grid;gap:12px;">
                         <div>
@@ -1428,63 +1320,13 @@ input:focus {
     aria-modal="true" aria-labelledby="terms-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">Using our store</div>
-        <h2 class="legal-title" id="terms-title">Terms of Service</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="terms-title">{{ legal_pages.terms.title }}</h2>
 
         <div class="legal-content">
-            <p><strong>Last updated: October 2026</strong></p>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.terms %}
 
-            <p>
-                By browsing or purchasing from  UNCOMMEN, you agree
-                to these terms.
-            </p>
-
-            <h3>Products and availability</h3>
-            <p>
-                We aim to display product descriptions, images, prices and
-                availability accurately. Colours may differ across screens.
-                Products are subject to stock availability.
-            </p>
-
-            <h3>Orders and payment</h3>
-            <p>
-                Orders are subject to acceptance and stock confirmation.
-                Applicable taxes, shipping fees and the final amount should
-                be shown before payment confirmation.
-            </p>
-
-            <h3>Cancellations and returns</h3>
-            <p>
-                Cancellation, return and refund requests are governed by
-                the Refund & Returns Policy displayed on this website.
-            </p>
-
-            <h3>Intellectual property</h3>
-            <p>
-                Website text, graphics, branding, images and other content
-                may be protected by intellectual property laws. Do not
-                reproduce or use them commercially without permission.
-            </p>
-
-            <h3>Website use</h3>
-            <p>
-                You agree not to misuse the website, attempt unauthorised
-                access, interfere with its operation or provide false
-                information when placing an order.
-            </p>
-
-            <h3>Governing law</h3>
-            <p>
-                These terms are subject to applicable Indian law. Confirm
-                any jurisdiction clause against your business registration
-                and applicable legal requirements.
-            </p>
-
-            <h3>Contact</h3>
-            <p>
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-            </p>
-        </div>
+</div>
     </div>
 </section>
 
@@ -1493,55 +1335,13 @@ input:focus {
     aria-modal="true" aria-labelledby="refund-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">Shopping with confidence</div>
-        <h2 class="legal-title" id="refund-title">Refund & Returns</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="refund-title">{{ legal_pages.refund_policy.title }}</h2>
 
         <div class="legal-content">
-            <p><strong>Last updated: October 2026</strong></p>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.refund_policy %}
 
-            <h3>Damaged, defective or incorrect items</h3>
-            <p>
-                If your order arrives damaged, defective or different from
-                what you ordered, contact us within 2 business days of
-                delivery. Include your order number, a description of the
-                issue and clear photographs of the item and packaging.
-            </p>
-
-            <h3>Return eligibility</h3>
-            <p>
-                Return requests are reviewed according to the product's
-                condition and applicable policy. Items should generally be
-                unused, with original tags and packaging where applicable.
-                Contact us before sending an item back.
-            </p>
-
-            <h3>How to request a return</h3>
-            <ul>
-                <li>Email <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>.</li>
-                <li>Include your order number and reason for the request.</li>
-                <li>Wait for return instructions before shipping the item.</li>
-            </ul>
-
-            <h3>Refunds</h3>
-            <p>
-                Once an approved return is received and inspected, we will
-                notify you of the outcome. Approved refunds are processed
-                to the original payment method where possible. Allow around
-                5–7 business days after processing; bank timelines may differ.
-            </p>
-
-            <h3>Order cancellations</h3>
-            <p>
-                Contact us as soon as possible to request cancellation.
-                Cancellation may not be possible after dispatch.
-            </p>
-
-            <h3>Contact</h3>
-            <p>
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-                · <a href="tel:+917051259897">+91 7051259897</a>
-            </p>
-        </div>
+</div>
     </div>
 </section>
 
@@ -1550,57 +1350,13 @@ input:focus {
     aria-modal="true" aria-labelledby="shipping-title">
     <div class="legal-dialog">
         <button class="legal-close" type="button" aria-label="Close dialog">×</button>
-        <div class="legal-eyebrow">From our collection to your door</div>
-        <h2 class="legal-title" id="shipping-title">Shipping & Delivery</h2>
+        <div class="legal-eyebrow"></div>
+        <h2 class="legal-title" id="shipping-title">{{ legal_pages.shipping_policy.title }}</h2>
 
         <div class="legal-content">
-            <p><strong>Last updated: October 2026</strong></p>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.shipping_policy %}
 
-            <h3>Order processing</h3>
-            <p>
-                Orders are generally prepared for dispatch within 2–4
-                business days after order confirmation and payment verification.
-                Processing may take longer during holidays or busy periods.
-            </p>
-
-            <h3>Delivery estimates</h3>
-            <p>
-                Delivery is generally estimated at 5–7 business days after
-                dispatch, depending on destination and courier conditions.
-                Remote areas may require additional time. These are estimates,
-                not guaranteed delivery dates.
-            </p>
-
-            <h3>Shipping charges</h3>
-            <p>
-                Applicable shipping charges should be displayed at checkout
-                before payment. If free shipping is offered for an order,
-                the checkout page should reflect that offer.
-            </p>
-
-            <h3>Tracking your order</h3>
-            <p>
-                When tracking information is available, it will be shared
-                through the contact details provided with your order.
-            </p>
-
-            <h3>Delivery issues</h3>
-            <p>
-                If your shipment appears delayed, contact us with your order
-                number. Please ensure your delivery address and phone number
-                were entered correctly.
-            </p>
-
-            <h3>Contact</h3>
-            <p>
-                <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a>
-            </p>
-
-            <p>
-                Publish only delivery estimates and shipping claims that
-                match your actual courier arrangements.
-            </p>
-        </div>
+</div>
     </div>
 </section>
 

@@ -1655,114 +1655,30 @@ body.is-loading { overflow: hidden; }
 {% include 'customer/_home_reservation_modal.html' %}
 
 <!-- ABOUT MODAL -->
-<div
-    class="legal-modal"
-    id="about-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="about-title"
->
+<div class="legal-modal" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="about-title">About UNCOMMEN</h2>
-
-        <p>
-            UNCOMMEN is built around considered style, distinctive finds,
-            and pieces chosen with intention. Our collections bring together
-            everyday essentials and limited selections.
-        </p>
-
-        <p>
-            We aim to make every part of your experience thoughtful,
-            from discovering a piece to receiving it.
-        </p>
-
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="about-title">{{ legal_pages.about.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.about %}
     </div>
 </div>
 
 <!-- CONTACT MODAL -->
-<div
-    class="legal-modal"
-    id="contact-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="contact-title"
->
+<div class="legal-modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="contact-title">Contact Us</h2>
-
-        <p>
-            Need help with a product, order, or delivery?
-            Contact our team using the details below.
-        </p>
-
-        <p>
-            <strong>Email:</strong>
-            <a href="mailto:Contact@uncommen.in">
-                Contact@uncommen.in
-            </a>
-        </p>
-
-        <p>
-            <strong>Phone:</strong>
-            <a href="tel:+917051259897">
-                +91 7051259897
-            </a>
-        </p>
-
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="contact-title">{{ legal_pages.contact.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.contact %}
     </div>
 </div>
 
 <!-- PRIVACY POLICY MODAL -->
-<div
-    class="legal-modal"
-    id="privacy-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="privacy-title"
->
+<div class="legal-modal" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="privacy-title">Privacy Policy</h2>
-
-        <p>
-            We use information you provide to manage your account,
-            process orders, respond to enquiries, and improve the
-            shopping experience.
-        </p>
-
-    
-
-                <h3>DPDP Act 2023 — Data Erasure Request</h3>
-                <p>
-                    Under India's Digital Personal Data Protection Act, 2023,
-                    you may submit a formal request to erase your personal data
-                    from our storefront records (subject to statutory GST and
-                    accounting retention obligations).
-                </p>
-                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="privacy-title">{{ legal_pages.privacy_policy.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.privacy_policy %}
+        <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
                     {% csrf_token %}
                     <div style="display:grid;gap:12px;">
                         <div>
@@ -1779,104 +1695,33 @@ body.is-loading { overflow: hidden; }
                         <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;line-height:1.6;"></p>
                     </div>
                 </form>
-
-</div>
+    </div>
 </div>
 
 <!-- TERMS AND CONDITIONS MODAL -->
-<div
-    class="legal-modal"
-    id="terms-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="terms-title"
->
+<div class="legal-modal" id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="terms-title">Terms &amp; Conditions</h2>
-
-        <p>
-            Product descriptions, images, prices, and stock information
-            are provided to help customers make informed choices.
-            Orders are subject to availability and confirmation.
-        </p>
-
-        <p>
-            Customers should provide accurate account, contact, and delivery
-            details. Final terms on payment, cancellations, warranties,
-            and liability must reflect your actual business practices
-            and applicable law.
-        </p>
-
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="terms-title">{{ legal_pages.terms.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.terms %}
     </div>
 </div>
 
 <!-- SHIPPING POLICY MODAL -->
-<div
-    class="legal-modal"
-    id="shipping-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="shipping-title"
->
+<div class="legal-modal" id="shipping-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="shipping-title">Shipping Policy</h2>
-
-        <p>
-            Orders are prepared for dispatch after confirmation.
-            Delivery timelines may vary based on destination,
-            product availability, and courier operations.
-        </p>
-
-        <p>
-            Publish your confirmed shipping charges, serviceable locations,
-            estimated delivery times, and tracking process here before
-            accepting customer orders.
-        </p>
-
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="shipping-title">{{ legal_pages.shipping_policy.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.shipping_policy %}
     </div>
 </div>
 
 <!-- RETURNS AND REFUNDS MODAL -->
-<div
-    class="legal-modal"
-    id="refund-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="refund-title"
->
+<div class="legal-modal" id="refund-modal" role="dialog" aria-modal="true" aria-labelledby="refund-title">
     <div class="legal-dialog">
-
-        <button
-            class="legal-close"
-            data-close-legal
-            type="button"
-            aria-label="Close"
-        >×</button>
-
-        <h2 id="refund-title">Returns &amp; Refunds</h2>
-
-        <p>
-            For help with an incorrect, damaged, or eligible item,
-            contact customer care with your order number and details
-            of the issue.
-        </p>
-
+        <button class="legal-close" data-close-legal type="button" aria-label="Close">×</button>
+        <h2 id="refund-title">{{ legal_pages.refund_policy.title }}</h2>
+        {% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.refund_policy %}
     </div>
 </div>
 

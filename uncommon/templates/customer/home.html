@@ -1276,7 +1276,7 @@
         </a>
 
         <div class="nav-right">
-            <a href="{% url 'contact_page' %}" class="nav-link" data-open-legal="contact-modal">Contact us</a>
+            <a href="{% url 'contact_page' %}" class="nav-link">Contact us</a>
         </div>
     </div>
 </header>
@@ -1394,7 +1394,7 @@
     </div>
 
     <div class="drawer-footer">
-        <a href="{% url 'contact_page' %}" class="drawer-util-link" data-open-legal="contact-modal">
+        <a href="{% url 'contact_page' %}" class="drawer-util-link">
             <span aria-hidden="true">✉</span>
             <span>Contact us</span>
         </a>
@@ -1591,38 +1591,34 @@
         <details class="footer-acc" open>
             <summary>Client Care <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
-                <li><a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Contact Us</a></li>
+                <li><a href="{% url 'contact_page' %}">Contact Us</a></li>
                 <li><a href="{% url 'my_orders' %}">Track Order</a></li>
-                <li><a href="{% url 'shipping_policy' %}" data-open-legal="shipping-modal">Shipping &amp; Delivery</a></li>
-                <li><a href="{% url 'refund_policy' %}" data-open-legal="refund-modal">Returns &amp; Refunds</a></li>
-                <li><a href="{% url 'contact_page' %}" data-open-legal="contact-modal">Grievance Redressal</a></li>
+                <li><a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery</a></li>
+                <li><a href="{% url 'refund_policy' %}">Returns &amp; Refunds</a></li>
+                <li><a href="{% url 'contact_page' %}">Grievance Redressal</a></li>
             </ul>
         </details>
 
         <details class="footer-acc" open>
             <summary>The House <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
-                <li><a href="{% url 'about_page' %}" data-open-legal="about-modal">About UNCOMMEN</a></li>
+                <li><a href="{% url 'about_page' %}">About UNCOMMEN</a></li>
                 <li>
-                    {% if rare_count %}
-                        <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                    {% else %}
-                        <button type="button" data-open-reservation data-reservation-interest="The Hundred — next rare release">The Hundred</button>
-                    {% endif %}
+                    <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
                 </li>
-                <li><a href="#atelier">Craftsmanship &amp; Provenance</a></li>
-                <li><a href="#products">Authenticity</a></li>
+                <li><a href="{% url 'about_page' %}">Craftsmanship &amp; Provenance</a></li>
+                <li><a href="{% url 'about_page' %}">Authenticity</a></li>
             </ul>
         </details>
 
         <details class="footer-acc" open>
             <summary>Legal &amp; Compliance <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
-                <li><a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">Privacy Policy</a></li>
-                <li><a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Terms of Service</a></li>
-                <li><a href="{% url 'terms_page' %}" data-open-legal="terms-modal">Customer Disclosures</a></li>
+                <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                <li><a href="{% url 'terms_page' %}">Terms of Service</a></li>
+                <li><a href="{% url 'terms_page' %}">Customer Disclosures</a></li>
                 <li><button type="button" data-open-cookie-settings>Cookie Preferences</button></li>
-                <li><a href="{% url 'privacy_policy' %}" data-open-legal="privacy-modal">DPDP Data / Erasure Request</a></li>
+                <li><a href="{% url 'privacy_policy' %}">DPDP Data / Erasure Request</a></li>
             </ul>
         </details>
     </div>
@@ -1706,51 +1702,30 @@
 <!-- LEGAL MODALS (STRICTLY HIDDEN UNTIL CLICKED) -->
 <div class="modal-backdrop" id="about-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-m-title">
-        <div class="modal-head"><div><div class="kicker">Our Ethos</div><h2 id="about-m-title">About UNCOMMEN</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="about-m-title">{{ legal_pages.about.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>Every UNCOMMEN creation is strictly capped at 100 individually numbered pieces globally. Once the 100th piece is claimed, the design enters our permanent vault—never restocked or reproduced.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.about %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="contact-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-m-title">
-        <div class="modal-head"><div><div class="kicker">Client Care &amp; Grievance</div><h2 id="contact-m-title">Contact Us</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="contact-m-title">{{ legal_pages.contact.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p><strong>Support &amp; Grievance Officer:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> · <a href="tel:+917051259897">+91 7051259897</a></p>
-            <form id="desk07-contact-form" class="field-group" novalidate>
-                {% csrf_token %}
-                <div>
-                    <label for="c-name">Your Name</label>
-                    <input id="c-name" name="name" type="text" required value="{{ customer.name|default:'' }}" placeholder="Full name">
-                </div>
-                <div>
-                    <label for="c-email">Email Address</label>
-                    <input id="c-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com">
-                </div>
-                <div>
-                    <label for="c-subject">Subject</label>
-                    <input id="c-subject" name="subject" type="text" required placeholder="Order inquiry, authenticity, or grievance">
-                </div>
-                <div>
-                    <label for="c-message">Message</label>
-                    <textarea id="c-message" name="message" rows="3" required placeholder="Share your order number or question…"></textarea>
-                </div>
-                <button type="submit" id="c-submit" class="cta-solid-dark" style="width:100%;">Send to Client Care</button>
-                <p id="c-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;"></p>
-            </form>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.contact %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="privacy-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="privacy-m-title">
-        <div class="modal-head"><div><div class="kicker">Data Protection</div><h2 id="privacy-m-title">Privacy Policy</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="privacy-m-title">{{ legal_pages.privacy_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>We collect only the details necessary to fulfill orders and support your account. Payments are processed via Razorpay and deliveries via Shiprocket.</p>
-            <h3>DPDP Act 2023 — Data Erasure Request</h3>
-            <p>Submit a formal request under India's DPDP Act, 2023 to erase your personal storefront records (subject to statutory GST retention).</p>
-            <form id="dpdp-footer-form" class="field-group" novalidate>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.privacy_policy %}
+<form id="dpdp-footer-form" class="field-group" novalidate>
                 {% csrf_token %}
                 <div>
                     <label for="dpdp-footer-email">Registered Email</label>
@@ -1763,34 +1738,37 @@
                 <button type="submit" id="dpdp-footer-submit" class="cta-solid-dark" style="width:100%;">Submit Erasure Request</button>
                 <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:12px;"></p>
             </form>
-        </div>
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="terms-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-m-title">
-        <div class="modal-head"><div><div class="kicker">House Policies</div><h2 id="terms-m-title">Terms &amp; Customer Disclosures</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="terms-m-title">{{ legal_pages.terms.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>All listed prices are all-inclusive MRP in INR. Applicable reverse-GST breakdowns appear on Checkout and Tax Invoices. Prepaid Razorpay orders auto-queue for Shiprocket dispatch; COD orders remain pending until verified by our team. Governed by the laws of India.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.terms %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="refund-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="refund-m-title">
-        <div class="modal-head"><div><div class="kicker">Returns</div><h2 id="refund-m-title">Refund &amp; Returns Policy</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="refund-m-title">{{ legal_pages.refund_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>Pending orders may be cancelled before dispatch from Order Details. Eligible delivered orders can initiate a return directly from My Orders, tracked from Request through QC, Restock, Credit Note issuance, and Razorpay refund.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.refund_policy %}
+
+</div>
     </section>
 </div>
 
 <div class="modal-backdrop" id="shipping-modal" aria-hidden="true" hidden>
     <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="shipping-m-title">
-        <div class="modal-head"><div><div class="kicker">Logistics</div><h2 id="shipping-m-title">Shipping &amp; Delivery</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <div class="modal-head"><div><div class="kicker"></div><h2 id="shipping-m-title">{{ legal_pages.shipping_policy.title }}</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
         <div class="modal-body">
-            <p>Complimentary insured shipping across India via Shiprocket with live courier and AWB tracking in My Orders. Prepaid orders dispatch upon confirmation; COD orders dispatch once verified.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.shipping_policy %}
+
+</div>
     </section>
 </div>
 
