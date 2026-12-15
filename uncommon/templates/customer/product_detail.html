@@ -11,31 +11,17 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.product_name }} | Limited Edition — UNCOMMEN</title>
-    <meta name="description" content="Acquire {{ product.product_name }} from UNCOMMEN India. {{ product_overview|default:product.description|striptags|truncatechars:110 }}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    {% with product_detail=product_overview|default:product.description|striptags|default:"Limited-edition design from UNCOMMEN India." %}
+    {% with seo_title=product.product_name|add:" - "|add:product.category.category_name|add:" | UNCOMMEN" seo_description=product.product_name|add:": "|add:product.category.category_name|add:". "|add:product_detail|truncatechars:160 seo_og_type="product" seo_image=product_image_urls.0 %}
+    {% include 'customer/_seo_meta.html' %}
+    {% endwith %}
+    {% endwith %}
     <meta name="theme-color" content="#F3EEE4">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {% if product.image %}
     <link rel="preload" as="image" href="{{ product.image.url }}" fetchpriority="high">{% endif %}
-    <!-- Open Graph -->
-    <meta property="og:site_name" content="UNCOMMEN">
-    <meta property="og:locale" content="en_IN">
-    <meta property="og:type" content="product">
-    <meta property="og:title" content="{{ product.product_name }} — UNCOMMEN India">
-    <meta property="og:description" content="{{ product_overview|default:product.description|default:'Numbered limited-edition luxury piece from UNCOMMEN India.'|striptags|truncatechars:155 }}">
-    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
-    <meta property="og:image" content="{% if product_image_urls %}{{ product_image_urls.0 }}{% else %}https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}{% endif %}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ product.product_name }} — UNCOMMEN India">
-    <meta name="twitter:description" content="{{ product_overview|default:product.description|default:'Numbered limited-edition luxury piece from UNCOMMEN India.'|striptags|truncatechars:155 }}">
-    <meta name="twitter:image" content="{% if product_image_urls %}{{ product_image_urls.0 }}{% else %}https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}{% endif %}">
     <!-- Structured Data: Product + Offer + BreadcrumbList (Real Data Only) -->
     <script type="application/ld+json">
     {
@@ -44,8 +30,8 @@
         {
           "@type": "Product",
           "name": "{{ product.product_name|escapejs }}",
-          "description": "{{ product_overview|default:product.description|default:product.product_name|striptags|truncatechars:300|escapejs }}",
-          "sku": "UNCOMMEN-{{ product.id }}",
+          "description": "{{ product.description|default:'A considered addition to the UNCOMMEN collection.'|striptags|escapejs }}",
+          "sku": "{{ product.id }}",
           "brand": {
             "@type": "Brand",
             "name": "UNCOMMEN"
@@ -57,21 +43,46 @@
           {% endif %}
           "offers": {
             "@type": "Offer",
-            "url": "https://www.uncommen.in{{ request.path }}",
+            "url": "{{ site_url }}{{ request.path }}",
             "priceCurrency": "INR",
-            "price": "{{ product.price|floatformat:2 }}",
+            "price": {{ product.price|floatformat:2 }},
             "availability": "{% if product.stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
-            "itemCondition": "https://schema.org/NewCondition",
-            "seller": {
-              "@type": "Organization",
-              "name": "UNCOMMEN"
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": 0,
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 4,
+                  "unitCode": "DAY",
+                  "unitText": "business days"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 5,
+                  "maxValue": 7,
+                  "unitCode": "DAY",
+                  "unitText": "business days"
+                }
+              }
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 2
             }
-          }{% if product.review_count and product.average_rating %},
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "{{ product.average_rating|floatformat:1 }}",
-            "reviewCount": "{{ product.review_count }}"
-          }{% endif %}
+          }
         },
         {
           "@type": "BreadcrumbList",
@@ -80,19 +91,19 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Home",
-              "item": "https://www.uncommen.in/"
+              "item": "{{ site_url }}/"
             },
             {
               "@type": "ListItem",
               "position": 2,
-              "name": "{{ section|escapejs }}",
-              "item": "https://www.uncommen.in{% url 'section_products' section %}"
+              "name": "{% if section == 'RARE' %}The Hundred{% elif section == 'HER' %}Her{% else %}Him{% endif %}",
+              "item": "{{ site_url }}{% url 'section_products' section %}"
             },
             {
               "@type": "ListItem",
               "position": 3,
               "name": "{{ product.product_name|escapejs }}",
-              "item": "https://www.uncommen.in{{ request.path }}"
+              "item": "{{ site_url }}{{ request.path }}"
             }
           ]
         }

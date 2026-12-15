@@ -1,0 +1,20 @@
+{% load static %}
+<title>{{ seo_title }}</title>
+<meta name="description" content="{{ seo_description }}">
+{% if seo_robots %}<meta name="robots" content="{{ seo_robots }}">
+{% elif request.GET or section == "HER" and not products or section == "RARE" and not products %}<meta name="robots" content="noindex,follow">
+{% else %}<meta name="robots" content="index,follow">{% endif %}
+<link rel="canonical" href="{{ site_url }}{{ request.path }}">
+<meta property="og:site_name" content="UNCOMMEN">
+<meta property="og:locale" content="en_IN">
+<meta property="og:type" content="{{ seo_og_type|default:'website' }}">
+<meta property="og:title" content="{{ seo_title }}">
+<meta property="og:description" content="{{ seo_og_description|default:seo_description }}">
+<meta property="og:url" content="{{ site_url }}{{ request.path }}">
+<meta property="og:image" content="{% if seo_image %}{{ seo_image }}{% else %}{{ site_url }}{% static 'images/og-uncommen.jpg' %}{% endif %}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title }}">
+<meta name="twitter:description" content="{{ seo_og_description|default:seo_description }}">
+<meta name="twitter:image" content="{% if seo_image %}{{ seo_image }}{% else %}{{ site_url }}{% static 'images/og-uncommen.jpg' %}{% endif %}">

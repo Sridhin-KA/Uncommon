@@ -4,10 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India</title>
-    <meta name="description" content="UNCOMMEN curates numbered, limited-edition luxury lifestyle artifacts in India. Strictly capped at 100 pieces per design — never restocked.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    {% with seo_title="UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India" seo_description="UNCOMMEN curates numbered, limited-edition luxury lifestyle artifacts in India. Strictly capped at 100 pieces per design — never restocked." seo_og_description="Numbered luxury pieces crafted in India, strictly capped at 100 iterations per design. Once vaulted, never reproduced." %}
+    {% include 'customer/_seo_meta.html' %}
+    {% endwith %}
     <meta name="theme-color" content="#F4EFE6">
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/favicon.png' %}">
@@ -17,64 +16,21 @@
     <link rel="preload" as="image" href="{% static 'images/hero-inset.jpg' %}" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <!-- Open Graph -->
-    <meta property="og:site_name" content="UNCOMMEN">
-    <meta property="og:locale" content="en_IN">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India">
-    <meta property="og:description" content="Numbered luxury pieces crafted in India, strictly capped at 100 iterations per design. Once vaulted, never reproduced.">
-    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
-    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="UNCOMMEN — Limited-Edition Luxury Lifestyle Artifacts India">
-    <meta name="twitter:description" content="Numbered luxury pieces crafted in India, strictly capped at 100 iterations per design. Once vaulted, never reproduced.">
-    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
-
-    <!-- Structured Data: Organization + WebSite -->
+    <!-- Structured Data: Organization -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://www.uncommen.in/#organization",
-          "name": "UNCOMMEN",
-          "url": "https://www.uncommen.in/",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://www.uncommen.in{% static 'customer/images/uncommon-logo.png' %}"
-          },
-          "email": "Contact@uncommen.in",
-          "telephone": "+91-7051259897",
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer service",
-            "email": "Contact@uncommen.in",
-            "telephone": "+91-7051259897",
-            "areaServed": "IN",
-            "availableLanguage": "en"
-          }{% if marketing.INSTAGRAM_URL or marketing.X_URL %},
-          "sameAs": [
-            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %},
-            {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
-          ]{% endif %}
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://www.uncommen.in/#website",
-          "url": "https://www.uncommen.in/",
-          "name": "UNCOMMEN",
-          "description": "Limited-edition numbered luxury lifestyle artifacts crafted in India — maximum 100 pieces per design, never restocked.",
-          "inLanguage": "en-IN",
-          "publisher": {
-            "@id": "https://www.uncommen.in/#organization"
-          }
-        }
-      ]
+      "@type": "Organization",
+      "name": "UNCOMMEN",
+      "url": "{{ site_url }}/",
+      "email": "Contact@uncommen.in",
+      "telephone": "+91 7051259897",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Bengaluru",
+        "addressRegion": "Karnataka",
+        "addressCountry": "IN"
+      }
     }
     </script>
 

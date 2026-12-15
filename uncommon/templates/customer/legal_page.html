@@ -4,10 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page.meta_title }}</title>
-    <meta name="description" content="{{ page.meta_description }}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    {% with seo_title=page.meta_title seo_description=page.meta_description %}
+    {% include 'customer/_seo_meta.html' %}
+    {% endwith %}
     <meta name="theme-color" content="#F3EEE4">
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/favicon.png' %}">
@@ -16,23 +15,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 
-    <!-- Open Graph -->
-    <meta property="og:site_name" content="UNCOMMEN">
-    <meta property="og:locale" content="en_IN">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ page.meta_title }}">
-    <meta property="og:description" content="{{ page.meta_description }}">
-    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
-    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ page.meta_title }}">
-    <meta name="twitter:description" content="{{ page.meta_description }}">
-    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
-
     <!-- Structured Data: WebPage + BreadcrumbList -->
     <script type="application/ld+json">
     {
@@ -40,14 +22,14 @@
       "@graph": [
         {
           "@type": "WebPage",
-          "name": "{{ page.title|escapejs }} — UNCOMMEN",
+          "name": "{{ page.title|escapejs }}",
           "description": "{{ page.meta_description|escapejs }}",
-          "url": "https://www.uncommen.in{{ request.path }}",
+          "url": "{{ site_url }}{{ request.path }}",
           "inLanguage": "en-IN",
           "isPartOf": {
             "@type": "WebSite",
             "name": "UNCOMMEN",
-            "url": "https://www.uncommen.in/"
+            "url": "{{ site_url }}/"
           }
         },
         {
@@ -57,13 +39,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Home",
-              "item": "https://www.uncommen.in/"
+              "item": "{{ site_url }}/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "{{ page.title|escapejs }}",
-              "item": "https://www.uncommen.in{{ request.path }}"
+              "item": "{{ site_url }}{{ request.path }}"
             }
           ]
         }

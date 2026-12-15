@@ -4,10 +4,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} — UNCOMMEN | Limited-Edition Luxury Lifestyle India</title>
-    <meta name="description" content="{{ subtitle }} — Curated numbered luxury lifestyle artifacts by UNCOMMEN India, capped at 100 pieces per design.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    {% if section == "HIM" %}
+        {% with seo_title="Him - Limited-Edition Collection in India | UNCOMMEN" seo_description="Objects selected for him. Shop numbered, limited-edition luxury lifestyle artifacts curated by UNCOMMEN in India, with each design capped at 100 pieces." %}
+            {% include 'customer/_seo_meta.html' %}
+        {% endwith %}
+    {% elif section == "HER" %}
+        {% with seo_title="Her - Limited-Edition Collection in India | UNCOMMEN" seo_description="A different kind of uncommon. Explore numbered, limited-edition luxury lifestyle artifacts curated by UNCOMMEN in India, with designs capped at 100 pieces." %}
+            {% include 'customer/_seo_meta.html' %}
+        {% endwith %}
+    {% else %}
+        {% with seo_title="The Hundred - Rare Limited-Edition Objects | UNCOMMEN" seo_description="Rare objects, limited numbers. Shop UNCOMMEN's numbered luxury lifestyle artifacts in India, with each design capped at 100 pieces and never restocked." %}
+            {% include 'customer/_seo_meta.html' %}
+        {% endwith %}
+    {% endif %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "{{ title|escapejs }} — UNCOMMEN",
+          "description": "{{ subtitle|escapejs }} — Curated numbered luxury lifestyle artifacts by UNCOMMEN India, capped at 100 pieces per design.",
+          "url": "{{ site_url }}{{ request.path }}",
+          "inLanguage": "en-IN",
+          "isPartOf": { "@type": "WebSite", "name": "UNCOMMEN", "url": "{{ site_url }}/" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+            { "@type": "ListItem", "position": 2, "name": "{{ title|escapejs }}", "item": "{{ site_url }}{{ request.path }}" }
+          ]
+        }
+      ]
+    }
+    </script>
     <meta name="theme-color" content="#F4EFE6">
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/favicon.png' %}">

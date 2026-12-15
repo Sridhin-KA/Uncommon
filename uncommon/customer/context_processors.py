@@ -38,3 +38,7 @@ def marketing_context(request):
             "X_HANDLE": _get("X_HANDLE"),
         }
     }
+
+
+def site_url_context(request):
+    return {"site_url": settings.SITE_URL.rstrip("/")}

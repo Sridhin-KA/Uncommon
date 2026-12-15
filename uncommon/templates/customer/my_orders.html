@@ -12,8 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order History &amp; Tracking — UNCOMMEN</title>
     <meta name="description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="robots" content="noindex,follow">
+    <link rel="canonical" href="{{ site_url }}{{ request.path }}">
     <meta name="theme-color" content="#F3EEE4">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,15 +24,15 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Order History &amp; Tracking — UNCOMMEN">
     <meta property="og:description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
-    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
-    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:url" content="{{ site_url }}{{ request.path }}">
+    <meta property="og:image" content="{{ site_url }}{% static 'images/og-uncommen.jpg' %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Order History &amp; Tracking — UNCOMMEN">
     <meta name="twitter:description" content="View your UNCOMMEN order history, shipment tracking status, and verified purchase reviews.">
-    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta name="twitter:image" content="{{ site_url }}{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
 <script>
         window.dataLayer = window.dataLayer || [];

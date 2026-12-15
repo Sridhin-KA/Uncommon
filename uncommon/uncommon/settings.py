@@ -126,6 +126,7 @@ SHIPROCKET_PASSWORD = os.getenv("SHIPROCKET_PASSWORD", "")
 SHIPROCKET_PICKUP_LOCATION = "Home"
 
 ROOT_URLCONF = 'uncommon.urls'
+SITE_URL = "https://uncommen.in"
 
 TEMPLATES = [
     {
@@ -137,6 +138,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'customer.context_processors.site_url_context',
             ],
         },
     },

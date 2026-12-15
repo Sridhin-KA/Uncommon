@@ -16,5 +16,11 @@ Disallow: /login/
 Disallow: /register/
 Disallow: /logout/
 Disallow: /feedback/
+Disallow: /api/
+Disallow: /payment/
+Disallow: /delivery/
+Disallow: /accounts/
+Disallow: /reserve-upcoming/
+Disallow: /contact/submit/
 
-Sitemap: https://www.uncommen.in/sitemap.xml
+Sitemap: https://uncommen.in/sitemap.xml

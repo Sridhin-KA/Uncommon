@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -12,7 +12,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#EFEBE1">
-<title>UNCOMMEN — Entrance & Register</title>
+{% with seo_title="UNCOMMEN Account Access | Register or Sign In" seo_description="Register for or sign in to your UNCOMMEN account to manage customer orders and account details." seo_robots="noindex,follow" %}
+{% include 'customer/_seo_meta.html' %}
+{% endwith %}
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
