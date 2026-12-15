@@ -222,11 +222,101 @@
             <p class="kicker" aria-hidden="true"></p>
             <h1>{{ page.title }}</h1>
             {% include 'customer/_legal_page_content.html' %}
+{% if page.show_dpdp_form %}
+                <h2>DPDP Act 2023 — Data Erasure Request</h2>
+                <p>
+                    Under India's Digital Personal Data Protection Act, 2023, you may submit a formal
+                    request to erase your personal data from our storefront records (subject to
+                    statutory GST and accounting retention obligations).
+                </p>
+                <form id="dpdp-footer-form" novalidate style="margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--cream);">
+                    {% csrf_token %}
+                    <div style="display:grid;gap:12px;">
+                        <div>
+                            <label for="dpdp-footer-email" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:6px;">Registered Email</label>
+                            <input id="dpdp-footer-email" name="email" type="email" required value="{{ customer.email|default:'' }}" placeholder="you@example.com" style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;">
+                        </div>
+                        <div>
+                            <label for="dpdp-footer-phone" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:6px;">Registered Phone</label>
+                            <input id="dpdp-footer-phone" name="phone" type="tel" required value="{{ customer.phone|default:'' }}" placeholder="+91 98765 43210" style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;">
+                        </div>
+                        <button type="submit" id="dpdp-footer-submit" style="min-height:48px;padding:12px 18px;border:none;border-radius:8px;background:var(--ink);color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;">
+                            Submit Erasure Request
+                        </button>
+                        <p id="dpdp-footer-status" role="status" aria-live="polite" style="display:none;margin:0;font-size:13px;line-height:1.6;"></p>
+                    </div>
+                </form>
+            {% endif %}
         </article>
     </main>
 
     {% include 'customer/_home_store_footer.html' %}
 {% include 'customer/_home_reservation_modal.html' %}
+
+    {% if page.show_dpdp_form %}
+    <script>
+    (() => {
+        const form = document.getElementById('dpdp-footer-form');
+        if (!form) return;
+        const statusEl = document.getElementById('dpdp-footer-status');
+        const submitBtn = document.getElementById('dpdp-footer-submit');
+
+        function getCsrfToken() {
+            const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+            if (input && input.value) return input.value;
+            const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const email = (form.querySelector('#dpdp-footer-email')?.value || '').trim();
+            const phone = (form.querySelector('#dpdp-footer-phone')?.value || '').trim();
+            if (!email || !phone) {
+                statusEl.style.display = 'block';
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = 'Please provide both your email address and phone number.';
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting request…';
+            statusEl.style.display = 'none';
+            try {
+                const resp = await fetch("{% url 'public_dpdp_request' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        email,
+                        phone,
+                        consent_channel: 'website_footer',
+                    }),
+                });
+                const data = await resp.json().catch(() => ({}));
+                statusEl.style.display = 'block';
+                if (resp.ok && data.success !== false) {
+                    statusEl.style.color = '#245235';
+                    statusEl.textContent = data.message || 'Your DPDP data erasure request has been logged. Our team will confirm once processed.';
+                    form.reset();
+                } else {
+                    statusEl.style.color = '#7E3324';
+                    statusEl.textContent = data.error || data.message || 'Unable to submit your request right now. Please try again.';
+                }
+            } catch (_) {
+                statusEl.style.display = 'block';
+                statusEl.style.color = '#7E3324';
+                statusEl.textContent = 'Network error. Please try again or email Contact@uncommen.in.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Erasure Request';
+            }
+        });
+    })();
+    </script>
+    {% endif %}
 
 
 {% include 'customer/_home_shell_scripts.html' %}

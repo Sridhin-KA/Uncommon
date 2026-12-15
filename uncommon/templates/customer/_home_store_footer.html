@@ -1,4 +1,5 @@
 <footer class="site-footer">
+{% with route_name=request.resolver_match.url_name %}
     <div class="footer-top">
         <div class="footer-newsletter-col">
             <div class="footer-newsletter-label">Private Access</div>
@@ -17,8 +18,8 @@
             <ul>
                 <li><a href="{% url 'contact_page' %}">Contact Us</a></li>
                 <li><a href="{% url 'my_orders' %}">Track Order</a></li>
-                <li><a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery</a></li>
-                <li><a href="{% url 'refund_policy' %}">Returns &amp; Refunds</a></li>
+                <li><a href="{% url 'shipping_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Shipping &amp; Delivery</a></li>
+                <li><a href="{% url 'refund_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Returns &amp; Refunds</a></li>
                 <li><a href="{% url 'contact_page' %}">Grievance Redressal</a></li>
             </ul>
         </details>
@@ -27,7 +28,13 @@
             <summary>The House <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
                 <li><a href="{% url 'about_page' %}">About UNCOMMEN</a></li>
-                <li><a href="{% url 'section_products' 'RARE' %}">The Hundred</a></li>
+                <li>
+                    {% if rare_count %}
+                        <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
+                    {% else %}
+                        <button type="button" data-open-reservation data-reservation-interest="The Hundred — next rare release">The Hundred</button>
+                    {% endif %}
+                </li>
                 <li><a href="{% url 'about_page' %}">Craftsmanship &amp; Provenance</a></li>
                 <li><a href="{% url 'about_page' %}">Authenticity</a></li>
             </ul>
@@ -36,11 +43,11 @@
         <details class="footer-acc" open>
             <summary>Legal &amp; Compliance <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
             <ul>
-                <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
-                <li><a href="{% url 'terms_page' %}">Terms of Service</a></li>
-                <li><a href="{% url 'terms_page' %}">Customer Disclosures</a></li>
+                <li><a href="{% url 'privacy_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Privacy Policy</a></li>
+                <li><a href="{% url 'terms_page' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Terms of Service</a></li>
+                <li><a href="{% url 'terms_page' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>Customer Disclosures</a></li>
                 <li><button type="button" data-open-cookie-settings>Cookie Preferences</button></li>
-                <li><a href="{% url 'privacy_policy' %}">DPDP Data / Erasure Request</a></li>
+                <li><a href="{% url 'privacy_policy' %}" {% if route_name == 'bag_view' or route_name == 'checkout' or route_name == 'my_orders' or route_name == 'order_detail' or route_name == 'order_success' or route_name == 'wishlist_view' or route_name == 'customer_profile' or route_name == 'edit_customer_profile' %}target="_blank" rel="noopener"{% endif %}>DPDP Data / Erasure Request</a></li>
             </ul>
         </details>
     </div>
@@ -51,11 +58,12 @@
         </div>
         <div class="footer-bottom-cell">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>
-            <span>ATELIER INDIA</span>
+            <span>ARZEN ENERGY, BENGALURU</span>
         </div>
         <div class="footer-bottom-cell">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
             <span>INDIA / INR (₹)</span>
         </div>
     </div>
+{% endwith %}
 </footer>

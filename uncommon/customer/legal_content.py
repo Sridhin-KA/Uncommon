@@ -73,6 +73,7 @@ LEGAL_PAGES_CONTENT = {
     },
     "privacy-policy": {
         "slug": "privacy-policy",
+        "show_dpdp_form": True,
         "title": "Privacy Policy",
         "lead": "Uncommen (\"we,\" \"us,\" or \"our\"), a sole proprietorship based in Bengaluru, Karnataka, is committed to safeguarding your privacy and personal data. This Privacy Policy outlines how we collect, use, process, and protect your information when you visit our website or purchase our limited-edition creations.",
         "sections": [
