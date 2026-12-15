@@ -16,6 +16,12 @@ import os
 
 import dj_database_url
 load_dotenv()
+
+# Optional brand social handles (leave blank until profiles are live)
+SOCIAL_INSTAGRAM_URL = os.getenv("SOCIAL_INSTAGRAM_URL", "").strip()
+SOCIAL_LINKEDIN_URL = os.getenv("SOCIAL_LINKEDIN_URL", "").strip()
+SOCIAL_X_URL = os.getenv("SOCIAL_X_URL", "").strip()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -104,6 +110,7 @@ LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
 MIDDLEWARE = [
+    'uncommon.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -126,6 +133,7 @@ SHIPROCKET_PASSWORD = os.getenv("SHIPROCKET_PASSWORD", "")
 SHIPROCKET_PICKUP_LOCATION = "Home"
 
 ROOT_URLCONF = 'uncommon.urls'
+SITE_URL = "https://uncommen.in"
 
 TEMPLATES = [
     {
@@ -137,6 +145,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'customer.context_processors.site_url_context',
             ],
         },
     },

@@ -17,7 +17,9 @@
         <div class="uc-store-footer-brand-col">
             <a class="uc-store-footer-brand" href="{% url 'customer_home' %}">UNCOMMEN</a>
             <p>Exclusivity preserved. Restocks forbidden. Discover rare, individually numbered creations shaped by India's heritage and craft.</p>
-            <div>{% include 'customer/_social_links.html' %}</div>
+            {% if active_socials %}
+                <div>{% include 'customer/_social_links.html' %}</div>
+            {% endif %}
         </div>
         <div>
             <h2>Explore</h2>

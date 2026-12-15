@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -12,7 +12,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#EFEBE1">
-<title>UNCOMMEN — Entrance & Register</title>
+{% with seo_title="UNCOMMEN Account Access | Register or Sign In" seo_description="Register for or sign in to your UNCOMMEN account to manage customer orders and account details." seo_robots="noindex,follow" %}
+{% include 'customer/_seo_meta.html' %}
+{% endwith %}
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,6 +159,18 @@ a {
     box-shadow: 0 18px 45px -20px rgba(50, 40, 25, .2);
     border-radius: 5px;
     overflow: hidden;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .auth-header {
@@ -876,6 +890,11 @@ select {
       </g>
     </svg>
         </a>
+        {% if request.resolver_match.url_name == "user_login" %}
+            <h1 class="sr-only">Sign in</h1>
+        {% elif request.resolver_match.url_name == "customer_register" %}
+            <h1 class="sr-only">Create account</h1>
+        {% endif %}
        
     </div>
 

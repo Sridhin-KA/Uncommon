@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <link rel="icon" type="image/x-icon"
       href="{% static 'images/favicon.ico' %}">
@@ -10,7 +10,10 @@
       href="{% static 'images/favicon.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UNCOMMEN — Google Sign In</title>
+    {% with seo_title="UNCOMMEN — Google Sign In" seo_description="Sign in to your UNCOMMEN account." seo_robots="noindex,follow" %}
+    {% include 'customer/_seo_meta.html' %}
+    {% endwith %}
+    <meta name="theme-color" content="#EFEBE1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -333,6 +336,7 @@
     </header>
 
     <section class="auth-body">
+        <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Sign in to UNCOMMEN</h1>
         
 
         <div class="google-mark">

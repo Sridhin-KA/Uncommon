@@ -1,0 +1,9 @@
+{% if page.lead %}<p class="lead">{{ page.lead }}</p>{% endif %}
+{% for paragraph in page.intro_paragraphs %}<p>{{ paragraph|safe }}</p>{% endfor %}
+{% for section in page.sections %}
+    <h2>{{ section.heading|safe }}</h2>
+    {% for paragraph in section.paragraphs %}<p>{{ paragraph|safe }}</p>{% endfor %}
+    {% if section.bullets %}
+        <ul>{% for item in section.bullets %}<li>{{ item|safe }}</li>{% endfor %}</ul>
+    {% endif %}
+{% endfor %}

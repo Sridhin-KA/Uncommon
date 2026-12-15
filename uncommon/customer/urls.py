@@ -12,6 +12,7 @@ sitemaps = {
 }
 
 urlpatterns = [
+    path("healthz/", views.healthz, name="healthz"),
     path(
         "delivery/webhook/tracking/",
         views.delivery_tracking_webhook,
@@ -27,9 +28,14 @@ urlpatterns = [
         name="section_products",
     ),
     path(
-        "product/<int:product_id>/",
+        "product/<slug:product_slug>-<int:product_id>/",
         views.product_detail,
         name="product_detail",
+    ),
+    path(
+        "product/<int:product_id>/",
+        views.legacy_product_detail,
+        name="legacy_product_detail",
     ),
     path(
         "reserve-upcoming/",
@@ -136,6 +142,7 @@ urlpatterns = [
     path("terms/", views.legal_page, {"page_slug": "terms"}, name="terms_page"),
     path("refund-policy/", views.legal_page, {"page_slug": "refund-policy"}, name="refund_policy"),
     path("shipping-policy/", views.legal_page, {"page_slug": "shipping-policy"}, name="shipping_policy"),
+    path("faq/", views.faq_page, name="faq_page"),
     path(
         "sitemap.xml",
         sitemap,

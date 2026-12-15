@@ -2,3 +2,6 @@
 venv
 checkout-spike.js
 uncommon.zip
+
+__pycache__/
+*.py[cod]

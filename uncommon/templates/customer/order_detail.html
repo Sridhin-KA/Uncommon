@@ -13,8 +13,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order #{{ order.order_number }} Details — UNCOMMEN</title>
     <meta name="description" content="Track shipment status, delivery address, and payment summary for your UNCOMMEN order.">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="canonical" href="https://www.uncommen.in{{ request.path }}">
+    <meta name="robots" content="noindex,follow">
+    <link rel="canonical" href="{{ site_url }}{{ request.path }}">
     <meta name="theme-color" content="#F3EEE4">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,15 +25,15 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Order #{{ order.order_number }} Details — UNCOMMEN">
     <meta property="og:description" content="Track shipment status, delivery address, and payment summary for your UNCOMMEN order.">
-    <meta property="og:url" content="https://www.uncommen.in{{ request.path }}">
-    <meta property="og:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta property="og:url" content="{{ site_url }}{{ request.path }}">
+    <meta property="og:image" content="{{ site_url }}{% static 'images/og-uncommen.jpg' %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Order #{{ order.order_number }} Details — UNCOMMEN">
     <meta name="twitter:description" content="Track shipment status, delivery address, and payment summary for your UNCOMMEN order.">
-    <meta name="twitter:image" content="https://www.uncommen.in{% static 'images/og-uncommen.jpg' %}">
+    <meta name="twitter:image" content="{{ site_url }}{% static 'images/og-uncommen.jpg' %}">
     {% include 'customer/_marketing_head.html' %}
 <script>
         window.dataLayer = window.dataLayer || [];
@@ -1046,7 +1046,7 @@ body.is-loading{overflow:hidden}
                 </div>
 
                 {% if shipment.tracking_url %}
-                <a href="{{ shipment.tracking_url }}" target="_blank" rel="noopener noreferrer"
+                <a href="{{ shipment.tracking_url }}" target="_blank" rel="nofollow noopener noreferrer"
                    class="primary-button tracking-link">TRACK WITH COURIER ↗</a>
                 {% endif %}
 
@@ -1163,17 +1163,12 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">OUR STORY</p>
-        <h2 class="modal-title" id="about-title">About UNCOMMEN</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="about-title">{{ legal_pages.about.title }}</h2>
         <div class="modal-content">
-            <p>
-                UNCOMMEN is built around individual style and thoughtfully
-                selected pieces. We believe what you wear can express who you are.
-            </p>
-            <p>
-                Explore our collections and discover pieces that feel distinctly you.
-            </p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.about %}
+
+</div>
     </div>
 </div>
 
@@ -1181,14 +1176,12 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">WE'RE HERE TO HELP</p>
-        <h2 class="modal-title" id="contact-title">Contact Us</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="contact-title">{{ legal_pages.contact.title }}</h2>
         <div class="modal-content">
-            <p>Have a question about an order or product? Reach out to our team.</p>
-            <p><strong>Email:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a></p>
-            <p><strong>Phone:</strong> <a href="tel:+917051259897">+91 7051259897</a></p>
-            <p>Please include your order number when contacting us about a purchase.</p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.contact %}
+
+</div>
     </div>
 </div>
 
@@ -1196,32 +1189,11 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">YOUR INFORMATION</p>
-        <h2 class="modal-title" id="privacy-title">Privacy Policy</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="privacy-title">{{ legal_pages.privacy_policy.title }}</h2>
         <div class="modal-content">
-            <p>
-                We use the information you provide to operate your account,
-                process orders, communicate about purchases, and support your
-                experience on our website.
-            </p>
-            <p>
-                Access to personal information should be limited to authorised
-                personnel who need it to provide the service.
-            </p>
-            <p>
-                For questions about your information or a privacy-related request,
-                contact us using the details in our Contact Us section.
-            </p>
-        
-
-                <h3>DPDP Act 2023 — Data Erasure Request</h3>
-                <p>
-                    Under India's Digital Personal Data Protection Act, 2023,
-                    you may submit a formal request to erase your personal data
-                    from our storefront records (subject to statutory GST and
-                    accounting retention obligations).
-                </p>
-                <form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.privacy_policy %}
+<form id="dpdp-footer-form" class="dpdp-form" novalidate style="margin-top:14px;padding:18px;border:1px solid var(--line, #D6CCB5);border-radius:12px;background:var(--paper, #FBF8F1);">
                     {% csrf_token %}
                     <div style="display:grid;gap:12px;">
                         <div>
@@ -1247,23 +1219,12 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">PLEASE READ</p>
-        <h2 class="modal-title" id="terms-title">Terms &amp; Conditions</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="terms-title">{{ legal_pages.terms.title }}</h2>
         <div class="modal-content">
-            <p>
-                By using this website, you agree to provide accurate account and
-                order information and to use the website lawfully.
-            </p>
-            <p>
-                Product availability, prices, and order status may change as an
-                order is processed. Submitting an order does not necessarily mean
-                it has been confirmed for fulfilment.
-            </p>
-            <p>
-                Orders and cancellation requests are subject to the order status
-                and the store's applicable policies.
-            </p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.terms %}
+
+</div>
     </div>
 </div>
 
@@ -1271,19 +1232,12 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="refund-modal" role="dialog" aria-modal="true" aria-labelledby="refund-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">AFTER YOUR PURCHASE</p>
-        <h2 class="modal-title" id="refund-title">Returns &amp; Refunds</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="refund-title">{{ legal_pages.refund_policy.title }}</h2>
         <div class="modal-content">
-            <p>
-                If you receive a damaged, defective, or incorrect item, contact
-                our support team with your order number and relevant details.
-            </p>
-            <p>
-                Return eligibility, timelines, and refund processing depend on
-                the store's confirmed policy and the circumstances of the order.
-                Contact support before sending an item back.
-            </p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.refund_policy %}
+
+</div>
     </div>
 </div>
 
@@ -1291,23 +1245,12 @@ body.is-loading{overflow:hidden}
 <div class="legal-modal" id="shipping-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
     <div class="modal-panel">
         <button type="button" class="modal-close" aria-label="Close dialog">&times;</button>
-        <p class="eyebrow">DELIVERY INFORMATION</p>
-        <h2 class="modal-title" id="shipping-title">Shipping Policy</h2>
+        <p class="eyebrow"></p>
+        <h2 class="modal-title" id="shipping-title">{{ legal_pages.shipping_policy.title }}</h2>
         <div class="modal-content">
-            <p>
-                Orders are processed after the required order checks are complete.
-                Dispatch and delivery times can vary depending on product
-                availability, delivery location, and courier operations.
-            </p>
-            <p>
-                Please make sure your shipping address and contact details are
-                accurate when placing an order.
-            </p>
-            <p>
-                For an update on a purchase, open the order details page or
-                contact support with your order number.
-            </p>
-        </div>
+{% include 'customer/_legal_modal_content.html' with legal_page=legal_pages.shipping_policy %}
+
+</div>
     </div>
 </div>
 
