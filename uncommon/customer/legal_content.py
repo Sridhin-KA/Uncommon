@@ -61,10 +61,19 @@ LEGAL_PAGES_CONTENT = {
                 ],
             },
             {
+                "heading": "Business Details",
+                "paragraphs": [
+                    "<strong>Legal Name:</strong> Arzen Energy (brand: UNCOMMEN)",
+                    "<strong>Address:</strong> Flat No. 18201, Prestige Lakeside Apartment, Varthur, Bengaluru, Karnataka – 560087",
+                    "<strong>GSTIN:</strong> 29ACOFA9728M1ZG",
+                ],
+            },
+            {
                 "heading": "Grievance Redressal",
                 "paragraphs": [
                     "We take pride in our commitment to quality and transparency. If you experience any issues with your order, authentication, or service that require immediate resolution, please feel free to reach out to us directly.",
                     '<strong>Grievance Email:</strong> <a href="mailto:Contact@uncommen.in">Contact@uncommen.in</a> (Please include your Order ID and Serial Number for priority handling)',
+                    "<strong>Grievance Officer:</strong> Astitav Sharma",
                     '<strong>Grievance Officer Contact:</strong> <a href="tel:+917051259897">+91 7051259897</a>',
                     "Our team typically responds within 24–48 business hours.",
                 ],
@@ -117,7 +126,7 @@ LEGAL_PAGES_CONTENT = {
         "sections": [
             {
                 "heading": "1. Business Identity &amp; Exclusivity Promise",
-                "paragraphs": ["Uncommen is a sole proprietorship registered in Bengaluru, Karnataka, India. All products listed on our platform are strictly capped at 100 individually numbered pieces worldwide. Once a specific design reaches its 100-piece allocation, it is permanently vaulted and will never be reproduced or restocked."],
+                "paragraphs": ["Uncommen is a sole proprietorship registered in Bengaluru, Karnataka, India. All products listed on our platform are strictly capped at 100 individually numbered pieces worldwide. Once a specific design reaches its 100-piece allocation, it is permanently vaulted and will never be reproduced or restocked. Operated by Arzen Energy (GSTIN: 29ACOFA9728M1ZG), Flat No. 18201, Prestige Lakeside Apartment, Varthur, Bengaluru, Karnataka – 560087."],
             },
             {
                 "heading": "2. Pricing &amp; Payments",
