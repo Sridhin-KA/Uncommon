@@ -16,21 +16,55 @@
     <link rel="preload" as="image" href="{% static 'images/hero-inset.jpg' %}" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <!-- Structured Data: Organization -->
+    <!-- Structured Data: Organization + WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "UNCOMMEN",
-      "url": "{{ site_url }}/",
-      "email": "Contact@uncommen.in",
-      "telephone": "+91 7051259897",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Bengaluru",
-        "addressRegion": "Karnataka",
-        "addressCountry": "IN"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "{{ site_url }}/#organization",
+          "name": "UNCOMMEN",
+          "legalName": "Arzen Energy",
+          "url": "{{ site_url }}/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "{{ site_url }}{% static 'customer/images/uncommon-logo.png' %}"
+          },
+          "email": "Contact@uncommen.in",
+          "telephone": "+91 7051259897",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "Contact@uncommen.in",
+            "telephone": "+91 7051259897",
+            "areaServed": "IN",
+            "availableLanguage": "en"
+          },
+          {% if marketing.INSTAGRAM_URL or marketing.X_URL %}
+          "sameAs": [
+            {% if marketing.INSTAGRAM_URL %}"{{ marketing.INSTAGRAM_URL|escapejs }}"{% endif %}{% if marketing.INSTAGRAM_URL and marketing.X_URL %}, {% endif %}{% if marketing.X_URL %}"{{ marketing.X_URL|escapejs }}"{% endif %}
+          ],
+          {% endif %}
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bengaluru",
+            "addressRegion": "Karnataka",
+            "addressCountry": "IN"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "{{ site_url }}/#website",
+          "url": "{{ site_url }}/",
+          "name": "UNCOMMEN",
+          "description": "Limited-edition numbered luxury lifestyle artifacts crafted in India — maximum 100 pieces per design, never restocked.",
+          "inLanguage": "en-IN",
+          "publisher": {
+            "@id": "{{ site_url }}/#organization"
+          }
+        }
+      ]
     }
     </script>
 
