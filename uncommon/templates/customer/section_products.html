@@ -1244,7 +1244,7 @@
                             </form>
                         {% endif %}
 
-                        <a href="{% url 'product_detail' product.id %}" class="editorial-card-link" aria-label="Explore {{ product.product_name|title }}">
+                        <a href="{{ product.get_absolute_url }}" class="editorial-card-link" aria-label="Explore {{ product.product_name|title }}">
                             {% if product.image %}
                                 <img src="{{ product.image.url }}" alt="{{ product.product_name|title }}" width="640" height="700" loading="lazy" decoding="async">
                             {% elif section == 'HER' %}

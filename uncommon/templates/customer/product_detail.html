@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% with product_detail=product_overview|default:product.description|striptags|default:"Limited-edition design from UNCOMMEN India." %}
-    {% with seo_title=product.product_name|add:" - "|add:product.category.category_name|add:" | UNCOMMEN" seo_description=product.product_name|add:": "|add:product.category.category_name|add:". "|add:product_detail|truncatechars:160 seo_og_type="product" seo_image=product_image_urls.0 %}
+    {% with seo_title=product.product_name|add:" - "|add:product.category.category_name|add:" | UNCOMMEN" seo_description=product.product_name|add:": "|add:product.category.category_name|add:". "|add:product_detail|truncatechars:160 seo_og_type="product" seo_image=product_image_urls.0 seo_canonical=product_canonical_url %}
     {% include 'customer/_seo_meta.html' %}
     {% endwith %}
     {% endwith %}
@@ -43,7 +43,7 @@
           {% endif %}
           "offers": {
             "@type": "Offer",
-            "url": "{{ site_url }}{{ request.path }}",
+            "url": "{{ product_canonical_url }}",
             "priceCurrency": "INR",
             "price": {{ product.price|floatformat:2 }},
             "availability": "{% if product.stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
@@ -103,7 +103,7 @@
               "@type": "ListItem",
               "position": 3,
               "name": "{{ product.product_name|escapejs }}",
-              "item": "{{ site_url }}{{ request.path }}"
+              "item": "{{ product_canonical_url }}"
             }
           ]
         }
@@ -1391,7 +1391,7 @@ body.modal-open { overflow: hidden; }
         </div>
         <div class="recommendation-grid">
             {% for recommended in recommended_products %}
-            <a class="recommendation-card" href="{% url 'product_detail' recommended.id %}">
+            <a class="recommendation-card" href="{{ recommended.get_absolute_url }}">
                 {% if recommended.image %}
                     <img class="recommendation-image" src="{{ recommended.image.url }}" alt="{{ recommended.product_name }}" loading="lazy" decoding="async">
                 {% else %}

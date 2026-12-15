@@ -13,7 +13,7 @@ from django.core.validators import validate_email
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
-from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -546,7 +546,21 @@ def section_products(request, section):
     )
 
 
-def product_detail(request, product_id):
+def legacy_product_detail(request, product_id):
+    product = get_object_or_404(
+        Product.objects
+        .filter(is_archived=False)
+        .exclude(category__category_name__iexact="Purchase Entries"),
+        pk=product_id,
+    )
+    return redirect(product.get_absolute_url(), permanent=True)
+
+
+def healthz(request):
+    return HttpResponse("ok", content_type="text/plain", status=200)
+
+
+def product_detail(request, product_id, product_slug):
     product = get_object_or_404(
         Product.objects
         .filter(is_archived=False)
@@ -567,6 +581,9 @@ def product_detail(request, product_id):
         ),
         pk=product_id,
     )
+
+    if product_slug != product.url_slug:
+        return redirect(product.get_absolute_url(), permanent=True)
 
     section = (
         "RARE"
@@ -671,6 +688,7 @@ def product_detail(request, product_id):
         "customer/product_detail.html",
         {
             "product": product,
+            "product_canonical_url": f"{settings.SITE_URL.rstrip('/')}{product.get_absolute_url()}",
             "section": section,
             "customer": customer,
             "bag_count": bag_count,

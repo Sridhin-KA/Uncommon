@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.core.exceptions import PermissionDenied
 from django.db import models
+from django.utils.text import slugify
 
 # Create your models here.
 
@@ -155,6 +156,18 @@ class Product(models.Model):
 
     def __str__(self):
         return self.product_name
+
+    @property
+    def url_slug(self):
+        return slugify(self.product_name) or "product"
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+
+        return reverse(
+            "product_detail",
+            kwargs={"product_slug": self.url_slug, "product_id": self.pk},
+        )
 
 
 class Wishlist(models.Model):
