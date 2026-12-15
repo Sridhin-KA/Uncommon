@@ -213,6 +213,32 @@ for _slug, _page in LEGAL_PAGES_CONTENT.items():
         _description_source = _page["lead"]
     _page["meta_description"] = re.split(r"(?<=[.!?])\s+", _description_source, maxsplit=1)[0]
 
+_LEGAL_SEO_METADATA = {
+    "about": {
+        "meta_title": "About UNCOMMEN",
+    },
+    "contact": {
+        "meta_title": "Contact UNCOMMEN",
+        "meta_description": "Reach UNCOMMEN at Contact@uncommen.in for questions about your reserved edition, order status or bespoke sourcing.",
+    },
+    "privacy-policy": {
+        "meta_title": "Privacy Policy | UNCOMMEN",
+    },
+    "terms": {
+        "meta_title": "Terms of Service | UNCOMMEN",
+        "meta_description": "Terms of Service for UNCOMMEN: payments via COD, cards, net banking and UPI, free cancellation before dispatch, and our 100-piece edition cap.",
+    },
+    "refund-policy": {
+        "meta_title": "Refund & Return Policy | UNCOMMEN",
+        "meta_description": "Contact us within 2 business days of receiving your package to report or return an item. Refunds are issued within 5 to 7 business days after inspection.",
+    },
+    "shipping-policy": {
+        "meta_title": "Shipping & Delivery Policy | UNCOMMEN",
+    },
+}
+for _slug, _metadata in _LEGAL_SEO_METADATA.items():
+    LEGAL_PAGES_CONTENT[_slug].update(_metadata)
+
 # Template-safe aliases for keys whose public route slugs contain hyphens.
 LEGAL_PAGES_CONTENT["privacy_policy"] = LEGAL_PAGES_CONTENT["privacy-policy"]
 LEGAL_PAGES_CONTENT["refund_policy"] = LEGAL_PAGES_CONTENT["refund-policy"]
