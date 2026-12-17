@@ -174,6 +174,7 @@
             height: 1.5px;
             background: currentColor;
         }
+        .contact-icon { width: 19px; height: 19px; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
         .brand-logo-link {
             display: inline-flex;
@@ -299,6 +300,7 @@
             border-left: 1px solid var(--gold);
             margin-left: 4px;
         }
+        .drawer-sublist[hidden] { display: none !important; }
         .drawer-sublist a,
         .drawer-sublist button {
             display: flex;
@@ -822,6 +824,8 @@
             color: var(--ink);
             border-top: 1px solid var(--line);
             padding: 0;
+            text-align: left;
+            font: inherit;
         }
         .footer-top {
             max-width: 1680px;
@@ -927,7 +931,7 @@
         .footer-bottom-bar {
             border-top: 1px solid var(--line);
             display: grid;
-            grid-template-columns: 1fr auto auto;
+            grid-template-columns: 1fr auto auto auto;
             align-items: stretch;
         }
         .footer-bottom-cell {
@@ -949,6 +953,8 @@
             white-space: nowrap;
         }
         .footer-bottom-cell svg { color: var(--gold); }
+        .footer-bottom-cell a { display: inline-flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; }
+        .footer-bottom-cell a:hover { color: var(--gold); }
 
         /* ===== BUTTONS ===== */
         .cta-solid-dark {
@@ -1281,7 +1287,6 @@
         <div class="nav-left">
             <button type="button" class="nav-btn" id="menu-open-btn" aria-expanded="false" aria-controls="menu-drawer">
                 <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-                <span>Menu</span>
             </button>
         </div>
 
@@ -1314,7 +1319,9 @@
         </a>
 
         <div class="nav-right">
-            <a href="{% url 'contact_page' %}" class="nav-link">Contact us</a>
+            <a href="{% url 'contact_page' %}" class="nav-link" aria-label="Contact us" title="Contact us">
+                <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h3l1.5 4-2 1.5a15 15 0 0 0 6.5 6.5l1.5-2 4 1.5v3c0 1.1-.9 2-2 2C10 21 3 14 3 6.5c0-1.1.9-2 2-2Z"/></svg>
+            </a>
         </div>
     </div>
 </header>
@@ -1325,7 +1332,6 @@
     <div class="drawer-top">
         <button type="button" class="drawer-close-btn" id="menu-close-btn" aria-label="Close menu">
             <span aria-hidden="true" style="font-size:18px;line-height:1;">✕</span>
-            <span>Close</span>
         </button>
         <a href="{% url 'customer_home' %}" aria-label="UNCOMMEN home" style="display:inline-flex;align-items:center;">
             <svg viewBox="115 42 282 200" class="drawer-brand-mini" aria-label="UNCOMMEN" role="img">
@@ -1555,7 +1561,7 @@
         {% endif %}
 
         {% if her_count %}
-        <a class="editorial-tile" id="room-her" href="{% url 'section_products' 'HER' %}" data-door-transition="HER" data-door-url="{% url 'section_products' 'HER' %}" data-door-kicker="Room 02 · INSOLO" data-door-title="For Her">
+        <a class="editorial-tile" id="room-her" href="{% url 'section_products' 'HER' %}" data-door-transition="HER" data-door-url="{% url 'section_products' 'HER' %}" data-door-kicker="Room 02" data-door-title="For Her">
             <video class="uc-room-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="{% static 'images/room-her.jpg' %}" aria-label="Explore the UNCOMMEN collection for her"><source src="{% static 'videos/room-her.mp4' %}" type="video/mp4"></video>
             <div class="editorial-tile-scrim" aria-hidden="true"></div>
             <div class="editorial-tile-copy">
@@ -1611,72 +1617,7 @@
     </section>
 </main>
 
-<!-- 6. PRADA-STRUCTURED 4-COLUMN FOOTER IN UNCOMMEN WARM BEIGE, IVORY-CREAM & GOLD -->
-<footer class="site-footer">
-    <div class="footer-top">
-        <div class="footer-newsletter-col">
-            <div class="footer-newsletter-label">Private Access</div>
-            <form class="footer-newsletter-form" id="footer-early-access-form" novalidate>
-                <label for="footer-email-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Insert your e-mail address</label>
-                <input id="footer-email-input" type="email" placeholder="Insert your e-mail address *" required autocomplete="email">
-                <button type="submit" aria-label="Request early access">→</button>
-            </form>
-            {% if active_socials %}
-                <div class="footer-social-wrap">
-                    {% include 'customer/_social_links.html' %}
-                </div>
-            {% endif %}
-        </div>
-
-        <details class="footer-acc" open>
-            <summary>Client Care <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'contact_page' %}">Contact Us</a></li>
-                <li><a href="{% url 'my_orders' %}">Track Order</a></li>
-                <li><a href="{% url 'shipping_policy' %}">Shipping &amp; Delivery</a></li>
-                <li><a href="{% url 'refund_policy' %}">Returns &amp; Refunds</a></li>
-                <li><a href="{% url 'contact_page' %}">Grievance Redressal</a></li>
-            </ul>
-        </details>
-
-        <details class="footer-acc" open>
-            <summary>The House <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'about_page' %}">About UNCOMMEN</a></li>
-                <li>
-                    <a href="{% url 'section_products' 'RARE' %}">The Hundred</a>
-                </li>
-                <li><a href="{% url 'about_page' %}">Craftsmanship &amp; Provenance</a></li>
-                <li><a href="{% url 'about_page' %}">Authenticity</a></li>
-            </ul>
-        </details>
-
-        <details class="footer-acc" open>
-            <summary>Legal &amp; Compliance <span class="footer-acc-plus" aria-hidden="true">+</span></summary>
-            <ul>
-                <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
-                <li><a href="{% url 'terms_page' %}">Terms of Service</a></li>
-                <li><a href="{% url 'terms_page' %}">Customer Disclosures</a></li>
-                <li><button type="button" data-open-cookie-settings>Cookie Preferences</button></li>
-                <li><a href="{% url 'privacy_policy' %}">DPDP Data / Erasure Request</a></li>
-            </ul>
-        </details>
-    </div>
-
-    <div class="footer-bottom-bar">
-        <div class="footer-bottom-cell">
-            <span>&copy; UNCOMMEN {% now "Y" %} | Contact@uncommen.in | +91 7051259897</span>
-        </div>
-        <div class="footer-bottom-cell">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>
-            <span>ARZEN ENERGY, BENGALURU</span>
-        </div>
-        <div class="footer-bottom-cell">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
-            <span>INDIA / INR (₹)</span>
-        </div>
-    </div>
-</footer>
+{% include 'customer/_home_store_footer.html' %}
 
 <!-- DJANGO MESSAGES FLASH -->
 {% if messages %}
@@ -1713,7 +1654,7 @@
                     <label for="reservation-interest">What are you waiting for?</label>
                     <select id="reservation-interest" name="interest" required>
                         <option value="" disabled selected>Select an upcoming collection</option>
-                        <option value="For Her — INSOLO">For Her — INSOLO</option>
+                        <option value="For Her — INSOLO">For Her</option>
                         <option value="The Hundred — next rare release">The Hundred — next rare release</option>
                         <option value="Limited-edition product">A limited-edition piece</option>
                         <option value="New product launch">A new product launch</option>

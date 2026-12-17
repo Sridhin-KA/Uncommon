@@ -3,7 +3,6 @@
         <div class="nav-left">
             <button type="button" class="nav-btn" id="menu-open-btn" aria-expanded="false" aria-controls="menu-drawer">
                 <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-                <span>Menu</span>
             </button>
         </div>
 
@@ -40,7 +39,9 @@
                 <a href="{% url 'wishlist_view' %}" class="nav-link">Wishlist</a>
                 <a href="{% url 'bag_view' %}" class="nav-link">Bag</a>
             {% else %}
-                <a href="{% url 'contact_page' %}" class="nav-link">Contact us</a>
+            <a href="{% url 'contact_page' %}" class="nav-link" aria-label="Contact us" title="Contact us">
+                <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h3l1.5 4-2 1.5a15 15 0 0 0 6.5 6.5l1.5-2 4 1.5v3c0 1.1-.9 2-2 2C10 21 3 14 3 6.5c0-1.1.9-2 2-2Z"/></svg>
+            </a>
             {% endif %}
         </div>
     </div>
@@ -52,7 +53,6 @@
     <div class="drawer-top">
         <button type="button" class="drawer-close-btn" id="menu-close-btn" aria-label="Close menu">
             <span aria-hidden="true" style="font-size:18px;line-height:1;">✕</span>
-            <span>Close</span>
         </button>
         <a href="{% url 'customer_home' %}" aria-label="UNCOMMEN home" style="display:inline-flex;align-items:center;">
             <svg viewBox="115 42 282 200" class="drawer-brand-mini" aria-label="UNCOMMEN" role="img">
